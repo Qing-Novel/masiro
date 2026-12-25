@@ -21,32 +21,26 @@ import 'package:masiro/data/repository/model/profile.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/filter_form_dump.dart';
+import 'package:masiro/misc/paging.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 // TODO(qixiao): Create error handlers or interceptors to globally handle errors.
 
 @lazySingleton
 class MasiroRepository {
   Future<List<Novel>> getFavorites({String? keyword}) async {
-    final firstPage = await MasiroApi.getPagedNovelCollection(
-      page: 1,
-      keyword: keyword,
-    );
-    _logNovelKeysOnce();
-    final total = firstPage.pages;
-    if (total == 1) {
-      return _filterR17(firstPage.novels.map(novelResponseToNovel).toList());
-    }
-
-    // Fetch all pages if the total number is more than one.
-    final List<Novel> allNovels = [];
-    for (var number = 2; number <= total; number++) {
-      final nextPage = await MasiroApi.getPagedNovelCollection(
-        page: number,
+    final allNovels = await collectAllPages((page) async {
+      final response = await MasiroApi.getPagedNovelCollection(
+        page: page,
         keyword: keyword,
       );
-      allNovels.addAll(nextPage.novels.map(novelResponseToNovel));
-    }
-
+      if (page == 1) {
+        _logNovelKeysOnce();
+      }
+      return (
+        response.novels.map(novelResponseToNovel).toList(),
+        response.pages,
+      );
+    });
     return _filterR17(allNovels);
   }
 
