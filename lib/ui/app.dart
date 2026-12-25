@@ -108,7 +108,12 @@ class _AppState extends State<App> with WindowListener, TrayListener {
 
   @override
   void onWindowClose() {
-    windowManager.hide();
+    _hideWindow();
+  }
+
+  Future<void> _hideWindow() async {
+    await windowManager.hide();
+    await updateTrayMenu(windowVisible: false);
   }
 
   /// 从托盘恢复窗口。
@@ -132,6 +137,7 @@ class _AppState extends State<App> with WindowListener, TrayListener {
       await windowManager.setSize(size);
     }
     WidgetsBinding.instance.scheduleForcedFrame();
+    await updateTrayMenu(windowVisible: true);
   }
 
   @override
@@ -145,7 +151,7 @@ class _AppState extends State<App> with WindowListener, TrayListener {
       case MenuItemKey.show:
         _showWindow();
       case MenuItemKey.hide:
-        windowManager.hide();
+        _hideWindow();
       case MenuItemKey.exit:
         windowManager.close();
     }
