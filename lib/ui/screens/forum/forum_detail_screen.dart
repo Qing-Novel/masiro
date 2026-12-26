@@ -13,6 +13,7 @@ import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/l10n/app_localizations.dart';
+import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/desktop_shortcut.dart';
@@ -25,6 +26,7 @@ import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/forum/forum_widgets.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/share_icon_button.dart';
 
 /// 原生论坛详情：论坛头、置顶、全部/精华、帖子列表和分页。
@@ -383,9 +385,7 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
     if (detail == null) {
       return;
     }
-    final link = detail.shareUrl.isNotEmpty
-        ? detail.shareUrl
-        : 'https://masiro.me/admin/forum?forum_id=${detail.id}';
+    final link = forumShareLink(detail.id);
     final text = detail.title.isEmpty ? link : '${detail.title} $link';
     final shared = await trySystemShare(text);
     if (shared || !mounted) {
@@ -443,7 +443,7 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       ),
       body: SafeArea(
         child: _loading && detail == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: AppLoadingIndicator())
             : detail == null
                 ? _buildError(localizations)
                 : _buildBody(detail),
