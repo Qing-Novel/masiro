@@ -9,15 +9,19 @@ import 'package:masiro/ui/screens/settings/backup_card.dart';
 import 'package:masiro/ui/screens/settings/blocked_novels_card.dart';
 import 'package:masiro/ui/screens/settings/brief_link_card.dart';
 import 'package:masiro/ui/screens/settings/cache_card.dart';
+import 'package:masiro/ui/screens/settings/eink_page_flash_card.dart';
 import 'package:masiro/ui/screens/settings/hide_r17_card.dart';
 import 'package:masiro/ui/screens/settings/home_refresh_card.dart';
 import 'package:masiro/ui/screens/settings/initial_route_card.dart';
 import 'package:masiro/ui/screens/settings/language_card.dart';
 import 'package:masiro/ui/screens/settings/logs_card.dart';
 import 'package:masiro/ui/screens/settings/notice_push_card.dart';
+import 'package:masiro/ui/screens/settings/novel_detail_background_card.dart';
+import 'package:masiro/ui/screens/settings/novel_detail_background_top_card.dart';
 import 'package:masiro/ui/screens/settings/reader_settings_card.dart';
 import 'package:masiro/ui/screens/settings/reduce_motion_card.dart';
 import 'package:masiro/ui/screens/settings/theme_card.dart';
+import 'package:masiro/ui/screens/settings/update_popup_card.dart';
 import 'package:masiro/ui/screens/settings/webdav_sync_card.dart';
 import 'package:masiro/ui/screens/settings/zh_variant_card.dart';
 import 'package:masiro/ui/widgets/settings_section.dart';
@@ -46,16 +50,21 @@ class SettingsScreen extends StatelessWidget {
           children: [
             SettingsSection(
               id: 'settings-appearance',
+              persistCollapsed: true,
               title: localizations.settingsGroupAppearance,
               showDivider: false,
               children: const [
                 ThemeCard(),
+                NovelDetailBackgroundCard(),
+                NovelDetailBackgroundTopCard(),
                 ReduceMotionCard(),
+                EinkPageFlashCard(),
                 LanguageCard(),
               ],
             ),
             SettingsSection(
               id: 'settings-reading',
+              persistCollapsed: true,
               title: localizations.settingsGroupReading,
               children: const [
                 ReaderSettingsCard(),
@@ -66,6 +75,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             SettingsSection(
               id: 'settings-navigation',
+              persistCollapsed: true,
               title: localizations.settingsGroupNavigation,
               children: const [
                 InitialRouteCard(),
@@ -77,6 +87,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             SettingsSection(
               id: 'settings-links',
+              persistCollapsed: true,
               title: localizations.settingsGroupLinks,
               children: [
                 const BriefLinkCard(),
@@ -85,6 +96,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             SettingsSection(
               id: 'settings-account',
+              persistCollapsed: true,
               title: localizations.settingsGroupAccount,
               children: const [
                 AutoSignInCard(),
@@ -93,12 +105,14 @@ class SettingsScreen extends StatelessWidget {
             ),
             SettingsSection(
               id: 'settings-data',
+              persistCollapsed: true,
               title: localizations.settingsGroupData,
               children: const [
                 WebDavSyncCard(),
                 BackupCard(),
                 CacheCard(),
                 LogsCard(),
+                UpdatePopupCard(),
               ],
             ),
           ],

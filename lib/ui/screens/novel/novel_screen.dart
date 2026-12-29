@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
+import 'package:masiro/bloc/global/novel_detail_background_cubit.dart';
+import 'package:masiro/bloc/global/novel_detail_background_top_cubit.dart';
 import 'package:masiro/bloc/screen/novel/novel_screen_bloc.dart';
 import 'package:masiro/bloc/screen/novel/novel_screen_event.dart';
 import 'package:masiro/bloc/screen/novel/novel_screen_state.dart';
@@ -14,23 +16,28 @@ import 'package:masiro/data/repository/home_widget_service.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
 import 'package:masiro/data/repository/model/volume.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
+import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/body_text.dart';
 import 'package:masiro/misc/chapter.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/desktop_shortcut.dart';
 import 'package:masiro/misc/easy_refresh.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
+import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/novel/download_chapter_sheet.dart';
 import 'package:masiro/ui/screens/novel/expandable_brief.dart';
 import 'package:masiro/ui/screens/novel/novel_header.dart';
 import 'package:masiro/ui/screens/novel/volume_list.dart';
+import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/refreshable_error_view.dart';
 import 'package:masiro/ui/widgets/share_icon_button.dart';
@@ -48,10 +55,20 @@ class _NovelScreenState extends State<NovelScreen> {
   bool _isFavoriteToggled = false;
   int? _historyRecordedNovelId;
   bool _blacklistReady = false;
+  final GlobalKey _novelHeaderKey = GlobalKey();
+  double? _novelHeaderHeight;
+  double? _briefFullHeight;
+  final ScrollController _scrollController = ScrollController();
+  bool _showBackToTop = false;
+  double _upwardScrollDistance = 0;
+  static const _backToTopHideDistance = 24.0;
+  late bool _chapterOrderReversed;
 
   @override
   void initState() {
     super.initState();
+    _chapterOrderReversed =
+        PreferencesRepository().novelChapterOrderReversed(widget.novelId);
     NovelBlacklistStore.instance.addListener(_onBlacklistChanged);
     unawaited(
       NovelBlacklistStore.instance.ensureLoaded().whenComplete(() {
@@ -65,6 +82,7 @@ class _NovelScreenState extends State<NovelScreen> {
   @override
   void dispose() {
     NovelBlacklistStore.instance.removeListener(_onBlacklistChanged);
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -74,31 +92,75 @@ class _NovelScreenState extends State<NovelScreen> {
     }
   }
 
+  void _setBackToTop(bool visible) {
+    if (_showBackToTop == visible || !mounted) {
+      return;
+    }
+    if (!visible) {
+      _upwardScrollDistance = 0;
+    }
+    setState(() => _showBackToTop = visible);
+  }
+
+  Future<void> _scrollToTop() async {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    await _scrollController.animateTo(
+      0,
+      duration: motionDuration(context, const Duration(milliseconds: 300)),
+      curve: Curves.easeOutCubic,
+    );
+    _setBackToTop(false);
+  }
+
+  void _toggleChapterOrder() {
+    setState(() => _chapterOrderReversed = !_chapterOrderReversed);
+    unawaited(
+      PreferencesRepository()
+          .setNovelChapterOrderReversed(widget.novelId, _chapterOrderReversed),
+    );
+  }
+
+  List<Volume> _displayVolumes(List<Volume> volumes) {
+    if (!_chapterOrderReversed) {
+      return volumes;
+    }
+    return [
+      for (final volume in volumes.reversed)
+        Volume(
+          id: volume.id,
+          title: volume.title,
+          chapters: volume.chapters.reversed.toList(),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_blacklistReady) {
-      return const Material(child: Center(child: CircularProgressIndicator()));
+      return const Material(
+        child: SafeArea(child: Center(child: CircularProgressIndicator())),
+      );
     }
     if (NovelBlacklistStore.instance.contains(widget.novelId)) {
-      return _buildBlockedScreen();
+      return SafeArea(child: _buildBlockedScreen());
     }
     return Material(
-      child: SafeArea(
-        child: BlocProvider(
-          create: (context) => NovelScreenBloc(novelId: widget.novelId)
-            ..add(NovelScreenRefreshed()),
-          child: BlocBuilder<NovelScreenBloc, NovelScreenState>(
-            builder: (context, state) {
-              switch (state) {
-                case NovelScreenInitialState():
-                  return const Center(child: AppLoadingIndicator());
-                case NovelScreenErrorState():
-                  return buildErrorScreen(context, state);
-                case NovelScreenLoadedState():
-                  return buildLoadedScreen(context, state);
-              }
-            },
-          ),
+      child: BlocProvider(
+        create: (context) => NovelScreenBloc(novelId: widget.novelId)
+          ..add(NovelScreenRefreshed()),
+        child: BlocBuilder<NovelScreenBloc, NovelScreenState>(
+          builder: (context, state) {
+            switch (state) {
+              case NovelScreenInitialState():
+                return const SafeArea(child: Center(child: AppLoadingIndicator()));
+              case NovelScreenErrorState():
+                return SafeArea(child: buildErrorScreen(context, state));
+              case NovelScreenLoadedState():
+                return buildLoadedScreen(context, state);
+            }
+          },
         ),
       ),
     );
@@ -165,9 +227,19 @@ class _NovelScreenState extends State<NovelScreen> {
     final lastReadChapterId = novelDetail.lastReadChapterId;
     _recordHistory(novelDetail);
     final isFavorite = header.isFavorite;
+    final coverBackground =
+        context.watch<NovelDetailBackgroundCubit>().state;
+    final topExtensionEnabled = coverBackground &&
+        context.watch<NovelDetailBackgroundTopCubit>().state;
 
     return Scaffold(
-      appBar: buildAppBar(context, isFavorite, novelDetail),
+      extendBodyBehindAppBar: topExtensionEnabled,
+      appBar: buildAppBar(
+        context,
+        isFavorite,
+        novelDetail,
+        topExtensionEnabled,
+      ),
       body: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
@@ -176,7 +248,12 @@ class _NovelScreenState extends State<NovelScreen> {
           }
           _backToPrevScreen(context);
         },
-        child: buildBody(context, novelDetail),
+        child: buildBody(
+          context,
+          novelDetail,
+          coverBackground: coverBackground,
+          topExtensionEnabled: topExtensionEnabled,
+        ),
       ),
       floatingActionButton: buildFloatingActionButton(
         volumes,
@@ -188,20 +265,46 @@ class _NovelScreenState extends State<NovelScreen> {
     );
   }
 
-  AppBar buildAppBar(
+  PreferredSizeWidget buildAppBar(
     BuildContext context,
     bool isFavorite,
     NovelDetail novelDetail,
+    bool topExtensionEnabled,
   ) {
     final bloc = context.read<NovelScreenBloc>();
     final localizations = context.localizations();
+    final themeIsDark = Theme.of(context).brightness == Brightness.dark;
+    final statusIconsLight = topExtensionEnabled || themeIsDark;
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarContrastEnforced: false,
+      statusBarIconBrightness: statusIconsLight
+          ? Brightness.light
+          : Brightness.dark,
+      statusBarBrightness: statusIconsLight ? Brightness.dark : Brightness.light,
+      systemNavigationBarIconBrightness: themeIsDark
+          ? Brightness.light
+          : Brightness.dark,
+    );
 
-    return AppBar(
+    final appBar = AppBar(
       // 详情页滚动时不要让顶栏变色（与阅读页保持一致）：
       // Material 3 默认会在内容滚到下方时叠加 surfaceTint，导致顶栏变深、
       // 而 SafeArea 区域颜色不变，出现一条割裂的色差。
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
+      foregroundColor: topExtensionEnabled ? Colors.white : null,
+      iconTheme:
+          topExtensionEnabled ? const IconThemeData(color: Colors.white) : null,
+      actionsIconTheme:
+          topExtensionEnabled ? const IconThemeData(color: Colors.white) : null,
+      titleTextStyle: topExtensionEnabled
+          ? Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white)
+          : null,
+      systemOverlayStyle: overlayStyle,
       // 顶栏背景改为透明：状态栏那块由外层 Material 绘制，
       // AppBar 默认用 surfaceContainer 会更深，两者拼在一起就成了色差。
       backgroundColor: Colors.transparent,
@@ -240,6 +343,14 @@ class _NovelScreenState extends State<NovelScreen> {
           ),
         ),
       ],
+    );
+    return PreferredSize(
+      preferredSize: appBar.preferredSize,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: appBar,
+      ),
     );
   }
 
@@ -342,42 +453,270 @@ class _NovelScreenState extends State<NovelScreen> {
     return null;
   }
 
-  EasyRefresh buildBody(BuildContext context, NovelDetail novelDetail) {
+  Widget buildBody(
+    BuildContext context,
+    NovelDetail novelDetail, {
+    required bool coverBackground,
+    required bool topExtensionEnabled,
+  }) {
     final bloc = context.read<NovelScreenBloc>();
     final header = novelDetail.header;
     final volumes = novelDetail.volumes;
     final lastReadChapterId = novelDetail.lastReadChapterId;
 
-    return EasyRefresh(
-      header: classicHeader(context),
-      onRefresh: () async {
-        bloc.add(NovelScreenRefreshed());
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          NovelHeader(
-            header: header,
-            lastReadChapterTitle: _lastReadChapterTitle(novelDetail),
-          ),
-          const SizedBox(height: 20),
-          ExpandableBrief(brief: header.brief),
-          const SizedBox(height: 20),
-          VolumeList(
-            volumes: volumes,
-            lastReadChapterId: lastReadChapterId,
-            onTap: (chapter, volume) async {
-              await _readChapter(
+    final safePadding = MediaQuery.paddingOf(context);
+    final topExtension =
+        topExtensionEnabled ? safePadding.top + kToolbarHeight : 0.0;
+
+    return SafeArea(
+      top: false,
+      left: false,
+      right: false,
+      bottom: true,
+      child: EasyRefresh(
+        header: classicHeader(context),
+        onRefresh: () async {
+          bloc.add(NovelScreenRefreshed());
+        },
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.depth != 0) {
+              return false;
+            }
+            if (notification is ScrollUpdateNotification) {
+              final delta = notification.scrollDelta ?? 0;
+              if (delta > 0) {
+                _upwardScrollDistance = 0;
+                _setBackToTop(true);
+              } else if (delta < 0 && _showBackToTop) {
+                final metrics = notification.metrics;
+                final atBottom =
+                    metrics.pixels >= metrics.maxScrollExtent - 0.5;
+                // 到底后的回弹/惯性回弹不是用户主动往回滚，不能藏按钮。
+                if (atBottom && notification.dragDetails == null) {
+                  return false;
+                }
+                _upwardScrollDistance += -delta;
+                if (_upwardScrollDistance >= _backToTopHideDistance) {
+                  _setBackToTop(false);
+                }
+              }
+            } else if (notification is ScrollEndNotification) {
+              // 停止滚动时只清累计值，不主动隐藏已经显示的按钮。
+              _upwardScrollDistance = 0;
+            }
+            return false;
+          },
+          child: ListView(
+            controller: _scrollController,
+            padding: EdgeInsets.zero,
+            children: [
+              _buildDetailTop(
                 context,
-                chapter.novelId,
-                chapter.id,
-                novelTitle: header.title,
-                coverUrl: header.coverImg.toUrl(),
-              );
-            },
+                novelDetail,
+                coverBackground,
+                safePadding,
+                topExtension,
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20 + safePadding.left,
+                  0,
+                  20 + safePadding.right,
+                  20,
+                ),
+                child: VolumeList(
+                  volumes: _displayVolumes(volumes),
+                  lastReadChapterId: lastReadChapterId,
+                  reversed: _chapterOrderReversed,
+                  onToggleOrder: _toggleChapterOrder,
+                  onTap: (chapter, volume) async {
+                    await _readChapter(
+                      context,
+                      chapter.novelId,
+                      chapter.id,
+                      novelTitle: header.title,
+                      coverUrl: header.coverImg.toUrl(),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _measureHeader() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final box =
+          _novelHeaderKey.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) {
+        return;
+      }
+      final height = box.size.height;
+      if (_novelHeaderHeight == null ||
+          (_novelHeaderHeight! - height).abs() > 0.5) {
+        setState(() => _novelHeaderHeight = height);
+      }
+    });
+  }
+
+  void _handleBriefFullHeight(double height) {
+    if (!mounted) {
+      return;
+    }
+    if (_briefFullHeight == null ||
+        (_briefFullHeight! - height).abs() > 0.5) {
+      setState(() => _briefFullHeight = height);
+    }
+  }
+
+  double _measureBriefWidth(
+    BuildContext context,
+    String brief,
+    double availableWidth,
+  ) {
+    if (availableWidth <= 0) {
+      return 0;
+    }
+    final style = context.textTheme().bodyLarge?.enlarged;
+    if (style == null) {
+      return availableWidth;
+    }
+    final painter = TextPainter(
+      text: TextSpan(
+        text: ZhConversion.convert(brief),
+        style: style,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: null,
+    )..layout(maxWidth: availableWidth);
+    final width = painter.width;
+    if (width <= 0) {
+      return availableWidth;
+    }
+    return width.clamp(0.0, availableWidth).toDouble();
+  }
+
+  Widget _buildDetailTop(
+    BuildContext context,
+    NovelDetail novelDetail,
+    bool coverBackground,
+    EdgeInsets safePadding,
+    double topExtension,
+  ) {
+    final header = novelDetail.header;
+    _measureHeader();
+    final contentWidth = MediaQuery.sizeOf(context).width -
+        (20 + safePadding.left) -
+        (20 + safePadding.right);
+    final briefWidth = _measureBriefWidth(context, header.brief, contentWidth);
+    final sharedWidth = briefWidth > 0 ? briefWidth : contentWidth;
+    final centeringLeft = coverBackground
+        ? ((contentWidth - sharedWidth) / 2)
+            .clamp(0.0, contentWidth)
+            .toDouble()
+        : 0.0;
+    final centeringRight = centeringLeft;
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(
+        20 + safePadding.left,
+        20 + topExtension,
+        20 + safePadding.right,
+        20,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            SizedBox(
+              width: sharedWidth,
+              child: NovelHeader(
+                key: _novelHeaderKey,
+                header: header,
+                lastReadChapterTitle: _lastReadChapterTitle(novelDetail),
+                onCoverBackground: coverBackground,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: sharedWidth,
+              child: ExpandableBrief(
+                brief: header.brief,
+                onCoverBackground: coverBackground,
+                onFullHeight: _handleBriefFullHeight,
+                maskLeftBleed: coverBackground
+                    ? 20 + safePadding.left + centeringLeft
+                    : 0,
+                maskRightBleed: coverBackground
+                    ? 20 + safePadding.right + centeringRight
+                    : 0,
+                maskBottomBleed: coverBackground ? 20 : 0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!coverBackground) {
+      return content;
+    }
+
+    final fullHeight = _novelHeaderHeight == null || _briefFullHeight == null
+        ? null
+        : _novelHeaderHeight! + 20 + _briefFullHeight! + 40 + topExtension;
+    return ClipRect(
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          if (fullHeight == null)
+            Positioned.fill(
+              child: _buildCoverBackground(header.coverImg.toUrl()),
+            )
+          else
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: fullHeight,
+              child: _buildCoverBackground(header.coverImg.toUrl()),
+            ),
+          content,
         ],
       ),
+    );
+  }
+
+  Widget _buildCoverBackground(String url) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF1E1E1E)),
+        CachedImage(
+          url: url,
+          fit: BoxFit.cover,
+          showProgressIndicator: false,
+          showErrorPlaceholder: false,
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.45),
+                Colors.black.withValues(alpha: 0.55),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -393,6 +732,30 @@ class _NovelScreenState extends State<NovelScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        SizedBox(
+          width: 56,
+          height: 56,
+          child: IgnorePointer(
+            ignoring: !_showBackToTop,
+            child: AnimatedOpacity(
+              opacity: _showBackToTop ? 1 : 0,
+              duration:
+                  motionDuration(context, const Duration(milliseconds: 160)),
+              child: AnimatedScale(
+                scale: _showBackToTop ? 1 : 0.85,
+                duration:
+                    motionDuration(context, const Duration(milliseconds: 160)),
+                child: FloatingActionButton(
+                  heroTag: null,
+                  tooltip: localizations.backToTop,
+                  onPressed: _scrollToTop,
+                  child: const Icon(Icons.vertical_align_top_rounded),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         FloatingActionButton(
           heroTag: null,
           tooltip: localizations.startReading,

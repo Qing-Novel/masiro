@@ -4403,6 +4403,126 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'共 {count}'**
   String favoritesCount(int count);
+
+  /// No description provided for @settingsNovelDetailBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'小说详情页封面背景'**
+  String get settingsNovelDetailBackground;
+
+  /// No description provided for @settingsNovelDetailBackgroundHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后详情页顶部显示封面背景；关闭后恢复普通页面'**
+  String get settingsNovelDetailBackgroundHint;
+
+  /// No description provided for @settingsNovelDetailBackgroundTop.
+  ///
+  /// In zh, this message translates to:
+  /// **'详情页背景延伸到顶栏'**
+  String get settingsNovelDetailBackgroundTop;
+
+  /// No description provided for @settingsNovelDetailBackgroundTopHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后状态栏和顶栏显示封面背景，顶栏文字和状态图标变白'**
+  String get settingsNovelDetailBackgroundTopHint;
+
+  /// No description provided for @settingsEinkPageFlash.
+  ///
+  /// In zh, this message translates to:
+  /// **'电子书翻页闪烁'**
+  String get settingsEinkPageFlash;
+
+  /// No description provided for @settingsEinkPageFlashHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'每次翻页后全屏闪白一次，适合墨水屏'**
+  String get settingsEinkPageFlashHint;
+
+  /// No description provided for @chapterExpandAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部展开'**
+  String get chapterExpandAll;
+
+  /// No description provided for @chapterCollapseAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部收起'**
+  String get chapterCollapseAll;
+
+  /// No description provided for @chapterReverseOrder.
+  ///
+  /// In zh, this message translates to:
+  /// **'倒序排列'**
+  String get chapterReverseOrder;
+
+  /// No description provided for @chapterRestoreOrder.
+  ///
+  /// In zh, this message translates to:
+  /// **'正序排列'**
+  String get chapterRestoreOrder;
+
+  /// No description provided for @backToTop.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回顶部'**
+  String get backToTop;
+
+  /// No description provided for @updatePopupTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新内容'**
+  String get updatePopupTitle;
+
+  /// No description provided for @updatePopupDontRemind.
+  ///
+  /// In zh, this message translates to:
+  /// **'之后不再提醒'**
+  String get updatePopupDontRemind;
+
+  /// No description provided for @settingsUpdatePopupTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新内容弹窗'**
+  String get settingsUpdatePopupTitle;
+
+  /// No description provided for @settingsUpdatePopupStatusOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前：新版本首次打开时提醒'**
+  String get settingsUpdatePopupStatusOn;
+
+  /// No description provided for @settingsUpdatePopupStatusOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前：已开启之后不再提醒'**
+  String get settingsUpdatePopupStatusOff;
+
+  /// No description provided for @settingsUpdatePopupResetAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置'**
+  String get settingsUpdatePopupResetAction;
+
+  /// No description provided for @settingsUpdatePopupResetConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置更新内容提醒'**
+  String get settingsUpdatePopupResetConfirmTitle;
+
+  /// No description provided for @settingsUpdatePopupResetConfirmMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置后当前版本不会补弹；下个新版本首次打开时会重新显示更新内容。'**
+  String get settingsUpdatePopupResetConfirmMessage;
+
+  /// No description provided for @settingsUpdatePopupResetDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已重置更新内容提醒'**
+  String get settingsUpdatePopupResetDone;
 }
 
 class _AppLocalizationsDelegate

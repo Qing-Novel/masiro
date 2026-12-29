@@ -517,6 +517,79 @@ class PreferencesRepository {
     await _setString(_zhVariantKey, value);
   }
 
+  static const _novelDetailCoverBackgroundKey =
+      'novel_detail_cover_background';
+
+  /// 小说详情页顶部封面背景（默认开启）。
+  bool get novelDetailCoverBackground =>
+      _prefs.getBool(_novelDetailCoverBackgroundKey) ?? true;
+
+  Future<void> setNovelDetailCoverBackground(bool value) async {
+    await _setBool(_novelDetailCoverBackgroundKey, value);
+  }
+
+  static const _novelDetailBackgroundTopKey =
+      'novel_detail_cover_background_extend_top';
+
+  /// 详情页封面背景延伸到状态栏和顶栏（默认关闭）。
+  bool get novelDetailBackgroundTop =>
+      _prefs.getBool(_novelDetailBackgroundTopKey) ?? false;
+
+  Future<void> setNovelDetailBackgroundTop(bool value) async {
+    await _setBool(_novelDetailBackgroundTopKey, value);
+  }
+
+  static const _novelChapterOrderPrefix = 'novel_chapter_order_v1_';
+
+  /// 章节列表是否按倒序展示；按小说记忆。
+  bool novelChapterOrderReversed(int novelId) =>
+      _prefs.getBool('$_novelChapterOrderPrefix$novelId') ?? false;
+
+  Future<void> setNovelChapterOrderReversed(int novelId, bool value) async {
+    await _setBool('$_novelChapterOrderPrefix$novelId', value);
+  }
+
+  static const _einkPageFlashKey = 'reader_eink_page_flash';
+
+  /// 电子书翻页时全屏闪烁；设备本地设置，默认关闭。
+  bool get einkPageFlash => _prefs.getBool(_einkPageFlashKey) ?? false;
+
+  Future<void> setEinkPageFlash(bool value) async {
+    await _setBool(_einkPageFlashKey, value);
+  }
+
+  static const _updatePopupLastVersionKey = 'update_popup_last_version';
+  static const _updatePopupDontRemindKey = 'update_popup_dont_remind';
+
+  /// 最后一次显示更新内容弹窗的版本；设备本地。
+  String? get updatePopupLastVersion =>
+      _prefs.getString(_updatePopupLastVersionKey);
+
+  Future<void> setUpdatePopupLastVersion(String version) async {
+    await _setString(_updatePopupLastVersionKey, version);
+  }
+
+  /// 是否已勾选「之后不再提醒」；设备本地。
+  bool get updatePopupDontRemind =>
+      _prefs.getBool(_updatePopupDontRemindKey) ?? false;
+
+  Future<void> setUpdatePopupDontRemind(bool value) async {
+    await _setBool(_updatePopupDontRemindKey, value);
+  }
+
+  static const _settingsSectionCollapsedPrefix =
+      'settings_section_collapsed_v1_';
+
+  /// 设置页分类是否收起；null 表示尚未保存过。
+  bool? settingsSectionCollapsed(String id) {
+    final key = '$_settingsSectionCollapsedPrefix$id';
+    return _prefs.containsKey(key) ? _prefs.getBool(key) : null;
+  }
+
+  Future<void> setSettingsSectionCollapsed(String id, bool collapsed) async {
+    await _setBool('$_settingsSectionCollapsedPrefix$id', collapsed);
+  }
+
   static const _briefLinkInAppKey = 'novel_brief_link_in_app';
 
   /// 简介里的链接是否用应用内 WebView 打开（默认用系统浏览器）。

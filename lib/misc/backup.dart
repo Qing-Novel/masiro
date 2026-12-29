@@ -12,6 +12,7 @@ import 'package:masiro/data/database/entity/chapter_record_entity.dart';
 import 'package:masiro/data/database/entity/current_cookie_entity.dart';
 import 'package:masiro/data/database/entity/user_entity.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
+import 'package:masiro/data/sync/sync_types.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/backup_file.dart';
 import 'package:masiro/misc/reader_font.dart';
@@ -20,7 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// 备份导出 / 导入。
 ///
-/// 内容：所有登录账号（含 cookie）、当前账号、SharedPreferences（设置、历史等）。
+/// 内容：所有登录账号（含 cookie）、当前账号、SharedPreferences（设置、历史等）；
+/// 消息中心内容缓存和未读红点缓存是设备本地缓存，不进入备份。
 /// 用口令加密：PBKDF2-SHA256 派生密钥 + AES-256-CBC。
 /// 导出串形如 `MASIRO1.<salt>.<iv>.<cipher>`（后三段 base64）。
 class BackupService {
@@ -63,7 +65,9 @@ class BackupService {
               ],
             },
       'prefs': {
-        for (final key in prefs.getKeys()) key: _encodePref(prefs.get(key)),
+        for (final key in prefs.getKeys())
+          if (!isLocalBackupExcludedPreferenceKey(key))
+            key: _encodePref(prefs.get(key)),
       },
       // 阅读进度：每章一条，positionJson 里是精确到「元素+字」的位置
       'records': [
@@ -234,7 +238,7 @@ class BackupService {
         final prefsInstance = await SharedPreferences.getInstance();
         for (final entry in prefs.entries) {
           final value = entry.value;
-          if (value is! Map) {
+          if (value is! Map || isLocalBackupExcludedPreferenceKey('${entry.key}')) {
             continue;
           }
           await _restorePref(prefsInstance, '${entry.key}', value);

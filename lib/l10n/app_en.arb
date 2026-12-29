@@ -722,5 +722,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsNovelDetailBackground": "Novel detail cover background",
+  "settingsNovelDetailBackgroundHint": "Show the cover background at the top of novel details. Turn off to restore the plain page.",
+  "settingsNovelDetailBackgroundTop": "Extend detail background to top bar",
+  "settingsNovelDetailBackgroundTopHint": "Show the cover behind the status bar and top bar; make the top bar and status icons white.",
+  "settingsEinkPageFlash": "E-ink page flash",
+  "settingsEinkPageFlashHint": "Flash the whole screen once after each page turn. Best for e-ink screens.",
+  "chapterExpandAll": "Expand all",
+  "chapterCollapseAll": "Collapse all",
+  "chapterReverseOrder": "Reverse order",
+  "chapterRestoreOrder": "Restore order",
+  "backToTop": "Back to top",
+  "updatePopupTitle": "What's new",
+  "updatePopupDontRemind": "Don't remind me again",
+  "settingsUpdatePopupTitle": "Update popup",
+  "settingsUpdatePopupStatusOn": "Current: show on first launch of a new version",
+  "settingsUpdatePopupStatusOff": "Current: reminders disabled",
+  "settingsUpdatePopupResetAction": "Reset",
+  "settingsUpdatePopupResetConfirmTitle": "Reset update reminder",
+  "settingsUpdatePopupResetConfirmMessage": "After resetting, this version will not show again. The next new version will show the update notes once.",
+  "settingsUpdatePopupResetDone": "Update reminder reset"
 }
