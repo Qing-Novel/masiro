@@ -338,7 +338,10 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
     GoRoute(
       path: RoutePath.settings,
       builder: (context, state) {
-        return const SettingsScreen();
+        final extra = state.extra;
+        return SettingsScreen(
+          showReduceMotion: extra is Map && extra['showReduceMotion'] == true,
+        );
       },
     ),
     GoRoute(
