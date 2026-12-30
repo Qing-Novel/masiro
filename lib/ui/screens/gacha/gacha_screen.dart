@@ -13,6 +13,7 @@ import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 蛋池页面（四个蛋池标签）。
@@ -1111,18 +1112,24 @@ class _ShopItemCard extends StatelessWidget {
             ),
             if (item.imageUrl.isNotEmpty) ...[
               const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () => context.push(
+              KeyboardControl(
+                onActivate: () => context.push(
                   RoutePath.imageViewer,
                   extra: {'url': item.imageUrl.toUrl()},
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: CachedImage(
-                      url: item.imageUrl.toUrl(),
-                      fit: BoxFit.cover,
+                child: GestureDetector(
+                  onTap: () => context.push(
+                    RoutePath.imageViewer,
+                    extra: {'url': item.imageUrl.toUrl()},
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: CachedImage(
+                        url: item.imageUrl.toUrl(),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),

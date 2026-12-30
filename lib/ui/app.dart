@@ -32,6 +32,7 @@ import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/desktop_close_behavior.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
+import 'package:masiro/misc/home_revisit_notifier.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
@@ -45,6 +46,7 @@ import 'package:masiro/tts/tts_widget_service.dart';
 import 'package:masiro/tts/ui/tts_floating_control.dart';
 import 'package:masiro/tts/ui/tts_overlay_controller.dart';
 import 'package:masiro/ui/widgets/auth_expired_dialog.dart';
+import 'package:masiro/ui/widgets/keyboard_navigation.dart';
 import 'package:masiro/ui/widgets/long_press_haptic_detector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tray_manager/tray_manager.dart';
@@ -365,6 +367,46 @@ class _AppState extends State<App>
     await handleMasiroDeepLink(link);
   }
 
+  /// Esc / Alt+←：关闭弹窗或返回上一页；在其它分页时回首页，不会退出应用。
+  Future<void> _onKeyboardBack() async {
+    final router = widget.router;
+    final root = appRootNavigatorKey.currentState;
+    if (root != null && root.canPop()) {
+      await root.maybePop();
+      return;
+    }
+    // 先问当前页（例如多选中按返回是退出多选）。
+    if (await router.routerDelegate.popRoute()) {
+      return;
+    }
+    if (_currentTab() > 0) {
+      router.go(RoutePath.home);
+    }
+  }
+
+  /// 顺序与导航列表一致。
+  static const _tabs = [
+    RoutePath.home,
+    RoutePath.forum,
+    RoutePath.favorites,
+    RoutePath.more,
+  ];
+
+  /// 不在任何分页时为 -1。
+  int _currentTab() => _tabs.indexOf(
+        widget.router.routerDelegate.currentConfiguration.uri.path,
+      );
+
+  void _selectTab(int index) {
+    if (index == _currentTab()) {
+      return;
+    }
+    widget.router.go(_tabs[index]);
+    if (index == 0) {
+      notifyHomeRevisited();
+    }
+  }
+
   Future<void> _openTraySettings() async {
     await showDesktopWindow();
     final router = appRouter;
@@ -487,18 +529,23 @@ class _AppState extends State<App>
                     child: AuthExpiredWatcher(
                       child: FlutterSmartDialog.init()(
                         context,
-                        Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            child ?? const SizedBox.shrink(),
-                            HomeSectionsWebView.instance.buildHost(context),
-                            if (_showTtsBackground)
-                              const Positioned.fill(
-                                child: TtsFloatingControl(
-                                  backgroundOnly: true,
+                        KeyboardNavigation(
+                          onBack: () => unawaited(_onKeyboardBack()),
+                          onSelectTab: _selectTab,
+                          currentTab: _currentTab,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              child ?? const SizedBox.shrink(),
+                              HomeSectionsWebView.instance.buildHost(context),
+                              if (_showTtsBackground)
+                                const Positioned.fill(
+                                  child: TtsFloatingControl(
+                                    backgroundOnly: true,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
