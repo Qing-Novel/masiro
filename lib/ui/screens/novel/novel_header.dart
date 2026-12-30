@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masiro/bloc/global/app_theme_cubit.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
+import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
-import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/masiro_content_link.dart';
+import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
@@ -54,52 +54,28 @@ class _NovelHeaderState extends State<NovelHeader> {
     });
   }
 
-  Widget _metaLine(
-    BuildContext context, {
-    required String label,
-    required List<String> values,
-    required bool centered,
-    required String titlePrefix,
-    String? author,
-    bool translator = false,
-    required TextStyle? textStyle,
-    required Color linkColor,
-  }) {
-    final cleanValues = values.where((value) => value.trim().isNotEmpty).toList();
-    if (cleanValues.isEmpty) {
-      return Text(
-        '$label: -',
-        style: textStyle,
-        textAlign: centered ? TextAlign.center : TextAlign.start,
-      );
+  /// 作者链接有对应的原生页（如个人主页）就打开；站点给的是作品列表链接、
+  /// 或没有链接时，列出该作者的作品。
+  void _openAuthor(NovelDetailHeader header) {
+    final url = header.authorUrl;
+    if (url.isNotEmpty) {
+      final absolute = absoluteMasiroUrl(url);
+      final location = masiroLinkTargetFromUrl(absolute)?.location;
+      final isListing = location == RoutePath.home ||
+          (location == null && isMasiroInternalUrl(absolute));
+      if (!isListing) {
+        openMasiroContentLink(context, url);
+        return;
+      }
     }
-    return Wrap(
-      alignment: centered ? WrapAlignment.center : WrapAlignment.start,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('$label: ', style: textStyle),
-        for (var i = 0; i < cleanValues.length; i++) ...[
-          if (i > 0) Text(', ', style: textStyle),
-          InkWell(
-            onTap: () {
-              final targetTitle = '$titlePrefix: ${cleanValues[i]}';
-              final query = <String, String>{'title': targetTitle};
-              if (translator) {
-                query['translator'] = cleanValues[i];
-              } else if (author != null) {
-                query['author'] = cleanValues[i];
-              }
-              context.push(
-                Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),
-              );
-            },
-            child: Text(
-              cleanValues[i],
-              style: textStyle?.copyWith(color: linkColor),
-            ),
-          ),
-        ],
-      ],
+    context.push(
+      Uri(
+        path: RoutePath.novelIndex,
+        queryParameters: {
+          'title': '${context.localizations().author}: ${header.author}',
+          'author': header.author,
+        },
+      ).toString(),
     );
   }
 
@@ -116,12 +92,6 @@ class _NovelHeaderState extends State<NovelHeader> {
             displayColor: Colors.white,
           )
         : baseTextTheme;
-    final linkColor = widget.onCoverBackground
-        ? ColorScheme.fromSeed(
-            seedColor: Color(context.read<AppThemeCubit>().state.themeColor),
-            brightness: Brightness.dark,
-          ).primary
-        : Theme.of(context).colorScheme.primary;
     const coverWidth = 160.0;
     final cover = GestureDetector(
       onTap: () => context.push(
@@ -149,25 +119,34 @@ class _NovelHeaderState extends State<NovelHeader> {
               textAlign: centered ? TextAlign.center : TextAlign.start,
             ),
           ),
-          _metaLine(
-            context,
-            label: localizations.author,
-            values: <String>[zh(header.author)],
-            centered: centered,
-            titlePrefix: localizations.author,
-            author: zh(header.author),
-            textStyle: textTheme.bodyLarge,
-            linkColor: linkColor,
+          Wrap(
+            alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+            children: [
+              Text('${localizations.author}: ', style: textTheme.bodyLarge),
+              if (header.author.isEmpty)
+                Text('-', style: textTheme.bodyLarge)
+              else
+                InkWell(
+                  onTap: () => _openAuthor(header),
+                  child: Text(
+                    zh(header.author),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: widget.onCoverBackground
+                          ? null
+                          : context.colorScheme().primary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: widget.onCoverBackground
+                          ? Colors.white
+                          : context.colorScheme().primary,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          _metaLine(
-            context,
-            label: localizations.translator,
-            values: header.translators.map(zh).toList(),
-            centered: centered,
-            titlePrefix: localizations.translator,
-            translator: true,
-            textStyle: textTheme.bodyLarge,
-            linkColor: linkColor,
+          Text(
+            '${localizations.translator}: ${zh(header.translators.join(', '))}',
+            style: textTheme.bodyLarge,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
           ),
           Text(
             '${localizations.status}: ${zh(header.status)}',
@@ -203,9 +182,15 @@ class _NovelHeaderState extends State<NovelHeader> {
       final details = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (header.isOriginal case final isOriginal?)
+            Text(
+              '${localizations.novelType}: '
+              '${isOriginal ? localizations.novelTypeOriginal : localizations.novelTypeTranslated}',
+              style: textTheme.bodyLarge,
+            ),
           if (header.updateTitle != null)
             Text(
-              '更新: ${header.updateTitle}'
+              '${localizations.novelUpdated}: ${zh(header.updateTitle!)}'
               '${header.updateTime == null ? '' : ' ${header.updateTime}'}',
               style: textTheme.bodyLarge,
             ),
@@ -214,17 +199,22 @@ class _NovelHeaderState extends State<NovelHeader> {
               header.collections != null ||
               header.views != null)
             Text(
-              '热度: '
-              '${header.comments ?? '-'}评论 '
-              '${header.likes ?? '-'}点赞 '
-              '${header.collections ?? '-'}收藏 '
-              '${header.views ?? '-'}阅读',
+              '${localizations.novelPopularity}: '
+              '${localizations.novelPopularityValue(
+                '${header.comments ?? '-'}',
+                '${header.likes ?? '-'}',
+                '${header.collections ?? '-'}',
+                '${header.views ?? '-'}',
+              )}',
               style: textTheme.bodyLarge,
             ),
           if (header.words != null || header.chapterCount != null)
             Text(
-              '字数: ${header.words ?? '-'}字'
-              '共 ${header.chapterCount ?? '-'}话',
+              '${localizations.novelLength}: '
+              '${localizations.novelLengthValue(
+                '${header.words ?? '-'}',
+                '${header.chapterCount ?? '-'}',
+              )}',
               style: textTheme.bodyLarge,
             ),
           if ((header.originalInfo ?? '').isNotEmpty)
@@ -236,11 +226,6 @@ class _NovelHeaderState extends State<NovelHeader> {
           if (lastReadChapterTitle != null)
             Text(
               '${localizations.continueReading}: $lastReadChapterTitle',
-              style: textTheme.bodyLarge,
-            ),
-          if (isDesktop)
-            Text(
-              '${localizations.originalBook}: ${header.originalBook}',
               style: textTheme.bodyLarge,
             ),
         ],
