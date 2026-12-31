@@ -14,6 +14,7 @@ import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/failure_message.dart';
 import 'package:masiro/misc/image_cache.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
@@ -135,7 +136,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     super.initState();
     NovelBlacklistStore.instance.addListener(_onBlacklistChanged);
     unawaited(NovelBlacklistStore.instance.ensureLoaded());
-    _tabController = TabController(length: 4, vsync: this)
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      animationDuration: tabAnimationDuration(context),
+    )
       ..addListener(_onTabChanged);
     _attachController();
     unawaited(_loadCachedProfile());
@@ -188,7 +193,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
     final old = _tabController;
     old.removeListener(_onTabChanged);
-    _tabController = TabController(length: expected, vsync: this)
+    _tabController = TabController(
+      length: expected,
+      vsync: this,
+      animationDuration: tabAnimationDuration(context),
+    )
       ..addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
