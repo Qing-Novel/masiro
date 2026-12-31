@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:masiro/data/repository/model/novel_detail.dart';
 import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/approximate_count.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
@@ -37,6 +38,9 @@ class NovelHeader extends StatefulWidget {
 class _NovelHeaderState extends State<NovelHeader> {
   final GlobalKey _infoKey = GlobalKey();
 
+  /// 显示详细数字；默认只显示大概（如「281万」）。
+  bool _exactNumbers = false;
+
   /// 右侧信息块的实际高度：宽屏时让封面按比例长到同样高。
   double? _infoHeight;
 
@@ -56,10 +60,9 @@ class _NovelHeaderState extends State<NovelHeader> {
     });
   }
 
-  /// 作者链接有对应的原生页（如个人主页）就打开；站点给的是作品列表链接、
-  /// 或没有链接时，列出该作者的作品。
-  void _openAuthor(NovelDetailHeader header) {
-    final url = header.authorUrl;
+  /// 作者、译者的链接有对应的原生页（如个人主页）就打开；站点给的是作品
+  /// 列表链接、或没有链接时，列出这个人的作品。
+  void _openPerson(String name, String url, {required bool translator}) {
     if (url.isNotEmpty) {
       final absolute = absoluteMasiroUrl(url);
       final location = masiroLinkTargetFromUrl(absolute)?.location;
@@ -70,12 +73,14 @@ class _NovelHeaderState extends State<NovelHeader> {
         return;
       }
     }
+    final localizations = context.localizations();
+    final label = translator ? localizations.translator : localizations.author;
     context.push(
       Uri(
         path: RoutePath.novelIndex,
         queryParameters: {
-          'title': '${context.localizations().author}: ${header.author}',
-          'author': header.author,
+          'title': '$label: $name',
+          translator ? 'translator' : 'author': name,
         },
       ).toString(),
     );
@@ -136,6 +141,24 @@ class _NovelHeaderState extends State<NovelHeader> {
         (localizations.novelStatCollections, header.collections),
         (localizations.novelStatViews, header.views),
       ].where((stat) => stat.$2 != null).toList();
+      Widget personLink(String name, VoidCallback onTap) {
+        final color = widget.onCoverBackground
+            ? Colors.white
+            : context.colorScheme().primary;
+        return InkWell(
+          onTap: onTap,
+          child: Text(
+            zh(name),
+            textAlign: textAlign,
+            style: textTheme.bodyMedium?.copyWith(
+              color: color,
+              decoration: TextDecoration.underline,
+              decorationColor: color,
+            ),
+          ),
+        );
+      }
+
       final meta = Column(
         crossAxisAlignment:
             centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -166,37 +189,36 @@ class _NovelHeaderState extends State<NovelHeader> {
               if (header.author.isEmpty)
                 Text('-', style: textTheme.bodyMedium)
               else
-                InkWell(
-                  onTap: () => _openAuthor(header),
-                  child: Text(
-                    zh(header.author),
-                    textAlign: textAlign,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: widget.onCoverBackground
-                          ? null
-                          : context.colorScheme().primary,
-                      decoration: TextDecoration.underline,
-                      decorationColor: widget.onCoverBackground
-                          ? Colors.white
-                          : context.colorScheme().primary,
-                    ),
+                personLink(
+                  header.author,
+                  () => _openPerson(
+                    header.author,
+                    header.authorUrl,
+                    translator: false,
                   ),
                 ),
             ],
           ),
           if (header.translators.isNotEmpty)
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${localizations.translator}  ',
-                    style: TextStyle(color: muted),
-                  ),
-                  TextSpan(text: zh(header.translators.join('、'))),
+            Wrap(
+              alignment: wrapAlign,
+              children: [
+                Text(
+                  '${localizations.translator}  ',
+                  style: textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+                for (final (index, name) in header.translators.indexed) ...[
+                  if (index > 0) Text('、', style: textTheme.bodyMedium),
+                  if (header.translatorUrls.elementAtOrNull(index) case final url?
+                      when url.isNotEmpty)
+                    personLink(
+                      name,
+                      () => _openPerson(name, url, translator: true),
+                    )
+                  else
+                    Text(zh(name), style: textTheme.bodyMedium),
                 ],
-              ),
-              style: textTheme.bodyMedium,
-              textAlign: textAlign,
+              ],
             ),
           if (header.tags.isNotEmpty)
             Wrap(
@@ -224,8 +246,17 @@ class _NovelHeaderState extends State<NovelHeader> {
       final source = header.originalBook.isNotEmpty
           ? header.originalBook
           : header.originalInfo ?? '';
-      final number = NumberFormat.decimalPattern();
-      String format(int? value) => value == null ? '-' : number.format(value);
+      final locale = Localizations.localeOf(context);
+      String format(int? value) => value == null
+          ? '-'
+          : _exactNumbers
+              ? NumberFormat.decimalPattern().format(value)
+              : approximateCount(value, locale);
+      // 点一下在大概数字和详细数字之间切换。
+      Widget toggle({required Widget child}) => InkWell(
+            onTap: () => setState(() => _exactNumbers = !_exactNumbers),
+            child: child,
+          );
       Widget value(String text) => Text(text, style: textTheme.bodyMedium);
       final rows = <(String, Widget)>[
         if ((header.updateTitle ?? '').isNotEmpty)
@@ -246,10 +277,12 @@ class _NovelHeaderState extends State<NovelHeader> {
         if (header.words != null || header.chapterCount != null)
           (
             localizations.novelLength,
-            value(
-              localizations.novelLengthValue(
-                format(header.words),
-                format(header.chapterCount),
+            toggle(
+              child: value(
+                localizations.novelLengthValue(
+                  format(header.words),
+                  format(header.chapterCount),
+                ),
               ),
             ),
           ),
@@ -277,7 +310,8 @@ class _NovelHeaderState extends State<NovelHeader> {
             if (stats.isNotEmpty)
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
-                child: Row(
+                child: toggle(
+                  child: Row(
                   children: [
                     for (final (label, count) in stats)
                       Expanded(
@@ -301,6 +335,7 @@ class _NovelHeaderState extends State<NovelHeader> {
                         ),
                       ),
                   ],
+                ),
                 ),
               ),
             if (rows.isNotEmpty)
