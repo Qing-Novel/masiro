@@ -86,3 +86,10 @@ Name: "{autodesktop}\{cm:AppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure InitializeWizard;
+begin
+  WizardForm.WizardSmallBitmapImage.Left :=
+    WizardForm.WizardSmallBitmapImage.Left - ScaleX(24);
+end;
