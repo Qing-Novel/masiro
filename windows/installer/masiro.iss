@@ -102,7 +102,7 @@ begin
     ScaleX(80),
     ScaleY(80));
   MasiroLogo.Stretch := True;
-  MasiroLogo.Bitmap.Assign(WizardForm.WizardSmallBitmapImage.Bitmap);
+  MasiroLogo.PngImage.Assign(WizardForm.WizardSmallBitmapImage.PngImage);
   MasiroLogo.Visible := True;
   MasiroLogo.BringToFront;
 end;
