@@ -86,23 +86,3 @@ Name: "{autodesktop}\{cm:AppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
-
-[Code]
-var
-  MasiroLogo: TBitmapImage;
-
-procedure InitializeWizard;
-begin
-  MasiroLogo := TBitmapImage.Create(WizardForm.MainPanel);
-  MasiroLogo.Parent := WizardForm.MainPanel;
-  MasiroLogo.SetBounds(
-    WizardForm.MainPanel.Width - ScaleX(170),
-    ScaleY(18),
-    ScaleX(80),
-    ScaleY(80));
-  MasiroLogo.Stretch := True;
-  MasiroLogo.PngImage.Assign(WizardForm.WizardSmallBitmapImage.PngImage);
-  WizardForm.WizardSmallBitmapImage.Visible := False;
-  MasiroLogo.Visible := True;
-  MasiroLogo.BringToFront;
-end;
