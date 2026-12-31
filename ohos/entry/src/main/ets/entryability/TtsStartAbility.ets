@@ -1,14 +1,13 @@
 import { AbilityConstant, Caller, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
+import { TtsStartGate } from './TtsStartGate';
 
-/// 快速开始 TTS / 显示启动 Toast 的轻量入口。
-/// 不再加载任何页面，窗口背景直接透明；Toast 使用窗口 UIContext 的官方接口。
+/// 快捷菜单「继续播放」的轻量启动入口。
+/// 只负责把 headless TTS 拉起并结束；不显示 Toast，不加载可见页面。
 export default class TtsStartAbility extends UIAbility {
   private started: boolean = false;
   private command: string = 'resume';
-  private toastOnly: boolean = false;
-  private toastShown: boolean = false;
-  private stage: window.WindowStage | null = null;
+  private blocked: boolean = false;
 
   onCreate(want: Want, _launchParam: AbilityConstant.LaunchParam): void {
     const params = want.parameters as Record<string, Object> | undefined;
@@ -16,37 +15,24 @@ export default class TtsStartAbility extends UIAbility {
     if (typeof command === 'string' && command.length > 0) {
       this.command = command;
     }
-    this.toastOnly = params?.['toastOnly'] === true;
+    if (TtsStartGate.isLocked()) {
+      this.blocked = true;
+      this.context.terminateSelf().catch(() => {});
+    }
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    this.stage = windowStage;
+    if (this.blocked) return;
     try {
-      windowStage.getMainWindowSync().setWindowBackgroundColor('#00000000');
+      const mainWindow = windowStage.getMainWindowSync();
+      mainWindow.setWindowBackgroundColor('#00000000');
+      mainWindow.resize(1, 1).catch(() => {});
+      mainWindow.moveWindowTo(0, 0).catch(() => {});
     } catch (_) {
-      // 背景透明失败不影响启动或提示。
+      // 窗口缩小失败不影响 TTS 启动。
     }
-    this.showToast();
-    if (this.toastOnly) {
-      this.finishSoon();
-      return;
-    }
+    windowStage.loadContent('pages/TtsStartPage');
     this.startTts();
-  }
-
-  private showToast(): void {
-    if (this.toastShown) return;
-    this.toastShown = true;
-    try {
-      const mainWindow = this.stage?.getMainWindowSync();
-      mainWindow?.getUIContext().getPromptAction().showToast({
-        message: '正在启动听书，请稍候…',
-        duration: 2000,
-        bottom: 80,
-      });
-    } catch (_) {
-      // 提示失败不影响 TTS。
-    }
   }
 
   private finishSoon(): void {

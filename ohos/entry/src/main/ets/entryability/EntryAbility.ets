@@ -12,6 +12,7 @@ import inputConsumer from '@ohos.multimodalInput.inputConsumer';
 import { KeyCode } from '@ohos.multimodalInput.keyCode';
 import { KeyEvent } from '@ohos.multimodalInput.keyEvent';
 import { webview } from '@kit.ArkWeb';
+import { TtsStartGate } from './TtsStartGate';
 import {
   Want,
   WantAgent,
@@ -878,8 +879,10 @@ export default class EntryAbility extends FlutterAbility {
     if ((command === 'toggle' || command === 'play' || command === 'resume') &&
       !this.ttsActive) {
       this.ttsStarting = true;
+      TtsStartGate.lock();
       this.ttsStartingTimeoutTimer = setTimeout(() => {
         this.clearTtsStarting();
+        TtsStartGate.unlock();
       }, 30000);
     }
     return true;
@@ -1098,6 +1101,7 @@ export default class EntryAbility extends FlutterAbility {
             });
         } else {
           this.clearTtsStarting();
+          TtsStartGate.unlock();
           this.stopTtsBackgroundTask().then(() => this.reconcileTransfer())
             .then(() => result.success(true)).catch(() => {
               result.success(true);
