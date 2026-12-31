@@ -22,6 +22,7 @@ import 'package:masiro/ui/screens/more/logout_card.dart';
 import 'package:masiro/ui/screens/more/profile_card.dart';
 import 'package:masiro/ui/screens/more/sign_in_card.dart';
 import 'package:masiro/ui/screens/user/user_center_screen.dart';
+import 'package:masiro/ui/widgets/site_features.dart';
 
 /// 底栏「更多」页：账号相关操作，以及通往「设置」的入口。
 ///
@@ -165,7 +166,8 @@ class _MoreScreenState extends State<MoreScreen> {
                             const SizedBox(height: spacing),
                             const SignInCard(),
                             const AccountsCard(),
-                            const SiteFeaturesCard(),
+                            if (!railShowsSiteFeatures(context))
+                              const SiteFeaturesCard(),
                             const SettingsEntryCard(),
                             const AboutCard(),
                             const SizedBox(height: 20),
@@ -202,12 +204,12 @@ class _MoreScreenState extends State<MoreScreen> {
                                 ),
                               ),
                               const SizedBox(width: 20),
-                              const Expanded(
+                              Expanded(
                                 flex: 6,
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 64,
                                       child: Row(
                                         children: [
@@ -217,8 +219,12 @@ class _MoreScreenState extends State<MoreScreen> {
                                         ],
                                       ),
                                     ),
-                                    SizedBox(height: 64, child: SiteFeaturesRow()),
-                                    SizedBox(
+                                    if (!railShowsSiteFeatures(context))
+                                      const SizedBox(
+                                        height: 64,
+                                        child: SiteFeaturesRow(),
+                                      ),
+                                    const SizedBox(
                                       height: 64,
                                       child: Row(
                                         children: [
@@ -228,7 +234,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                         ],
                                       ),
                                     ),
-                                    SizedBox(height: 64, child: LogoutCard()),
+                                    const SizedBox(height: 64, child: LogoutCard()),
                                   ],
                                 ),
                               ),
@@ -256,9 +262,10 @@ class _MoreScreenState extends State<MoreScreen> {
                     const SizedBox(height: spacing),
                     const SignInCard(),
                     AccountsCard(key: _moreAccountsKey),
-                    SiteFeaturesCard(
-                      initiallyExpanded: _autoExpandSiteFeatures,
-                    ),
+                    if (!railShowsSiteFeatures(context))
+                      SiteFeaturesCard(
+                        initiallyExpanded: _autoExpandSiteFeatures,
+                      ),
                     const SettingsEntryCard(),
                     const AboutCard(),
                     const SizedBox(height: 20),
@@ -325,18 +332,21 @@ class _MoreScreenState extends State<MoreScreen> {
           const SizedBox(height: 12),
           const AccountsCard(),
           const SizedBox(height: 12),
-          _SiteFeatureRowCard(
-            icon: Icons.emoji_events_outlined,
-            label: '排行榜',
-            onTap: () => _showRankingMenu(context),
-          ),
-          const SizedBox(height: 12),
-          _SiteFeatureRowCard(
-            icon: Icons.casino_outlined,
-            label: '扭蛋',
-            onTap: () => _showGachaMenu(context),
-          ),
-          const SizedBox(height: 12),
+          // 侧边导航已经列出站点功能时不再重复。
+          if (!railShowsSiteFeatures(context)) ...[
+            _SiteFeatureRowCard(
+              icon: Icons.emoji_events_outlined,
+              label: localizations.siteRanking,
+              onTap: () => showRankingMenu(context),
+            ),
+            const SizedBox(height: 12),
+            _SiteFeatureRowCard(
+              icon: Icons.casino_outlined,
+              label: localizations.siteGacha,
+              onTap: () => showGachaMenu(context),
+            ),
+            const SizedBox(height: 12),
+          ],
           const SettingsEntryCard(),
           const SizedBox(height: 12),
           const AboutCard(),
@@ -616,16 +626,16 @@ class _SiteFeaturesCardState extends State<SiteFeaturesCard> {
             const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.emoji_events_outlined),
-              title: const Text('排行榜'),
+              title: Text(context.localizations().siteRanking),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _showRankingMenu(context),
+              onTap: () => showRankingMenu(context),
             ),
             const Divider(height: 1, indent: 20, endIndent: 20),
             ListTile(
               leading: const Icon(Icons.casino_outlined),
-              title: const Text('扭蛋'),
+              title: Text(context.localizations().siteGacha),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _showGachaMenu(context),
+              onTap: () => showGachaMenu(context),
             ),
           ],
         ],
@@ -645,16 +655,16 @@ class SiteFeaturesRow extends StatelessWidget {
         Expanded(
           child: _SiteFeatureRowCard(
             icon: Icons.emoji_events_outlined,
-            label: '排行榜',
-            onTap: () => _showRankingMenu(context),
+            label: context.localizations().siteRanking,
+            onTap: () => showRankingMenu(context),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _SiteFeatureRowCard(
             icon: Icons.casino_outlined,
-            label: '扭蛋',
-            onTap: () => _showGachaMenu(context),
+            label: context.localizations().siteGacha,
+            onTap: () => showGachaMenu(context),
           ),
         ),
       ],
@@ -714,79 +724,6 @@ class _SiteFeatureRowCard extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> _showRankingMenu(BuildContext context) async {
-  const items = <_SiteFeatureItem>[
-    _SiteFeatureItem('小说排行', '${RoutePath.ranking}?type=novel'),
-    _SiteFeatureItem('论坛排行', '${RoutePath.ranking}?type=forum'),
-    _SiteFeatureItem('翻译排行', '${RoutePath.ranking}?type=translator'),
-    _SiteFeatureItem('作者排行', '${RoutePath.ranking}?type=author'),
-    _SiteFeatureItem('爱抖露榜', '${RoutePath.ranking}?type=idol'),
-    _SiteFeatureItem('土豪榜', '${RoutePath.ranking}?type=tycoon'),
-    _SiteFeatureItem('负豪榜', '${RoutePath.ranking}?type=negative'),
-    _SiteFeatureItem('战斗榜', '${RoutePath.ranking}?type=battle'),
-  ];
-  await _showSiteFeatureMenu(context, title: '排行榜', items: items);
-}
-
-Future<void> _showGachaMenu(BuildContext context) async {
-  const items = <_SiteFeatureItem>[
-    _SiteFeatureItem('蛋池', RoutePath.gacha),
-    _SiteFeatureItem('扭蛋记录', RoutePath.gachaRecords),
-    _SiteFeatureItem('祈愿池', RoutePath.wishing),
-    _SiteFeatureItem('祈愿记录', RoutePath.wishingRecords),
-    _SiteFeatureItem('道具商城', '${RoutePath.shop}?type=item'),
-    _SiteFeatureItem('样式商城', '${RoutePath.shop}?type=style'),
-  ];
-  await _showSiteFeatureMenu(context, title: '扭蛋', items: items);
-}
-
-Future<void> _showSiteFeatureMenu(
-  BuildContext context, {
-  required String title,
-  required List<_SiteFeatureItem> items,
-}) async {
-  final selected = await showModalBottomSheet<_SiteFeatureItem>(
-    context: context,
-    isScrollControlled: true,
-    useRootNavigator: true,
-    showDragHandle: true,
-    builder: (sheetContext) {
-      return SafeArea(
-        top: false,
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 8),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-              child: Text(
-                title,
-                style: Theme.of(sheetContext).textTheme.titleLarge,
-              ),
-            ),
-            for (final item in items)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                title: Text(item.label),
-                onTap: () => Navigator.of(sheetContext).pop(item),
-              ),
-          ],
-        ),
-      );
-    },
-  );
-  if (selected != null && context.mounted) {
-    await context.push(selected.target);
-  }
-}
-
-class _SiteFeatureItem {
-  const _SiteFeatureItem(this.label, this.target);
-
-  final String label;
-  final String target;
 }
 
 /// 通往设置页的入口。
