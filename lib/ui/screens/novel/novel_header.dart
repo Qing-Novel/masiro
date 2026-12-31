@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
+import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/misc/approximate_count.dart';
 import 'package:masiro/misc/constant.dart';
@@ -9,6 +13,7 @@ import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
@@ -86,6 +91,40 @@ class _NovelHeaderState extends State<NovelHeader> {
     );
   }
 
+  bool _findingUser = false;
+
+  /// 长按作者、译者：进用户主页。站点多半只给名字，要先按名字找到用户。
+  Future<void> _openUserPage(String name, String url) async {
+    if (_findingUser) {
+      return;
+    }
+    final location = url.isEmpty
+        ? null
+        : masiroLinkTargetFromUrl(absoluteMasiroUrl(url))?.location;
+    if (location != null && location.startsWith('${RoutePath.userCenter}?')) {
+      unawaited(context.push(location));
+      return;
+    }
+    _findingUser = true;
+    final int? userId;
+    try {
+      userId = await getIt<MasiroRepository>().findUserIdByName(name);
+    } finally {
+      _findingUser = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (userId == null) {
+      context
+          .localizations()
+          .userPageNotFound(ZhConversion.convert(name))
+          .toast();
+      return;
+    }
+    unawaited(context.push('${RoutePath.userCenter}?user_id=$userId'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final header = widget.header;
@@ -141,12 +180,18 @@ class _NovelHeaderState extends State<NovelHeader> {
         (localizations.novelStatCollections, header.collections),
         (localizations.novelStatViews, header.views),
       ].where((stat) => stat.$2 != null).toList();
-      Widget personLink(String name, VoidCallback onTap) {
+      // 点一下看作品，长按进用户主页。
+      Widget personLink(
+        String name,
+        String url, {
+        required bool translator,
+      }) {
         final color = widget.onCoverBackground
             ? Colors.white
             : context.colorScheme().primary;
         return InkWell(
-          onTap: onTap,
+          onTap: () => _openPerson(name, url, translator: translator),
+          onLongPress: () => unawaited(_openUserPage(name, url)),
           child: Text(
             zh(name),
             textAlign: textAlign,
@@ -191,11 +236,8 @@ class _NovelHeaderState extends State<NovelHeader> {
               else
                 personLink(
                   header.author,
-                  () => _openPerson(
-                    header.author,
-                    header.authorUrl,
-                    translator: false,
-                  ),
+                  header.authorUrl,
+                  translator: false,
                 ),
             ],
           ),
@@ -209,14 +251,11 @@ class _NovelHeaderState extends State<NovelHeader> {
                 ),
                 for (final (index, name) in header.translators.indexed) ...[
                   if (index > 0) Text('、', style: textTheme.bodyMedium),
-                  if (header.translatorUrls.elementAtOrNull(index) case final url?
-                      when url.isNotEmpty)
-                    personLink(
-                      name,
-                      () => _openPerson(name, url, translator: true),
-                    )
-                  else
-                    Text(zh(name), style: textTheme.bodyMedium),
+                  personLink(
+                    name,
+                    header.translatorUrls.elementAtOrNull(index) ?? '',
+                    translator: true,
+                  ),
                 ],
               ],
             ),
