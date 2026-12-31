@@ -93,16 +93,16 @@ var
 
 procedure InitializeWizard;
 begin
-  WizardForm.WizardSmallBitmapImage.Visible := False;
-  MasiroLogo := TBitmapImage.Create(WizardForm);
-  MasiroLogo.Parent := WizardForm;
+  MasiroLogo := TBitmapImage.Create(WizardForm.MainPanel);
+  MasiroLogo.Parent := WizardForm.MainPanel;
   MasiroLogo.SetBounds(
-    WizardForm.ClientWidth - ScaleX(170),
+    WizardForm.MainPanel.Width - ScaleX(170),
     ScaleY(18),
     ScaleX(80),
     ScaleY(80));
   MasiroLogo.Stretch := True;
   MasiroLogo.PngImage.Assign(WizardForm.WizardSmallBitmapImage.PngImage);
+  WizardForm.WizardSmallBitmapImage.Visible := False;
   MasiroLogo.Visible := True;
   MasiroLogo.BringToFront;
 end;
