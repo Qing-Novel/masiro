@@ -53,10 +53,11 @@
         {
           "bundleName": "com.qingnovel.masiro.harmony",
           "moduleName": "entry",
-          "abilityName": "TtsStartAbility",
+          "abilityName": "EntryAbility",
           "parameters": {
             "method": "ttsControl",
-            "command": "resume"
+            "command": "resume",
+            "shortcut": true
           }
         }
       ]

@@ -144,6 +144,17 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
+    if (this.ttsShortcutLaunch) {
+      try {
+        const mainWindow = windowStage.getMainWindowSync();
+        mainWindow.setWindowBackgroundColor('#00000000');
+        mainWindow.resize(1, 1).catch(() => {});
+        mainWindow.moveWindowTo(0, 0).catch(() => {});
+      } catch (_) {
+        // 快捷方式不加载页面。
+      }
+      return;
+    }
     this.applyWindowBackground(windowStage);
     super.onWindowStageCreate(windowStage);
     if (this.ttsBackgroundLaunch && !this.ttsShortcutLaunch) {
@@ -875,6 +886,7 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   private beginTtsCommand(command: string): boolean {
+    if (this.ttsShortcutLaunch && TtsStartGate.isLocked()) return false;
     if (this.ttsStarting) return false;
     if ((command === 'toggle' || command === 'play' || command === 'resume') &&
       !this.ttsActive) {
@@ -958,6 +970,7 @@ export default class EntryAbility extends FlutterAbility {
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     const wantParams = want.parameters as Record<string, Object> | undefined;
+    this.ttsShortcutLaunch = wantParams?.['shortcut'] === true;
     const wantCommand = wantParams?.['command'];
     if (wantParams?.['shortcut'] === true && typeof wantCommand === 'string' &&
       wantCommand.length > 0 && this.beginTtsCommand(wantCommand)) {
