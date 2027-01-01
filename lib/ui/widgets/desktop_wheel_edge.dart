@@ -73,7 +73,11 @@ class _DesktopWheelEdgeDetectorState
     _log('global', event, route?.settings.name);
   }
 
-  Future<void> _trigger(Future<void> Function() action) async {
+  Future<void> _trigger(
+    Future<void> Function() action, {
+    required String kind,
+    String? route,
+  }) async {
     if (_busy) return;
     final now = DateTime.now();
     if (now.difference(_lastTrigger) < const Duration(milliseconds: 700)) {
@@ -81,6 +85,7 @@ class _DesktopWheelEdgeDetectorState
     }
     _busy = true;
     _lastTrigger = now;
+    getIt<Logger>().i('wheel-edge execute $kind route=${route ?? 'unknown'}');
     try {
       await action();
     } catch (_) {
@@ -101,13 +106,15 @@ class _DesktopWheelEdgeDetectorState
     final atTop = position.pixels <= position.minScrollExtent + 8;
     final atBottom = position.pixels >= position.maxScrollExtent - 8;
     if (delta < 0 && atTop && widget.canRefresh) {
-      getIt<Logger>().i('wheel-edge trigger refresh route=${route?.settings.name}');
       final refresh = widget.onRefresh;
-      if (refresh != null) unawaited(_trigger(refresh));
+      if (refresh != null) {
+        unawaited(_trigger(refresh, kind: 'refresh', route: route?.settings.name));
+      }
     } else if (delta > 0 && atBottom && widget.canLoadMore) {
-      getIt<Logger>().i('wheel-edge trigger loadMore route=${route?.settings.name}');
       final loadMore = widget.onLoadMore;
-      if (loadMore != null) unawaited(_trigger(loadMore));
+      if (loadMore != null) {
+        unawaited(_trigger(loadMore, kind: 'loadMore', route: route?.settings.name));
+      }
     }
   }
 

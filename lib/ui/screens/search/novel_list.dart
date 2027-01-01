@@ -40,11 +40,13 @@ class _NovelListState extends State<NovelList> {
   bool _autoLoadFailed = false;
 
   late final ScrollController _scrollController;
+  late final EasyRefreshController _refreshController;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _refreshController = EasyRefreshController();
     _store.addListener(_onStoreChanged);
     _store.ensureLoaded();
     NovelBlacklistStore.instance.addListener(_onStoreChanged);
@@ -74,6 +76,7 @@ class _NovelListState extends State<NovelList> {
     _store.removeListener(_onStoreChanged);
     NovelBlacklistStore.instance.removeListener(_onStoreChanged);
     _scrollController.dispose();
+    _refreshController.dispose();
     super.dispose();
   }
 
@@ -152,10 +155,14 @@ class _NovelListState extends State<NovelList> {
       controller: _scrollController,
       canRefresh: state is SearchScreenLoadedState && state.page == 1,
       canLoadMore: true,
+      onRefresh: () async {
+        _refreshController.callRefresh();
+      },
       onLoadMore: () async {
-        await _loadMore();
+        _refreshController.callLoad();
       },
       child: EasyRefresh(
+        controller: _refreshController,
         footer: classicFooter(context),
         onLoad: _loadMore,
         child: infiniteList,

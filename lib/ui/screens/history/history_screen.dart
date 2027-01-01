@@ -52,9 +52,14 @@ class _HistoryScreenState extends State<HistoryScreen>
   static const _allOpenFilter = 'all';
   OpenHistoryKind? _openFilter;
   final Map<int, ScrollController> _scrollControllers = <int, ScrollController>{};
+  final Map<int, EasyRefreshController> _refreshControllers =
+      <int, EasyRefreshController>{};
 
   ScrollController _scrollFor(int tab) =>
       _scrollControllers.putIfAbsent(tab, ScrollController.new);
+
+  EasyRefreshController _refreshFor(int tab) =>
+      _refreshControllers.putIfAbsent(tab, EasyRefreshController.new);
 
   @override
   void initState() {
@@ -161,6 +166,9 @@ class _HistoryScreenState extends State<HistoryScreen>
     NovelBlacklistStore.instance.removeListener(_onBlacklistChanged);
     _tabController.dispose();
     for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
+    for (final controller in _refreshControllers.values) {
       controller.dispose();
     }
     super.dispose();
@@ -419,8 +427,11 @@ class _HistoryScreenState extends State<HistoryScreen>
     final entries = _filteredOpenEntries;
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(0),
-      onRefresh: _refresh,
+      onRefresh: () async {
+        _refreshFor(0).callRefresh();
+      },
       child: EasyRefresh(
+      controller: _refreshFor(0),
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
@@ -576,8 +587,11 @@ class _HistoryScreenState extends State<HistoryScreen>
     final entries = _visibleReadingEntries;
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(1),
-      onRefresh: _refresh,
+      onRefresh: () async {
+        _refreshFor(1).callRefresh();
+      },
       child: EasyRefresh(
+      controller: _refreshFor(1),
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
@@ -601,8 +615,11 @@ class _HistoryScreenState extends State<HistoryScreen>
     final entries = _visiblePlaybackEntries;
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(2),
-      onRefresh: _refresh,
+      onRefresh: () async {
+        _refreshFor(2).callRefresh();
+      },
       child: EasyRefresh(
+      controller: _refreshFor(2),
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty

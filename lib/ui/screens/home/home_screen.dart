@@ -773,7 +773,13 @@ class _UpdateGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return DesktopWheelEdgeDetector(
       controller: controller,
-      onRefresh: () => context.read<HomeScreenBloc>().refresh(),
+      onRefresh: () async {
+        if (headerRefreshController != null) {
+          headerRefreshController!.callRefresh();
+        } else {
+          context.read<HomeScreenBloc>().refresh();
+        }
+      },
       child: EasyRefresh(
       controller: headerRefreshController,
       header: classicHeader(context),
@@ -939,7 +945,13 @@ class _SectionList extends StatelessWidget {
   Widget build(BuildContext context) {
     return DesktopWheelEdgeDetector(
       controller: controller,
-      onRefresh: () => context.read<HomeScreenBloc>().refresh(),
+      onRefresh: () async {
+        if (headerRefreshController != null) {
+          headerRefreshController!.callRefresh();
+        } else {
+          context.read<HomeScreenBloc>().refresh();
+        }
+      },
       child: EasyRefresh(
       controller: headerRefreshController,
       header: classicHeader(context),

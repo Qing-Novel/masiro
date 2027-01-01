@@ -49,6 +49,7 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
   List<ForumPostItem> _posts = const [];
   bool _loading = true;
   bool _hasMore = false;
+  bool _loadingMore = false;
   bool _following = false;
   int _followCount = 0;
   int _page = 1;
@@ -140,9 +141,10 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
 
   Future<IndicatorResult> _loadMore() async {
     final detail = _detail;
-    if (detail == null || !_hasMore) {
+    if (detail == null || !_hasMore || _loadingMore) {
       return IndicatorResult.noMore;
     }
+    _loadingMore = true;
     try {
       final posts = await _repository.loadForumPosts(
         forumId: widget.forumId,
@@ -171,6 +173,8 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       }
       toFailure(error).localizedMessage(context.localizations()).toast();
       return IndicatorResult.fail;
+    } finally {
+      _loadingMore = false;
     }
   }
 
@@ -479,8 +483,11 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       controller: _scrollController,
       canRefresh: _page == 1,
       canLoadMore: true,
+      onRefresh: () async {
+        _refreshController.callRefresh();
+      },
       onLoadMore: () async {
-        await _loadMore();
+        _refreshController.callLoad();
       },
       child: EasyRefresh(
       controller: _refreshController,

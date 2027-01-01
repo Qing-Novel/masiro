@@ -461,8 +461,11 @@ class _ForumListScreenState extends State<ForumListScreen> {
       controller: _scrollController,
       canRefresh: data.page == 1,
       canLoadMore: true,
+      onRefresh: () async {
+        _refreshController.callRefresh();
+      },
       onLoadMore: () async {
-        await _loadMore();
+        _refreshController.callLoad();
       },
       child: EasyRefresh(
       controller: _refreshController,
