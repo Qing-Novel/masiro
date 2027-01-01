@@ -148,11 +148,10 @@ class _NovelListState extends State<NovelList> {
     );
 
     final state = context.read<SearchScreenBloc>().state;
-    final canLoadMore = state is SearchScreenLoadedState &&
-        state.page < state.totalPages;
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
-      canLoadMore: canLoadMore,
+      canRefresh: state is SearchScreenLoadedState && state.page == 1,
+      canLoadMore: true,
       onLoadMore: () async {
         await _loadMore();
       },

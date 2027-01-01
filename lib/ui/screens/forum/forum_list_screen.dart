@@ -459,7 +459,8 @@ class _ForumListScreenState extends State<ForumListScreen> {
     final data = _data!;
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
-      canLoadMore: data.page < data.totalPages,
+      canRefresh: data.page == 1,
+      canLoadMore: true,
       onLoadMore: () async {
         await _loadMore();
       },

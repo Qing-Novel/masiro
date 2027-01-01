@@ -211,14 +211,20 @@ class _WebViewScreenState extends State<WebViewScreen> {
       if (title.isEmpty && mounted) {
         title = context.localizations().historyKindWeb;
       }
-      final image = await _pageImage();
-      final resolvedImage = image.isEmpty ? '' : uri.resolve(image).toString();
+      final images = await _pageImages();
+      String resolvedImage = '';
       var localCover = '';
-      if (resolvedImage.isNotEmpty) {
-        localCover = await cacheWebCover(resolvedImage, referer: url);
+      for (final image in images) {
+        final candidate = uri.resolve(image).toString();
+        localCover = await cacheWebCover(candidate, referer: url);
         getIt<Logger>().i(
-          'webview cover url=$resolvedImage local=$localCover',
+          'webview cover candidate=$candidate local=$localCover',
         );
+        if (localCover.isNotEmpty) {
+          resolvedImage = candidate;
+          break;
+        }
+        if (resolvedImage.isEmpty) resolvedImage = candidate;
       }
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
@@ -242,20 +248,38 @@ class _WebViewScreenState extends State<WebViewScreen> {
     }
   }
 
-  Future<String> _pageImage() async {
+  Future<List<String>> _pageImages() async {
     try {
       final result = await _controller.runJavaScriptReturningResult(webCoverScript);
-      String image = _decodeJsString(result);
-      if (image.isEmpty) {
-        await Future<void>.delayed(const Duration(milliseconds: 350));
-        final retry = await _controller.runJavaScriptReturningResult(webCoverScript);
-        image = _decodeJsString(retry);
+      var images = _decodeJsList(result);
+      if (images.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+        images = _decodeJsList(
+          await _controller.runJavaScriptReturningResult(webCoverScript),
+        );
       }
-      return image;
+      return images;
     } catch (error) {
       getIt<Logger>().w('webview cover failed: $error');
-      return '';
+      return const <String>[];
     }
+  }
+
+  List<String> _decodeJsList(dynamic result) {
+    if (result is List) {
+      return result.whereType<String>().toList();
+    }
+    if (result is! String) return const <String>[];
+    final text = result.trim();
+    if (text.isEmpty) return const <String>[];
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is List) {
+        return decoded.whereType<String>().toList();
+      }
+    } catch (_) {}
+    final single = _decodeJsString(result);
+    return single.isEmpty ? const <String>[] : <String>[single];
   }
 
   String _decodeJsString(dynamic result) {

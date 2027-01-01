@@ -142,21 +142,30 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
       final title = _title.trim().isNotEmpty
           ? _title.trim()
           : (fallback.isNotEmpty ? fallback : url);
-      String image = '';
+      final images = <String>[];
       try {
         final raw = await _controller?.evaluateJavascript(webCoverScript);
-        image = _decodeJsString(raw);
-        if (image.isEmpty) {
-          await Future<void>.delayed(const Duration(milliseconds: 350));
-          final retry = await _controller?.evaluateJavascript(webCoverScript);
-          image = _decodeJsString(retry);
+        images.addAll(_decodeJsList(raw));
+        if (images.isEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 450));
+          final retry =
+              await _controller?.evaluateJavascript(webCoverScript);
+          images.addAll(_decodeJsList(retry));
         }
-        if (image.isNotEmpty) image = uri.resolve(image).toString();
       } catch (_) {}
+      String image = '';
       var localCover = '';
-      if (image.isNotEmpty) {
-        localCover = await cacheWebCover(image, referer: url);
-        getIt<Logger>().i('desktop webview cover url=$image local=$localCover');
+      for (final candidate in images) {
+        final resolved = uri.resolve(candidate).toString();
+        localCover = await cacheWebCover(resolved, referer: url);
+        getIt<Logger>().i(
+          'desktop webview cover candidate=$resolved local=$localCover',
+        );
+        if (localCover.isNotEmpty) {
+          image = resolved;
+          break;
+        }
+        if (image.isEmpty) image = resolved;
       }
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
@@ -167,6 +176,21 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
     } catch (error) {
       getIt<Logger>().w('desktop webview history failed: $error');
     }
+  }
+
+  List<String> _decodeJsList(dynamic result) {
+    if (result is List) {
+      return result.whereType<String>().toList();
+    }
+    if (result is! String) return const <String>[];
+    try {
+      final decoded = jsonDecode(result);
+      if (decoded is List) {
+        return decoded.whereType<String>().toList();
+      }
+    } catch (_) {}
+    final single = _decodeJsString(result);
+    return single.isEmpty ? const <String>[] : <String>[single];
   }
 
   String _decodeJsString(dynamic result) {

@@ -477,7 +477,8 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
     final localizations = context.localizations();
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
-      canLoadMore: _hasMore,
+      canRefresh: _page == 1,
+      canLoadMore: true,
       onLoadMore: () async {
         await _loadMore();
       },

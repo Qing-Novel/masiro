@@ -77,6 +77,6 @@ const String webCoverScript = r'''
   );
   if (icon) add(icon.getAttribute('href') || icon.href);
 
-  return candidates[0] || '';
+  return candidates;
 })()
 ''';

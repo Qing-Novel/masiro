@@ -13,6 +13,7 @@ class DesktopWheelEdgeDetector extends StatefulWidget {
     this.onRefresh,
     this.onLoadMore,
     this.canLoadMore = false,
+    this.canRefresh = true,
   });
 
   final ScrollController? controller;
@@ -20,6 +21,7 @@ class DesktopWheelEdgeDetector extends StatefulWidget {
   final Future<void> Function()? onRefresh;
   final Future<void> Function()? onLoadMore;
   final bool canLoadMore;
+  final bool canRefresh;
 
   @override
   State<DesktopWheelEdgeDetector> createState() =>
@@ -54,12 +56,20 @@ class _DesktopWheelEdgeDetectorState
     final position = controller.position;
     if (!position.hasContentDimensions) return;
     final delta = event.scrollDelta.dy;
-    if (delta < 0 && position.pixels <= position.minScrollExtent + 1) {
+    final atTop = position.pixels <= position.minScrollExtent + 8;
+    final atBottom = position.pixels >= position.maxScrollExtent - 8;
+    if (delta < 0 && atTop && widget.canRefresh) {
+      debugPrint(
+        'wheel edge refresh pixels=${position.pixels} '
+        'min=${position.minScrollExtent} canRefresh=${widget.canRefresh}',
+      );
       final refresh = widget.onRefresh;
       if (refresh != null) unawaited(_trigger(refresh));
-    } else if (delta > 0 &&
-        position.pixels >= position.maxScrollExtent - 1 &&
-        widget.canLoadMore) {
+    } else if (delta > 0 && atBottom && widget.canLoadMore) {
+      debugPrint(
+        'wheel edge loadMore pixels=${position.pixels} '
+        'max=${position.maxScrollExtent} canLoadMore=${widget.canLoadMore}',
+      );
       final loadMore = widget.onLoadMore;
       if (loadMore != null) unawaited(_trigger(loadMore));
     }
@@ -69,6 +79,7 @@ class _DesktopWheelEdgeDetectorState
   Widget build(BuildContext context) {
     if (!isDesktop || widget.controller == null) return widget.child;
     return Listener(
+      behavior: HitTestBehavior.translucent,
       onPointerSignal: _onPointerSignal,
       child: widget.child,
     );

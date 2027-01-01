@@ -251,8 +251,11 @@ class _MoreScreenState extends State<MoreScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
-              child: FittedBox(
-                fit: BoxFit.contain,
+              child: SizedBox(
+                width: constraints.maxWidth * 0.92,
+                height: constraints.maxHeight * 0.92,
+                child: FittedBox(
+                  fit: BoxFit.contain,
                 child: SizedBox(
                   width: 1200,
                   height: 640,
@@ -356,6 +359,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
           ),

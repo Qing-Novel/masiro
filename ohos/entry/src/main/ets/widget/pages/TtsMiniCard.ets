@@ -40,7 +40,12 @@ struct TtsMiniCard {
         .height('100%')
         .objectFit(ImageFit.Cover)
         .onClick(() => this.open('masiro://tts/resume'))
-      if (this.cardStyle === 'miniGradient') {
+      if (this.cardStyle === 'mini') {
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor('#66000000')
+      } else if (this.cardStyle === 'miniGradient') {
         Column()
           .width('100%')
           .height('100%')

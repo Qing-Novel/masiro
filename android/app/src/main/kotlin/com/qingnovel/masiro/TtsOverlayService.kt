@@ -139,8 +139,8 @@ class TtsOverlayService : Service() {
         if (overlay == null) {
             val prefs = getSharedPreferences("tts_overlay_position", MODE_PRIVATE)
             val metrics = resources.displayMetrics
-            val maxX = (metrics.widthPixels - dp(300)).coerceAtLeast(0)
-            val maxY = (metrics.heightPixels - dp(80)).coerceAtLeast(0)
+            val maxX = (metrics.widthPixels - dp(204) - dp(8)).coerceAtLeast(0)
+            val maxY = (metrics.heightPixels - dp(52) - dp(8)).coerceAtLeast(0)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -260,7 +260,7 @@ class TtsOverlayService : Service() {
         ImageView(this).apply {
             setImageResource(iconRes)
             setColorFilter(Color.WHITE)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             scaleType = ImageView.ScaleType.FIT_CENTER
             isClickable = true
             contentDescription = "TTS 控制"
