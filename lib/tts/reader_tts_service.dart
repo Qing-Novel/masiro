@@ -54,9 +54,13 @@ class ReaderTtsService extends ChangeNotifier {
   Future<void> _setOhosTtsActive(bool active) async {
     if (!isOhos) return;
     try {
+      final settings = await _store.load();
       await _ohosTtsChannel.invokeMethod<void>(
         'setTtsActive',
-        <String, Object>{'active': active},
+        <String, Object>{
+          'active': active,
+          'overlay': settings.playAfterLeavingReader,
+        },
       );
     } catch (_) {
       // 平台通道不可用时不影响播放；仅用于释放长时任务。

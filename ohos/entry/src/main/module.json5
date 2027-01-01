@@ -114,6 +114,15 @@
           "when": "inuse"
         }
       }
+,
+      {
+        "name": "ohos.permission.FLOAT_VIEW",
+        "reason": "$string:permission_reason_float_view",
+        "usedScene": {
+          "abilities": ["EntryAbility"],
+          "when": "inuse"
+        }
+      }
     ]
   }
 }

@@ -57,6 +57,10 @@
       "value": "暂无阅读记录"
     },
     {
+      "name": "permission_reason_float_view",
+      "value": "用于在其他应用或桌面显示听书语速控制条"
+    },
+    {
       "name": "permission_reason_location",
       "value": "用于系统后台保活，不采集或上传位置"
     },

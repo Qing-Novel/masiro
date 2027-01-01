@@ -32,6 +32,7 @@ import { promptAction, window } from '@kit.ArkUI';
 import { geoLocationManager } from '@kit.LocationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { PipManager } from './PipManager';
+import { TtsFloatViewManager } from './TtsFloatViewManager';
 import systemShare from '@hms.collaboration.systemShare';
 import { systemShare as systemShareKit } from '@kit.ShareKit';
 import { GeneratedPluginRegistrant } from '../plugins/GeneratedPluginRegistrant';
@@ -73,6 +74,7 @@ export default class EntryAbility extends FlutterAbility {
   private backgroundSyncDirection: string = '';
   private backgroundProgressTimer: number = -1;
   private ttsActive: boolean = false;
+  private ttsFloatOverlay: boolean = false;
   private ttsStarting: boolean = false;
   private ttsStartingTimeoutTimer: number = -1;
   private ttsBackgroundRunning: boolean = false;
@@ -882,6 +884,10 @@ export default class EntryAbility extends FlutterAbility {
       // 注册失败不影响正常启动。
     }
     super.onCreate(want, launchParam);
+    TtsFloatViewManager.commandHandler = (command: string) => {
+      this.pendingTtsWidgetCommand = command;
+      this.deliverTtsWidgetCommand();
+    };
     this.ensureNotificationSlots();
   }
 
@@ -898,6 +904,27 @@ export default class EntryAbility extends FlutterAbility {
       }, 30000);
     }
     return true;
+  }
+
+  private startTtsFloatView(): void {
+    if (!this.ttsFloatOverlay || !this.ttsActive) return;
+    this.requestFloatViewPermission().then((granted: boolean) => {
+      if (!granted || !this.ttsActive || !this.ttsFloatOverlay) return;
+      TtsFloatViewManager.start(this.context).catch(() => {});
+    }).catch(() => {});
+  }
+
+  private async requestFloatViewPermission(): Promise<boolean> {
+    try {
+      const manager = abilityAccessCtrl.createAtManager();
+      const result = await manager.requestPermissionsFromUser(
+        this.context,
+        ['ohos.permission.FLOAT_VIEW'],
+      );
+      return result.authResults.length > 0 && result.authResults[0] === 0;
+    } catch (_) {
+      return false;
+    }
   }
 
   private clearTtsStarting(): void {
@@ -935,6 +962,7 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   onDestroy(): void {
+    TtsFloatViewManager.stop();
     this.backgroundProtectionForeground = true;
     this.backgroundProtectionLocationEnabled = false;
     this.backgroundProtectionPipEnabled = false;
@@ -1101,12 +1129,19 @@ export default class EntryAbility extends FlutterAbility {
           return;
         }
         const active = call.argument('active') === true;
+        const overlay = call.argument('overlay') === true;
         this.ttsActive = active;
+        this.ttsFloatOverlay = overlay;
         if (active) {
           this.clearTtsStarting();
           if (this.ttsBackgroundTimeout !== -1) {
             clearTimeout(this.ttsBackgroundTimeout);
             this.ttsBackgroundTimeout = -1;
+          }
+          if (overlay) {
+            this.startTtsFloatView();
+          } else {
+            TtsFloatViewManager.stop();
           }
           this.startTtsBackgroundTask().then(() => this.stopTransferTask())
             .then(() => result.success(true)).catch(() => {
@@ -1115,6 +1150,7 @@ export default class EntryAbility extends FlutterAbility {
         } else {
           this.clearTtsStarting();
           TtsStartGate.unlock();
+          TtsFloatViewManager.stop();
           this.stopTtsBackgroundTask().then(() => this.reconcileTransfer())
             .then(() => result.success(true)).catch(() => {
               result.success(true);
