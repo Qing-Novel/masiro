@@ -32,6 +32,7 @@ import { promptAction, window } from '@kit.ArkUI';
 import { geoLocationManager } from '@kit.LocationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { PipManager } from './PipManager';
+import { TtsAvSessionManager } from '../bridge/TtsAvSessionManager';
 import { TtsFloatViewManager } from './TtsFloatViewManager';
 import systemShare from '@hms.collaboration.systemShare';
 import { systemShare as systemShareKit } from '@kit.ShareKit';
@@ -851,6 +852,12 @@ export default class EntryAbility extends FlutterAbility {
       shortcutCommand.length > 0 && this.beginTtsCommand(shortcutCommand)) {
       this.pendingTtsWidgetCommand = shortcutCommand;
     }
+    // 播控中心 PlayAudio 冷启动：通过 ttsBackgroundMain 进入后台 TTS 引擎。
+    if (!shortcutLaunch && this.ttsBackgroundLaunch &&
+      typeof shortcutCommand === 'string' && shortcutCommand.length > 0 &&
+      this.beginTtsCommand(shortcutCommand)) {
+      this.pendingTtsWidgetCommand = shortcutCommand;
+    }
     // 桌面长按快捷方式、外部链接或系统分享：把目标页面记下来，交给 Flutter 启动后跳转。
     const route = this.routeFromWant(want);
     console.info(`MasiroIncoming cold action=${want.action ?? ''} route=${route}`);
@@ -1059,6 +1066,31 @@ export default class EntryAbility extends FlutterAbility {
     new ReadingWidgetStore(this.context.filesDir).updateAll().catch((error: Error) => {
       console.error('refresh reading widgets after startup failed:',
         this.errorText(error));
+    });
+
+    const windowChannel = new MethodChannel(
+      flutterEngine.dartExecutor,
+      'com.qingnovel.masiro/window',
+    );
+    windowChannel.setMethodCallHandler({
+      onMethodCall: (call: MethodCall, result: MethodResult) => {
+        if (call.method === 'getWindowStatus') {
+          const stage = this.mainWindowStage;
+          if (stage === undefined) {
+            result.success(0);
+            return;
+          }
+          stage.getMainWindow().then((mainWindow: window.Window) => {
+            try {
+              result.success(mainWindow.getWindowStatus());
+            } catch (_) {
+              result.success(0);
+            }
+          }).catch(() => result.success(0));
+          return;
+        }
+        result.notImplemented();
+      },
     });
 
     const cookies = new MethodChannel(
@@ -1559,8 +1591,15 @@ export default class EntryAbility extends FlutterAbility {
       flutterEngine.dartExecutor,
       'com.qingnovel.masiro/widgets',
     );
+    const ttsAvSession = new TtsAvSessionManager(
+      this.context,
+      (command: string) => {
+        this.pendingTtsWidgetCommand = command;
+        this.deliverTtsWidgetCommand();
+      },
+    );
     widgets.setMethodCallHandler(
-      new ReadingWidgetService(this.context.filesDir),
+      new ReadingWidgetService(this.context.filesDir, ttsAvSession),
     );
 
     const notifications = new MethodChannel(

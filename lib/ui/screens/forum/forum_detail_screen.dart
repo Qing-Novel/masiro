@@ -52,6 +52,7 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
   bool _loadingMore = false;
   Completer<void>? _wheelLoadCompleter;
   Completer<void>? _wheelRefreshCompleter;
+  bool _refreshing = false;
   bool _following = false;
   int _followCount = 0;
   int _page = 1;
@@ -153,6 +154,9 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       await _refreshController.callRefresh(
         scrollController: _scrollController,
       );
+      if (!_refreshing && !completer.isCompleted) {
+        return;
+      }
       if (!completer.isCompleted) {
         await completer.future.timeout(
           const Duration(seconds: 20),
@@ -174,6 +178,9 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       await _refreshController.callLoad(
         scrollController: _scrollController,
       );
+      if (!_loadingMore && !completer.isCompleted) {
+        return;
+      }
       if (!completer.isCompleted) {
         await completer.future.timeout(
           const Duration(seconds: 20),
@@ -537,12 +544,20 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       canLoadMore: true,
       onRefresh: _wheelRefresh,
       onLoadMore: _wheelLoad,
+      isBusy: () => _loadingMore || _refreshing,
       child: EasyRefresh(
       controller: _refreshController,
       scrollController: _scrollController,
       header: classicHeader(context),
       footer: classicFooter(context),
-      onRefresh: () => _load(showLoading: false, refresh: true),
+      onRefresh: () async {
+        _refreshing = true;
+        try {
+          await _load(showLoading: false, refresh: true);
+        } finally {
+          _refreshing = false;
+        }
+      },
       onLoad: _loadMore,
       child: ListView(
         controller: _scrollController,

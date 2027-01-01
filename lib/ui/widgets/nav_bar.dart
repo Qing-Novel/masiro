@@ -241,15 +241,28 @@ class _NavProfileAvatarState extends State<_NavProfileAvatar> {
             ? currentAvatar
             : MasiroUrl.defaultAvatar)
         .toUrl();
+    final landscapeWide = isBigScreen(context) &&
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     return Tooltip(
       message: Localizations.localeOf(context)
               .languageCode
               .startsWith('zh')
-          ? '个人主页'
-          : 'Profile',
+          ? (landscapeWide ? '更多' : '个人主页')
+          : (landscapeWide ? 'More' : 'Profile'),
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: hasUser ? () => context.push(RoutePath.userCenter) : null,
+        onTap: hasUser
+            ? () {
+                if (landscapeWide) {
+                  final current = GoRouterState.of(context).uri.path;
+                  if (current != RoutePath.more) {
+                    context.go(RoutePath.more);
+                  }
+                  return;
+                }
+                context.push(RoutePath.userCenter);
+              }
+            : null,
         child: ClipOval(
           child: CachedImage(
             width: 40,

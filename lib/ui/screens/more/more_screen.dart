@@ -8,6 +8,7 @@ import 'package:masiro/bloc/screen/settings/settings_screen_state.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/motion.dart';
+import 'package:masiro/misc/ohos_window.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/responsive.dart';
 import 'package:masiro/misc/router.dart';
@@ -35,6 +36,13 @@ class _MoreScreenState extends State<MoreScreen> {
   final _scrollController = ScrollController();
   final _userCenterController = UserCenterController();
   SettingsScreenBloc? _bloc;
+  Future<bool>? _ohosFloatingFuture;
+  Size? _ohosWindowSize;
+  final _moreViewportKey = GlobalKey();
+  final _moreLogoutKey = GlobalKey();
+  final _moreAccountsKey = GlobalKey();
+  bool _autoExpandSiteFeatures = false;
+  bool _moreMeasureScheduled = false;
 
   @override
   void initState() {
@@ -101,6 +109,25 @@ class _MoreScreenState extends State<MoreScreen> {
 
     if (isBigScreen(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape) {
+      if (isOhos) {
+        final size = MediaQuery.sizeOf(context);
+        if (_ohosWindowSize != size) {
+          _ohosWindowSize = size;
+          _ohosFloatingFuture = OhosWindow.isFloating();
+        }
+        return FutureBuilder<bool>(
+          future: _ohosFloatingFuture,
+          builder: (context, snapshot) {
+            return _buildDesktopProfileLayout(
+              context,
+              state,
+              bloc,
+              tablet: !isDesktop,
+              compactLandscape: snapshot.data == true,
+            );
+          },
+        );
+      }
       return _buildDesktopProfileLayout(
         context,
         state,
@@ -217,25 +244,59 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
               ),
             )
-          : ListView(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(20),
-              children: [
-                ProfileCard(
-                  profile: state.profile,
-                  onAvatarTap: () => context.push(RoutePath.userCenter),
-                ),
-                const SizedBox(height: spacing),
-                const SignInCard(),
-                const AccountsCard(),
-                const SiteFeaturesCard(),
-                const SettingsEntryCard(),
-                const AboutCard(),
-                const SizedBox(height: 20),
-                const LogoutCard(),
-              ],
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                _scheduleMoreMeasurement();
+                return ListView(
+                  key: _moreViewportKey,
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    ProfileCard(
+                      profile: state.profile,
+                      onAvatarTap: () => context.push(RoutePath.userCenter),
+                    ),
+                    const SizedBox(height: spacing),
+                    const SignInCard(),
+                    AccountsCard(key: _moreAccountsKey),
+                    SiteFeaturesCard(
+                      initiallyExpanded: _autoExpandSiteFeatures,
+                    ),
+                    const SettingsEntryCard(),
+                    const AboutCard(),
+                    const SizedBox(height: 20),
+                    LogoutCard(key: _moreLogoutKey),
+                  ],
+                );
+              },
             ),
     );
+  }
+
+  void _scheduleMoreMeasurement() {
+    if (_moreMeasureScheduled || _autoExpandSiteFeatures) return;
+    _moreMeasureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _moreMeasureScheduled = false;
+      if (!mounted) return;
+      if (_scrollController.hasClients && _scrollController.offset > 1) return;
+      final viewport =
+          _moreViewportKey.currentContext?.findRenderObject() as RenderBox?;
+      final logout =
+          _moreLogoutKey.currentContext?.findRenderObject() as RenderBox?;
+      final accounts =
+          _moreAccountsKey.currentContext?.findRenderObject() as RenderBox?;
+      if (viewport == null || logout == null || accounts == null) return;
+      final viewportBottom =
+          viewport.localToGlobal(Offset(0, viewport.size.height)).dy;
+      final logoutBottom =
+          logout.localToGlobal(Offset(0, logout.size.height)).dy;
+      final blank = viewportBottom - logoutBottom;
+      final rowHeight = accounts.size.height;
+      if (blank > rowHeight * 2) {
+        setState(() => _autoExpandSiteFeatures = true);
+      }
+    });
   }
 
   Widget _buildDesktopProfileLayout(
@@ -243,6 +304,7 @@ class _MoreScreenState extends State<MoreScreen> {
     SettingsScreenState state,
     SettingsScreenBloc bloc, {
     bool tablet = false,
+    bool compactLandscape = false,
   }) {
     final localizations = context.localizations();
     return EasyRefresh(
@@ -259,7 +321,13 @@ class _MoreScreenState extends State<MoreScreen> {
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: SizedBox(
-                width: constraints.maxWidth * (tablet ? 1.0 : 0.92),
+                width: compactLandscape
+                    ? (constraints.maxWidth -
+                            2 *
+                                (constraints.maxWidth * 0.04)
+                                    .clamp(20.0, 80.0))
+                        .toDouble()
+                    : constraints.maxWidth * (tablet ? 1.0 : 0.92),
                 height: constraints.maxHeight * (tablet ? 1.0 : 0.92),
                 child: FittedBox(
                   fit: BoxFit.contain,
@@ -329,10 +397,9 @@ class _MoreScreenState extends State<MoreScreen> {
                             ),
                             Expanded(
                               child: Center(
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
                                       const SignInCard(),
                                       const SizedBox(height: 12),
                                       const AccountsCard(),
@@ -357,7 +424,6 @@ class _MoreScreenState extends State<MoreScreen> {
                                       const LogoutCard(),
                                     ],
                                   ),
-                                ),
                               ),
                             ),
                           ],
@@ -378,14 +444,24 @@ class _MoreScreenState extends State<MoreScreen> {
 
 /// 竖屏/大屏竖向：折叠的站点功能入口。
 class SiteFeaturesCard extends StatefulWidget {
-  const SiteFeaturesCard({super.key});
+  const SiteFeaturesCard({super.key, this.initiallyExpanded = false});
+
+  final bool initiallyExpanded;
 
   @override
   State<SiteFeaturesCard> createState() => _SiteFeaturesCardState();
 }
 
 class _SiteFeaturesCardState extends State<SiteFeaturesCard> {
-  bool _expanded = false;
+  late bool _expanded = widget.initiallyExpanded;
+
+  @override
+  void didUpdateWidget(covariant SiteFeaturesCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initiallyExpanded != widget.initiallyExpanded) {
+      _expanded = widget.initiallyExpanded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

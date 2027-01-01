@@ -1,0 +1,21 @@
+{
+  "allowToBackupRestore": true,
+  "includes": [
+    "data/storage/el2/base/files/",
+    "data/storage/el2/base/preferences/",
+    "data/storage/el2/database/"
+  ],
+  "excludes": [
+    "data/storage/el2/base/files/cache/",
+    "data/storage/el2/base/files/temp/",
+    "data/storage/el2/base/files/logs/",
+    "data/storage/el2/base/files/offline/",
+    "data/storage/el2/base/files/reader_paper/",
+    "data/storage/el2/base/files/tts_widget_covers/",
+    "data/storage/el2/base/files/reading_widget_covers/",
+    "data/storage/el2/base/files/reader_fonts/",
+    "data/storage/el2/base/files/app_fonts/"
+  ],
+  "fullBackupOnly": false,
+  "restoreDeps": ""
+}

@@ -16,6 +16,7 @@ class DesktopWheelEdgeDetector extends StatefulWidget {
     this.onLoadMore,
     this.canLoadMore = false,
     this.canRefresh = true,
+    this.isBusy,
   });
 
   final ScrollController? controller;
@@ -24,6 +25,7 @@ class DesktopWheelEdgeDetector extends StatefulWidget {
   final Future<void> Function()? onLoadMore;
   final bool canLoadMore;
   final bool canRefresh;
+  final bool Function()? isBusy;
 
   @override
   State<DesktopWheelEdgeDetector> createState() =>
@@ -83,14 +85,22 @@ class _DesktopWheelEdgeDetectorState
     if (now.difference(_lastTrigger) < const Duration(milliseconds: 700)) {
       return;
     }
-    _busy = true;
+    if (mounted) {
+      setState(() => _busy = true);
+    } else {
+      _busy = true;
+    }
     _lastTrigger = now;
     getIt<Logger>().i('wheel-edge execute $kind route=${route ?? 'unknown'}');
     try {
       await action();
     } catch (_) {
     } finally {
-      _busy = false;
+      if (mounted) {
+        setState(() => _busy = false);
+      } else {
+        _busy = false;
+      }
     }
   }
 
@@ -105,6 +115,7 @@ class _DesktopWheelEdgeDetectorState
     final delta = event.scrollDelta.dy;
     final atTop = position.pixels <= position.minScrollExtent + 8;
     final atBottom = position.pixels >= position.maxScrollExtent - 8;
+    if (widget.isBusy?.call() ?? false) return;
     if (delta < 0 && atTop && widget.canRefresh) {
       final refresh = widget.onRefresh;
       if (refresh != null) {
@@ -142,7 +153,10 @@ class _DesktopWheelEdgeDetectorState
           }
           return false;
         },
-        child: widget.child,
+        child: AbsorbPointer(
+          absorbing: _busy,
+          child: widget.child,
+        ),
       ),
     );
   }

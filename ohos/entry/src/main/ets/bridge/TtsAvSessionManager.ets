@@ -1,0 +1,105 @@
+import { avSession as avSessionManager } from '@kit.AVSessionKit';
+import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const TAG = 'MasiroTtsAvSession';
+
+interface TtsSnapshotItem {
+  id?: string;
+  type?: string;
+  title?: string;
+  coverPath?: string;
+  progress?: string;
+}
+
+/// 把 Masiro 的 TTS 状态同步到系统媒体会话，并为播控中心最近播放提供小说级歌单信息。
+export class TtsAvSessionManager {
+  private context: common.UIAbilityContext;
+  private readonly onCommand: (command: string) => void;
+  private session?: avSessionManager.AVSession;
+  private active = false;
+
+  constructor(context: common.UIAbilityContext, onCommand: (command: string) => void) {
+    this.context = context;
+    this.onCommand = onCommand;
+  }
+
+  async update(raw: string): Promise<void> {
+    let data: Record<string, Object>;
+    try {
+      data = JSON.parse(raw) as Record<string, Object>;
+    } catch (_) {
+      return;
+    }
+    const active = data['active'] === true;
+    if (!active) {
+      await this.stop();
+      return;
+    }
+    const novelTitle = `${data['title'] ?? ''}`.trim();
+    const chapterTitle = `${data['subtitle'] ?? ''}`.trim();
+    const items = Array.isArray(data['items'])
+      ? data['items'] as TtsSnapshotItem[]
+      : [];
+    const item = items.length > 0 ? items[0] : {};
+    const novelId = `${item.id ?? data['id'] ?? ''}`.trim();
+    const chapterId = `${item.type ?? data['type'] ?? ''}`.trim();
+    const coverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
+    const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
+    if (title.length === 0) {
+      return;
+    }
+    try {
+      if (this.session === undefined) {
+        this.session = await avSessionManager.createAVSession(
+          this.context,
+          'masiro_tts',
+          'audio',
+        );
+        this.session.on('play', () => this.onCommand('resume'));
+        this.session.on('pause', () => this.onCommand('pause'));
+        this.session.on('stop', () => this.onCommand('stop'));
+      }
+      const metadata: avSessionManager.AVMetadata = {
+        assetId: chapterId.length > 0 ? chapterId : novelId,
+        title: title,
+        artist: novelTitle,
+        mediaImage: coverPath,
+        avQueueName: novelTitle,
+        avQueueId: novelId.length > 0 ? novelId : novelTitle,
+        avQueueImage: coverPath,
+      };
+      await this.session.setAVMetadata(metadata);
+      const parsedRate = Number.parseFloat(
+        `${item.progress ?? ''}`.replace('×', ''),
+      );
+      const state: avSessionManager.AVPlaybackState = {
+        state: data['playing'] === true
+          ? avSessionManager.PlaybackState.PLAYBACK_STATE_PLAY
+          : avSessionManager.PlaybackState.PLAYBACK_STATE_PAUSE,
+        speed: Number.isFinite(parsedRate) ? parsedRate : 1.0,
+      };
+      await this.session.setAVPlaybackState(state);
+      if (!this.active) {
+        await this.session.activate();
+      }
+      this.active = true;
+      hilog.info(0x0000, TAG, `update novel=${novelId} chapter=${chapterId}`);
+    } catch (error) {
+      hilog.error(0x0000, TAG, `update failed: ${error}`);
+    }
+  }
+
+  private async stop(): Promise<void> {
+    this.active = false;
+    const session = this.session;
+    this.session = undefined;
+    if (session === undefined) {
+      return;
+    }
+    try {
+      await session.destroy();
+    } catch (_) {
+    }
+  }
+}

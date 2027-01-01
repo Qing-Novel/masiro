@@ -163,6 +163,7 @@ class _NovelListState extends State<NovelList> {
         );
       },
       onLoadMore: _wheelLoad,
+      isBusy: () => _loadingMore,
       child: EasyRefresh(
         controller: _refreshController,
         scrollController: _scrollController,
@@ -181,6 +182,9 @@ class _NovelListState extends State<NovelList> {
       await _refreshController.callLoad(
         scrollController: _scrollController,
       );
+      if (!_loadingMore && !completer.isCompleted) {
+        return;
+      }
       if (!completer.isCompleted) {
         await completer.future.timeout(
           const Duration(seconds: 20),

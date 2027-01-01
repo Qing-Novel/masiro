@@ -1,0 +1,17 @@
+{
+  "insightIntents": [
+    {
+      "intentName": "PlayAudio",
+      "domain": "AudioDomain",
+      "intentVersion": "1.0.1",
+      "srcEntry": "./ets/entryability/InsightIntentExecutorImpl.ets",
+      "uiAbility": {
+        "ability": "EntryAbility",
+        "executeMode": [
+          "background",
+          "foreground"
+        ]
+      }
+    }
+  ]
+}

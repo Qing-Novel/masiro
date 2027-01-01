@@ -8,6 +8,7 @@ import 'package:masiro/data/repository/history_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/read_position.dart';
+import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/chapter.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
@@ -384,6 +385,56 @@ class ReaderTtsService extends ChangeNotifier {
         _starting = false;
         notifyListeners();
       }
+    }
+  }
+
+  /// 播控中心最近播放点指定小说：优先使用该小说的 TTS 断点，否则按阅读历史启动。
+  Future<bool> resumeNovel(int novelId) async {
+    if (novelId <= 0) return false;
+    if (isActive) {
+      if (activeNovelId == novelId) {
+        if (isPaused) await resume();
+        return true;
+      }
+      await stop();
+    }
+    final bookmark = await TtsBookmarkStore.instance.load();
+    if (bookmark != null && bookmark.novelId == novelId) {
+      return resumeFromBookmark();
+    }
+    try {
+      final user = await getIt<UserRepository>().getCurrentUser();
+      if (user == null) return false;
+      final history = await HistoryRepository().loadReadingHistory(user.userId);
+      ReadingHistoryEntry? entry;
+      for (final item in history) {
+        if (item.novelId == novelId) {
+          entry = item;
+          break;
+        }
+      }
+      if (entry == null) return false;
+      final detail = await getIt<MasiroRepository>().getChapterDetail(
+        novelId,
+        entry.chapterId,
+      );
+      if (detail.levelLimited || detail.paymentInfo != null) return false;
+      await startChapter(
+        chapterDetail: detail,
+        position: startPosition,
+        userId: user.userId,
+        bookTitle: entry.novelTitle,
+        novelId: novelId,
+        coverUrl: entry.coverUrl,
+        respectPreviousBookmark: false,
+        initialPageCount: entry.pageCount,
+        initialPageIndex: entry.page > 0 ? entry.page - 1 : 0,
+      );
+      _activePageCount = entry.pageCount;
+      return true;
+    } catch (error, stackTrace) {
+      TtsLog.e('resume novel failed', error: error, stackTrace: stackTrace);
+      return false;
     }
   }
 

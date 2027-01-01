@@ -340,6 +340,20 @@ class TtsWidgetService {
   Future<void> _handleCommand(String command, String origin) async {
     if (_startInFlight) return;
     final service = ReaderTtsService.instance;
+    if (command.startsWith('playNovel:')) {
+      final novelId = int.tryParse(command.substring('playNovel:'.length));
+      if (novelId == null || novelId <= 0) return;
+      _sessionOrigin = origin;
+      _startInFlight = true;
+      try {
+        await service.resumeNovel(novelId);
+      } finally {
+        _startInFlight = false;
+        _lastStartAt = DateTime.now();
+      }
+      _schedule();
+      return;
+    }
     final now = DateTime.now();
     final withinStartWindow = _lastStartAt != null &&
         now.difference(_lastStartAt!) < const Duration(milliseconds: 1200);

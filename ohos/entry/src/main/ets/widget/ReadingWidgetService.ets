@@ -1,12 +1,15 @@
 import { MethodCall, MethodCallHandler, MethodResult } from '@ohos/flutter_ohos';
 import { ReadingWidgetStore } from './ReadingWidgetStore';
+import { TtsAvSessionManager } from '../bridge/TtsAvSessionManager';
 
 export class ReadingWidgetService implements MethodCallHandler {
   private store: ReadingWidgetStore;
   private updates: Promise<void> = Promise.resolve();
+  private avSession?: TtsAvSessionManager;
 
-  constructor(filesDir: string) {
+  constructor(filesDir: string, avSession?: TtsAvSessionManager) {
     this.store = new ReadingWidgetStore(filesDir);
+    this.avSession = avSession;
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {
@@ -31,6 +34,9 @@ export class ReadingWidgetService implements MethodCallHandler {
       const json: string = call.args as string;
       if (typeof json !== 'string') throw new Error('Invalid snapshot');
       const kind = this.store.save(json);
+      if (kind === 'tts' && this.avSession !== undefined) {
+        this.avSession.update(json).catch(() => {});
+      }
       // Updates are serialized so a later snapshot is the last one every form sees.
       this.updates = this.updates.catch(() => {}).then(() => this.store.updateAll(kind));
       this.updates.then(() => result.success(null)).catch(() => {
