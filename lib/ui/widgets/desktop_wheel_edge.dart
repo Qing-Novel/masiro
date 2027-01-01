@@ -50,7 +50,8 @@ class _DesktopWheelEdgeDetectorState
 
   void _log(String source, PointerScrollEvent event, String? route) {
     final controller = widget.controller;
-    final position = controller?.hasClients == true ? controller!.position : null;
+    final position =
+        controller != null && controller.hasClients ? controller.position : null;
     final metrics = position == null || !position.hasContentDimensions
         ? 'attached=no'
         : 'pixels=${position.pixels.toStringAsFixed(1)} '
@@ -120,8 +121,9 @@ class _DesktopWheelEdgeDetectorState
         onNotification: (notification) {
           if (notification is ScrollEndNotification) {
             final route = ModalRoute.of(context);
-            final position = widget.controller?.hasClients == true
-                ? widget.controller!.position
+            final controller = widget.controller;
+            final position = controller != null && controller.hasClients
+                ? controller.position
                 : null;
             if (position != null && position.hasContentDimensions) {
               getIt<Logger>().i(
