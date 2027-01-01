@@ -26,8 +26,8 @@ import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/forum/forum_widgets.dart';
-import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/share_icon_button.dart';
 
