@@ -19,6 +19,7 @@ import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 本地历史：打开记录（小说/公告/帖子）与阅读记录。
@@ -48,7 +49,8 @@ class _HistoryScreenState extends State<HistoryScreen>
   List<OpenHistoryEntry> _openEntries = <OpenHistoryEntry>[];
   List<ReadingHistoryEntry> _readingEntries = <ReadingHistoryEntry>[];
   List<ReadingHistoryEntry> _playbackEntries = <ReadingHistoryEntry>[];
-  final Set<OpenHistoryKind> _selectedOpenKinds = <OpenHistoryKind>{};
+  OpenHistoryKind? _openFilter;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -98,13 +100,11 @@ class _HistoryScreenState extends State<HistoryScreen>
   }
 
   List<OpenHistoryEntry> get _filteredOpenEntries {
-    final entries = _visibleOpenEntries;
-    if (_selectedOpenKinds.isEmpty) {
-      return entries;
+    final filter = _openFilter;
+    if (filter == null) {
+      return _visibleOpenEntries;
     }
-    return entries
-        .where((entry) => _selectedOpenKinds.contains(entry.kind))
-        .toList();
+    return _visibleOpenEntries.where((entry) => entry.kind == filter).toList();
   }
 
   String _openKindLabel(OpenHistoryKind kind) {
@@ -156,6 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen>
     appRouteObserver.unsubscribe(this);
     NovelBlacklistStore.instance.removeListener(_onBlacklistChanged);
     _tabController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -309,6 +310,32 @@ class _HistoryScreenState extends State<HistoryScreen>
       appBar: AppBar(
         title: Text(localizations.history),
         actions: [
+          if (!_loading &&
+              !_failed &&
+              _tabController.index == 0 &&
+              _availableOpenKinds.isNotEmpty)
+            PopupMenuButton<OpenHistoryKind?>(
+              tooltip: localizations.filterOptions,
+              icon: Icon(
+                _openFilter == null
+                    ? Icons.filter_list_rounded
+                    : Icons.filter_list_off_rounded,
+              ),
+              onSelected: (kind) => setState(() => _openFilter = kind),
+              itemBuilder: (context) => [
+                CheckedPopupMenuItem<OpenHistoryKind?>(
+                  value: null,
+                  checked: _openFilter == null,
+                  child: Text(localizations.filterAll),
+                ),
+                for (final kind in _availableOpenKinds)
+                  CheckedPopupMenuItem<OpenHistoryKind?>(
+                    value: kind,
+                    checked: _openFilter == kind,
+                    child: Text(_openKindLabel(kind)),
+                  ),
+              ],
+            ),
           IconButton(
             tooltip: localizations.refresh,
             onPressed: _fetching ? null : _refresh,
@@ -378,59 +405,26 @@ class _HistoryScreenState extends State<HistoryScreen>
   Widget _buildOpenList(BuildContext context) {
     final localizations = context.localizations();
     final entries = _filteredOpenEntries;
-    final kinds = _availableOpenKinds;
-    return Column(
-      children: [
-        if (kinds.isNotEmpty)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: Text(localizations.filterAll),
-                  selected: _selectedOpenKinds.isEmpty,
-                  onSelected: (_) => setState(_selectedOpenKinds.clear),
-                ),
-                const SizedBox(width: 8),
-                for (final kind in kinds) ...[
-                  FilterChip(
-                    label: Text(_openKindLabel(kind)),
-                    selected: _selectedOpenKinds.contains(kind),
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedOpenKinds.add(kind);
-                        } else {
-                          _selectedOpenKinds.remove(kind);
-                        }
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      onRefresh: _refresh,
+      child: EasyRefresh(
+      header: classicHeader(context),
+      onRefresh: _refresh,
+      child: entries.isEmpty
+          ? _emptyList(localizations.historyNoOpenRecords)
+          : ListView.separated(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              itemCount: entries.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final entry = entries[index];
+                return _buildOpenCard(context, entry);
+              },
             ),
-          ),
-        Expanded(
-          child: EasyRefresh(
-            header: classicHeader(context),
-            onRefresh: _refresh,
-            child: entries.isEmpty
-                ? _emptyList(localizations.historyNoOpenRecords)
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
-                    itemCount: entries.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final entry = entries[index];
-                      return _buildOpenCard(context, entry);
-                    },
-                  ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -504,7 +498,9 @@ class _HistoryScreenState extends State<HistoryScreen>
               children: [
                 _buildCover(
                   context,
-                  url: entry.coverUrl,
+                  url: entry.coverUrl.isNotEmpty
+                      ? entry.coverUrl
+                      : _faviconFor(entry.url),
                   kind: entry.kind,
                 ),
                 const SizedBox(width: 12),
@@ -566,12 +562,16 @@ class _HistoryScreenState extends State<HistoryScreen>
   Widget _buildReadingList(BuildContext context) {
     final localizations = context.localizations();
     final entries = _visibleReadingEntries;
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      onRefresh: _refresh,
+      child: EasyRefresh(
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
           ? _emptyList(localizations.historyNoReadingRecords)
           : ListView.separated(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -581,17 +581,22 @@ class _HistoryScreenState extends State<HistoryScreen>
                 return _buildReadingCard(context, entry);
               },
             ),
+      ),
     );
   }
 
   Widget _buildPlaybackList(BuildContext context) {
     final entries = _visiblePlaybackEntries;
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      onRefresh: _refresh,
+      child: EasyRefresh(
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
           ? _emptyList('暂无播放记录')
           : ListView.separated(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -601,11 +606,13 @@ class _HistoryScreenState extends State<HistoryScreen>
                 return _buildReadingCard(context, entry, playback: true);
               },
             ),
+      ),
     );
   }
 
   Widget _emptyList(String text) {
     return ListView(
+      controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(
@@ -720,6 +727,12 @@ class _HistoryScreenState extends State<HistoryScreen>
         ),
       ),
     );
+  }
+
+  String _faviconFor(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null || uri.host.isEmpty) return '';
+    return '${uri.scheme.isEmpty ? 'https' : uri.scheme}://${uri.host}/favicon.ico';
   }
 
   Widget _buildCover(

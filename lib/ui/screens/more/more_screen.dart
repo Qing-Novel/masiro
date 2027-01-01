@@ -159,45 +159,51 @@ class _MoreScreenState extends State<MoreScreen> {
                       constraints: const BoxConstraints(maxWidth: 1100),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 4,
-                              child: ProfileCard(
-                                profile: state.profile,
-                                onAvatarTap: () =>
-                                    context.push(RoutePath.userCenter),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 4,
+                                child: ProfileCard(
+                                  profile: state.profile,
+                                  onAvatarTap: () =>
+                                      context.push(RoutePath.userCenter),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 20),
-                            const Expanded(
-                              flex: 6,
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(child: SignInCard()),
-                                      SizedBox(width: 12),
-                                      Expanded(child: AccountsCard()),
-                                    ],
-                                  ),
-                                  SizedBox(height: 12),
-                                  SiteFeaturesRow(),
-                                  SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      Expanded(child: SettingsEntryCard()),
-                                      SizedBox(width: 12),
-                                      Expanded(child: AboutCard()),
-                                    ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  LogoutCard(),
-                                ],
+                              const SizedBox(width: 20),
+                              const Expanded(
+                                flex: 6,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    SizedBox(
+                                      height: 56,
+                                      child: Row(
+                                        children: [
+                                          Expanded(child: SignInCard()),
+                                          SizedBox(width: 12),
+                                          Expanded(child: AccountsCard()),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 56, child: SiteFeaturesRow()),
+                                    SizedBox(
+                                      height: 56,
+                                      child: Row(
+                                        children: [
+                                          Expanded(child: SettingsEntryCard()),
+                                          SizedBox(width: 12),
+                                          Expanded(child: AboutCard()),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 56, child: LogoutCard()),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -233,81 +239,114 @@ class _MoreScreenState extends State<MoreScreen> {
   ) {
     final localizations = context.localizations();
     return LayoutBuilder(
-      builder: (context, constraints) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (context, constraints) {
+        final contentHeight =
+            (constraints.maxHeight - 64).clamp(320.0, 780.0).toDouble();
+        return Stack(
           children: [
-            Expanded(
-              flex: 6,
-              child: UserCenterScreen(
-                embedded: true,
-                controller: _userCenterController,
-              ),
-            ),
-            const SizedBox(width: 20),
-            Expanded(
-              flex: 4,
-              child: Column(
+            Positioned(
+              top: 4,
+              right: 20,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: localizations.refresh,
-                          onPressed: () async {
-                            await _userCenterController.refresh();
-                            bloc.add(SettingsScreenProfileRefreshed());
-                          },
-                          icon: const Icon(Icons.refresh_rounded),
-                        ),
-                        IconButton(
-                          tooltip: localizations.myItems,
-                          onPressed: _userCenterController.openMyCenterMenu,
-                          icon: const Icon(Icons.inventory_2_outlined),
-                        ),
-                        IconButton(
-                          tooltip: localizations.myApplications,
-                          onPressed:
-                              _userCenterController.openApplicationsMenu,
-                          icon: const Icon(Icons.assignment_outlined),
-                        ),
-                        IconButton(
-                          tooltip: '个人设置',
-                          onPressed: _userCenterController.openSettings,
-                          icon: const Icon(Icons.settings_outlined),
-                        ),
-                      ],
-                    ),
+                  IconButton(
+                    tooltip: localizations.refresh,
+                    onPressed: () async {
+                      await _userCenterController.refresh();
+                      bloc.add(SettingsScreenProfileRefreshed());
+                    },
+                    icon: const Icon(Icons.refresh_rounded),
                   ),
-                  const SizedBox(height: 4),
-                  const Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          SignInCard(),
-                          SizedBox(height: 12),
-                          AccountsCard(),
-                          SizedBox(height: 12),
-                          SiteFeaturesRow(),
-                          SizedBox(height: 12),
-                          SettingsEntryCard(),
-                          SizedBox(height: 12),
-                          AboutCard(),
-                          SizedBox(height: 20),
-                          LogoutCard(),
-                        ],
-                      ),
-                    ),
+                  IconButton(
+                    tooltip: localizations.myItems,
+                    onPressed: _userCenterController.openMyCenterMenu,
+                    icon: const Icon(Icons.inventory_2_outlined),
+                  ),
+                  IconButton(
+                    tooltip: localizations.myApplications,
+                    onPressed: _userCenterController.openApplicationsMenu,
+                    icon: const Icon(Icons.assignment_outlined),
+                  ),
+                  IconButton(
+                    tooltip: '个人设置',
+                    onPressed: _userCenterController.openSettings,
+                    icon: const Icon(Icons.settings_outlined),
                   ),
                 ],
               ),
             ),
+            Positioned.fill(
+              top: 56,
+              bottom: 12,
+              left: 20,
+              right: 20,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1400),
+                  child: SizedBox(
+                    height: contentHeight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          flex: 6,
+                          child: UserCenterScreen(
+                            embedded: true,
+                            controller: _userCenterController,
+                            cacheKey: state.profile?.id.toString() ?? 'self',
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          flex: 4,
+                          child: LayoutBuilder(
+                            builder: (context, rightConstraints) =>
+                                SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: rightConstraints.maxHeight,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.center,
+                                  children: const [
+                                    SignInCard(),
+                                    SizedBox(height: 12),
+                                    AccountsCard(),
+                                    SizedBox(height: 12),
+                                    _SiteFeatureRowCard(
+                                      icon: Icons.emoji_events_outlined,
+                                      label: '排行榜',
+                                      onTap: _showRankingMenu,
+                                    ),
+                                    SizedBox(height: 12),
+                                    _SiteFeatureRowCard(
+                                      icon: Icons.casino_outlined,
+                                      label: '扭蛋',
+                                      onTap: _showGachaMenu,
+                                    ),
+                                    SizedBox(height: 12),
+                                    SettingsEntryCard(),
+                                    SizedBox(height: 12),
+                                    AboutCard(),
+                                    SizedBox(height: 20),
+                                    LogoutCard(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

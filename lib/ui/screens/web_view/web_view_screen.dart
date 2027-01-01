@@ -16,6 +16,7 @@ import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/web_cover_script.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -235,15 +236,14 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   Future<String> _pageImage() async {
     try {
-      final result = await _controller.runJavaScriptReturningResult(r'''
-(() => {
-  const meta = document.querySelector('meta[property="og:image"]');
-  if (meta && meta.content) return meta.content;
-  const img = document.querySelector('.novel-cover img, .book-cover img, .cover img');
-  return img && img.src ? img.src : '';
-})()
-''');
-      return _decodeJsString(result);
+      final result = await _controller.runJavaScriptReturningResult(webCoverScript);
+      String image = _decodeJsString(result);
+      if (image.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        final retry = await _controller.runJavaScriptReturningResult(webCoverScript);
+        image = _decodeJsString(retry);
+      }
+      return image;
     } catch (error) {
       getIt<Logger>().w('webview cover failed: $error');
       return '';

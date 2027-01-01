@@ -27,6 +27,7 @@ import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/scroll_reset_notifier.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/ui/screens/favorites/forum_collection_view.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/error_message.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/message.dart';
@@ -676,7 +677,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     List<Novel> novels,
   ) {
     final localizations = context.localizations();
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      onRefresh: () {
+        context.read<FavoritesScreenBloc>().add(FavoritesScreenRefreshed());
+      },
+      child: EasyRefresh(
       controller: _easyRefreshController,
       header: classicHeader(context),
       onRefresh: () {
@@ -729,6 +735,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 

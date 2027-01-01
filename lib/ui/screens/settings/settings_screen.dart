@@ -24,6 +24,7 @@ import 'package:masiro/ui/screens/settings/novel_detail_background_top_card.dart
 import 'package:masiro/ui/screens/settings/reader_settings_card.dart';
 import 'package:masiro/ui/screens/settings/reduce_motion_card.dart';
 import 'package:masiro/ui/screens/settings/theme_card.dart';
+import 'package:masiro/ui/screens/settings/tts_overlay_card.dart';
 import 'package:masiro/ui/screens/settings/tts_settings_card.dart';
 import 'package:masiro/ui/screens/settings/update_popup_card.dart';
 import 'package:masiro/ui/screens/settings/webdav_sync_card.dart';
@@ -73,6 +74,7 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 const ReaderSettingsCard(),
                 if (isTtsSupported) const TtsSettingsCard(),
+                if (isAndroid || isOhos) const TtsOverlayCard(),
                 const ZhVariantCard(),
                 const HideR17Card(),
                 const BlockedNovelsCard(),

@@ -9,6 +9,13 @@ class UserCenterBadge extends Equatable {
 
   @override
   List<Object?> get props => [id, hidden];
+
+  Map<String, Object?> toJson() => <String, Object?>{'id': id, 'hidden': hidden};
+
+  factory UserCenterBadge.fromJson(Map<String, dynamic> json) => UserCenterBadge(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        hidden: json['hidden'] == true,
+      );
 }
 
 /// 徽章定义（来自站点静态 user-badge.js）。
@@ -64,6 +71,44 @@ class UserCenterProfile extends Equatable {
   });
 
   bool get isSelf => myId != 0 && myId == id;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'myId': myId,
+        'name': name,
+        'level': level,
+        'avatar': avatar,
+        'coinCount': coinCount,
+        'expText': expText,
+        'fanCount': fanCount,
+        'postCount': postCount,
+        'days': days,
+        'csrfToken': csrfToken,
+        'isFollowing': isFollowing,
+        'badges': badges.map((badge) => badge.toJson()).toList(),
+        'badgeScriptUrl': badgeScriptUrl,
+      };
+
+  factory UserCenterProfile.fromCacheJson(Map<String, dynamic> json) =>
+      UserCenterProfile(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        myId: (json['myId'] as num?)?.toInt() ?? 0,
+        name: '${json['name'] ?? ''}',
+        level: (json['level'] as num?)?.toInt() ?? 0,
+        avatar: '${json['avatar'] ?? ''}',
+        coinCount: (json['coinCount'] as num?)?.toInt() ?? 0,
+        expText: '${json['expText'] ?? ''}',
+        fanCount: (json['fanCount'] as num?)?.toInt() ?? 0,
+        postCount: (json['postCount'] as num?)?.toInt() ?? 0,
+        days: (json['days'] as num?)?.toInt() ?? 0,
+        csrfToken: '${json['csrfToken'] ?? ''}',
+        isFollowing: json['isFollowing'] == true,
+        badges: ((json['badges'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((item) => UserCenterBadge.fromJson(Map<String, dynamic>.from(item)))
+            .toList(),
+        badgeScriptUrl: '${json['badgeScriptUrl'] ?? ''}',
+      );
 
   UserCenterProfile copyWith({
     int? fanCount,

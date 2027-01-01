@@ -59,12 +59,17 @@ class ReaderTtsService extends ChangeNotifier {
         'setTtsActive',
         <String, Object>{
           'active': active,
-          'overlay': settings.playAfterLeavingReader,
+          'overlay': settings.systemOverlayEnabled,
         },
       );
     } catch (_) {
       // 平台通道不可用时不影响播放；仅用于释放长时任务。
     }
+  }
+
+  Future<void> refreshOhosOverlay() async {
+    if (!isOhos) return;
+    await _setOhosTtsActive(isActive);
   }
 
   ReaderSpeechSession? _session;

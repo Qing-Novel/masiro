@@ -6,6 +6,7 @@ import 'package:masiro/data/network/failure_mapper.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/user_center.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
+import 'package:masiro/data/repository/user_center_cache.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/failure_message.dart';
@@ -75,11 +76,13 @@ class UserCenterScreen extends StatefulWidget {
     this.userId,
     this.embedded = false,
     this.controller,
+    this.cacheKey,
   });
 
   final int? userId;
   final bool embedded;
   final UserCenterController? controller;
+  final String? cacheKey;
 
   @override
   State<UserCenterScreen> createState() => _UserCenterScreenState();
@@ -131,6 +134,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     _tabController = TabController(length: 4, vsync: this)
       ..addListener(_onTabChanged);
     _attachController();
+    unawaited(_loadCachedProfile());
     unawaited(_loadProfile());
   }
 
@@ -189,6 +193,31 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
   }
 
+  Future<void> _loadCachedProfile() async {
+    final key = widget.cacheKey;
+    if (key == null || key.isEmpty) return;
+    final cached = await UserCenterCache.load(key);
+    if (!mounted || cached == null || _profile != null) return;
+    _syncTabController(cached);
+    setState(() {
+      _profile = cached;
+      _loading = false;
+      _error = null;
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant UserCenterScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cacheKey != widget.cacheKey) {
+      _profile = null;
+      _loading = true;
+      _error = null;
+      unawaited(_loadCachedProfile());
+      unawaited(_loadProfile());
+    }
+  }
+
   Future<void> _loadProfile() async {
     final generation = ++_generation;
     if (mounted) {
@@ -205,6 +234,10 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         return;
       }
       _syncTabController(profile);
+      final key = widget.cacheKey;
+      if (key != null && key.isNotEmpty) {
+        unawaited(UserCenterCache.save(key, profile));
+      }
       setState(() {
         _profile = profile;
         _loading = false;

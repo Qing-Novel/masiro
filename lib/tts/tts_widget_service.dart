@@ -138,6 +138,7 @@ class TtsWidgetService {
       'style': cardStyle,
       'coverUrl': coverUrl,
       'continueBackground': ttsSettings.playAfterLeavingReader,
+      'systemOverlay': ttsSettings.systemOverlayEnabled,
       'novelId': novelId,
       'chapterId': chapterId,
     });
@@ -205,6 +206,7 @@ class TtsWidgetService {
       'coverPath': coverPath,
       'hasBookmark': bookmark != null,
       'continueBackground': ttsSettings.playAfterLeavingReader,
+      'systemOverlay': ttsSettings.systemOverlayEnabled,
       'route': route,
     }));
     _lastSignature = signature;
@@ -217,7 +219,7 @@ class TtsWidgetService {
     }
   }
 
-  Future<String> _ohosCover(String coverUrl, int? novelId) async {
+  Future<String> _ohosCover(String coverUrl, int? novelId, {bool allowNetwork = true}) async {
     if (coverUrl.isEmpty || novelId == null) return '';
     final key = '$novelId|$coverUrl';
     final cachedPath = _coverCache[key];
@@ -235,12 +237,17 @@ class TtsWidgetService {
         'coverDirectory',
       );
       if (dir == null || dir.isEmpty) return '';
+      final target = File(p.join(dir, 'tts-$novelId.png'));
+      if (target.existsSync()) {
+        _coverCache[key] = target.path;
+        return target.path;
+      }
+      if (!allowNetwork) return '';
       final cached = await DefaultCacheManager().getSingleFile(coverUrl);
       final bytes = await cached.readAsBytes();
       // 封面转码不能在主 isolate 做，否则播放/返回首页时会掉帧。
       final png = await compute(_ttsWidgetPng, bytes);
       if (png == null) return '';
-      final target = File(p.join(dir, 'tts-$novelId.png'));
       await target.parent.create(recursive: true);
       await target.writeAsBytes(png, flush: true);
       _coverCache[key] = target.path;
@@ -261,12 +268,11 @@ class TtsWidgetService {
     required bool playing,
     required String style,
   }) async {
-    final coverPath = await _ohosCover(coverUrl, novelId);
-    if (coverUrl.isNotEmpty && coverPath.isEmpty) {
-      // 未拿到封面时不能把没有封面的快照发布出去，否则动态预览会
-      // 永久停在占位图，而实际卡片之后才补到封面。
-      TtsLog.i('tts-widget wait for cover novel=$novelId');
-      return false;
+    final coverPath =
+        await _ohosCover(coverUrl, novelId, allowNetwork: false);
+    if (coverPath.isEmpty && coverUrl.isNotEmpty) {
+      // 先用占位图把播放状态推给卡片，封面下载完成后再单独刷新。
+      unawaited(_prefetchOhosCover(coverUrl, novelId));
     }
     final items = <Map<String, Object?>>[];
     if (novelId != null && chapterId != null) {
@@ -280,20 +286,39 @@ class TtsWidgetService {
         'uri': 'masiro://tts/resume',
       });
     }
-    // 两张独立听书卡片：tts 是黑色遮罩，ttsGradient 是渐变遮罩。
-    for (final kind in const ['tts', 'ttsGradient']) {
+    // 全尺寸与最小听书卡片各两种样式。
+    for (final kind in const [
+      'tts',
+      'ttsGradient',
+      'ttsMini',
+      'ttsMiniGradient',
+    ]) {
+      final style = switch (kind) {
+        'tts' => 'mask',
+        'ttsGradient' => 'gradient',
+        'ttsMini' => 'mini',
+        _ => 'miniGradient',
+      };
       await _readingWidgetChannel.invokeMethod<void>('update', jsonEncode({
         'kind': kind,
         'title': title,
         'subtitle': chapter,
         'playing': playing,
         'active': active,
-        'style': kind == 'tts' ? 'mask' : 'gradient',
+        'style': style,
         'locked': false,
         'items': items,
       }));
     }
     return true;
+  }
+
+  Future<void> _prefetchOhosCover(String coverUrl, int? novelId) async {
+    final path = await _ohosCover(coverUrl, novelId);
+    if (path.isNotEmpty) {
+      TtsLog.i('tts-widget cover ready novel=$novelId');
+      refresh();
+    }
   }
 
   Future<void> handleCommand(String command) {

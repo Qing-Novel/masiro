@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/web_cover_script.dart';
 import 'package:masiro/ui/screens/login/login_browser.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -139,10 +141,22 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
       final title = _title.trim().isNotEmpty
           ? _title.trim()
           : (fallback.isNotEmpty ? fallback : url);
+      String image = '';
+      try {
+        final raw = await _controller?.evaluateJavascript(webCoverScript);
+        image = _decodeJsString(raw);
+        if (image.isEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          final retry = await _controller?.evaluateJavascript(webCoverScript);
+          image = _decodeJsString(retry);
+        }
+        if (image.isNotEmpty) image = uri.resolve(image).toString();
+      } catch (_) {}
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
         url: url,
         title: title,
+        coverUrl: image,
       );
     } catch (error) {
       getIt<Logger>().w('desktop webview history failed: $error');

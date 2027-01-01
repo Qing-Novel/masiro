@@ -14,8 +14,11 @@ export class TtsFloatViewManager {
     try {
       const controller = await floatView.create({
         context: context,
-        templateType: floatView.FloatViewTemplateType.ROUNDED_RECTANGLE,
+        templateType: floatView.FloatViewTemplateType.HORIZONTAL_BAR,
       });
+      try {
+        await controller.setWindowSize({ width: 640, height: 120 });
+      } catch (_) {}
       await controller.setUIContext('pages/TtsFloatPage');
       await controller.setFloatViewVisibilityInApp(false);
       await controller.start();

@@ -91,21 +91,25 @@ Future<bool> _createWindowsShortcut(
   final desktop = await _desktopDirectory();
   if (desktop == null) return false;
   final ico = await _writeIcoFile(shortcutId, iconPath);
-  final file = File(p.join(desktop, '${_safeName(label, 'Masiro')}.url'));
-  final iconLine = ico == null ? '' : 'IconFile=${ico.path}\r\nIconIndex=0\r\n';
-  await file.writeAsString(
-    '[InternetShortcut]\r\nURL=$route\r\n$iconLine',
-    flush: true,
+  final file = File(p.join(desktop, '${_safeName(label, 'Masiro')}.lnk'));
+  final executable = Platform.resolvedExecutable;
+  final icon = ico == null ? '' : '${ico.path},0';
+  String q(String value) => "'${value.replaceAll("'", "''")}'";
+  final script = '''
+\$ws = New-Object -ComObject WScript.Shell
+\$s = \$ws.CreateShortcut(${q(file.path)})
+\$s.TargetPath = ${q(executable)}
+\$s.Arguments = ${q(route)}
+\$s.WorkingDirectory = ${q(File(executable).parent.path)}
+\$s.IconLocation = ${q(icon)}
+\$s.Save()
+''';
+  final result = await Process.run(
+    'powershell',
+    const ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
   );
-  try {
-    await const MethodChannel('com.qingnovel.masiro/desktop_shortcut')
-        .invokeMethod<void>('setFileIcon', {
-      'path': file.path,
-      'icon': iconPath,
-    });
-  } catch (_) {
-  }
-  return true;
+  if (result.exitCode != 0) return false;
+  return file.existsSync();
 }
 
 Future<File?> _writeIcoFile(String shortcutId, String pngPath) async {

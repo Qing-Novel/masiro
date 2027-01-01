@@ -40,6 +40,7 @@ import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/home/home_discover_view.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/novel_action_menu.dart';
@@ -770,7 +771,10 @@ class _UpdateGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: controller,
+      onRefresh: () => context.read<HomeScreenBloc>().refresh(),
+      child: EasyRefresh(
       controller: headerRefreshController,
       header: classicHeader(context),
       onRefresh: () => context.read<HomeScreenBloc>().refresh(),
@@ -915,6 +919,7 @@ class _UpdateTile extends StatelessWidget {
           ],
         ],
       ),
+      ),
     );
   }
 }
@@ -932,7 +937,10 @@ class _SectionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: controller,
+      onRefresh: () => context.read<HomeScreenBloc>().refresh(),
+      child: EasyRefresh(
       controller: headerRefreshController,
       header: classicHeader(context),
       onRefresh: () => context.read<HomeScreenBloc>().refresh(),
@@ -941,6 +949,7 @@ class _SectionList extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: children,
+      ),
       ),
     );
   }

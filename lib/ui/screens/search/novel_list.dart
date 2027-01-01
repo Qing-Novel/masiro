@@ -15,6 +15,7 @@ import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/responsive.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/message.dart';
 import 'package:masiro/ui/widgets/novel_action_menu.dart';
 import 'package:masiro/ui/widgets/novel_summary_card.dart';
@@ -146,10 +147,20 @@ class _NovelListState extends State<NovelList> {
       },
     );
 
-    return EasyRefresh(
-      footer: classicFooter(context),
-      onLoad: _loadMore,
-      child: infiniteList,
+    final state = context.read<SearchScreenBloc>().state;
+    final canLoadMore = state is SearchScreenLoadedState &&
+        state.page < state.totalPages;
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      canLoadMore: canLoadMore,
+      onLoadMore: () async {
+        await _loadMore();
+      },
+      child: EasyRefresh(
+        footer: classicFooter(context),
+        onLoad: _loadMore,
+        child: infiniteList,
+      ),
     );
   }
 

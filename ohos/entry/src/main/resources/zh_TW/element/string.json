@@ -75,6 +75,18 @@
     {
       "name": "tts_widget_description",
       "value": "顯示正在朗讀的小說封面、章節和聽書控制。"
+    },
+    {
+      "name": "tts_mini_widget_name",
+      "value": "听书迷你"
+    },
+    {
+      "name": "tts_mini_gradient_widget_name",
+      "value": "听书迷你·渐变"
+    },
+    {
+      "name": "tts_mini_widget_description",
+      "value": "最小听书控制卡片"
     }
   ]
 }

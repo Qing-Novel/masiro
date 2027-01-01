@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/bloc/global/app_theme_cubit.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
@@ -60,14 +61,15 @@ class _NovelHeaderState extends State<NovelHeader> {
     required String titlePrefix,
     String? author,
     bool translator = false,
+    required TextStyle? textStyle,
+    required Color linkColor,
   }) {
     final theme = Theme.of(context);
-    final linkColor = theme.colorScheme.primary;
     final cleanValues = values.where((value) => value.trim().isNotEmpty).toList();
     if (cleanValues.isEmpty) {
       return Text(
         '$label: -',
-        style: theme.textTheme.bodyLarge,
+        style: textStyle,
         textAlign: centered ? TextAlign.center : TextAlign.start,
       );
     }
@@ -75,9 +77,9 @@ class _NovelHeaderState extends State<NovelHeader> {
       alignment: centered ? WrapAlignment.center : WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('$label: ', style: theme.textTheme.bodyLarge),
+        Text('$label: ', style: textStyle),
         for (var i = 0; i < cleanValues.length; i++) ...[
-          if (i > 0) Text(', ', style: theme.textTheme.bodyLarge),
+          if (i > 0) Text(', ', style: textStyle),
           InkWell(
             onTap: () {
               final targetTitle = '$titlePrefix: ${cleanValues[i]}';
@@ -93,7 +95,7 @@ class _NovelHeaderState extends State<NovelHeader> {
             },
             child: Text(
               cleanValues[i],
-              style: theme.textTheme.bodyLarge?.copyWith(color: linkColor),
+              style: textStyle?.copyWith(color: linkColor),
             ),
           ),
         ],
@@ -114,6 +116,12 @@ class _NovelHeaderState extends State<NovelHeader> {
             displayColor: Colors.white,
           )
         : baseTextTheme;
+    final linkColor = widget.onCoverBackground
+        ? ColorScheme.fromSeed(
+            seedColor: Color(context.read<AppThemeCubit>().state.themeColor),
+            brightness: Brightness.dark,
+          ).primary
+        : Theme.of(context).colorScheme.primary;
     const coverWidth = 160.0;
     final cover = GestureDetector(
       onTap: () => context.push(
@@ -148,6 +156,8 @@ class _NovelHeaderState extends State<NovelHeader> {
             centered: centered,
             titlePrefix: localizations.author,
             author: zh(header.author),
+            textStyle: textTheme.bodyLarge,
+            linkColor: linkColor,
           ),
           _metaLine(
             context,
@@ -156,6 +166,8 @@ class _NovelHeaderState extends State<NovelHeader> {
             centered: centered,
             titlePrefix: localizations.translator,
             translator: true,
+            textStyle: textTheme.bodyLarge,
+            linkColor: linkColor,
           ),
           Text(
             '${localizations.status}: ${zh(header.status)}',

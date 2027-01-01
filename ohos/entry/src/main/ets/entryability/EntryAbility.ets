@@ -908,10 +908,23 @@ export default class EntryAbility extends FlutterAbility {
 
   private startTtsFloatView(): void {
     if (!this.ttsFloatOverlay || !this.ttsActive) return;
-    this.requestFloatViewPermission().then((granted: boolean) => {
+    this.hasFloatViewPermission().then((granted: boolean) => {
       if (!granted || !this.ttsActive || !this.ttsFloatOverlay) return;
       TtsFloatViewManager.start(this.context).catch(() => {});
     }).catch(() => {});
+  }
+
+  private async hasFloatViewPermission(): Promise<boolean> {
+    try {
+      const manager = abilityAccessCtrl.createAtManager();
+      const status = await manager.checkAccessToken(
+        this.context.applicationInfo.accessTokenId,
+        'ohos.permission.FLOAT_VIEW',
+      );
+      return status === abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED;
+    } catch (_) {
+      return false;
+    }
   }
 
   private async requestFloatViewPermission(): Promise<boolean> {
@@ -1155,6 +1168,24 @@ export default class EntryAbility extends FlutterAbility {
             .then(() => result.success(true)).catch(() => {
               result.success(true);
             });
+        }
+      },
+    });
+
+    const ttsOverlayPermission = new MethodChannel(
+      flutterEngine.dartExecutor,
+      'com.qingnovel.masiro/tts_overlay',
+    );
+    ttsOverlayPermission.setMethodCallHandler({
+      onMethodCall: (call: MethodCall, result: MethodResult) => {
+        if (call.method === 'hasPermission') {
+          this.hasFloatViewPermission().then((granted: boolean) => result.success(granted))
+            .catch(() => result.success(false));
+        } else if (call.method === 'requestPermission') {
+          this.requestFloatViewPermission().then((granted: boolean) => result.success(granted))
+            .catch(() => result.success(false));
+        } else {
+          result.notImplemented();
         }
       },
     });
