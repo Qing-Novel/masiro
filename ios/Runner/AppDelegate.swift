@@ -836,7 +836,7 @@ struct OpenMasiroLinkIntent: AppIntent {
   @MainActor
   func perform() async throws -> some IntentResult {
     if let url = URL(string: link) {
-      UIApplication.shared.open(url)
+      await UIApplication.shared.open(url)
     }
     return .result()
   }
