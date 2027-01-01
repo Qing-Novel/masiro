@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
+import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/platform.dart';
 
 /// 桌面端在滚动到顶部/底部后继续滚轮，触发刷新或加载更多。
@@ -33,6 +35,43 @@ class _DesktopWheelEdgeDetectorState
   bool _busy = false;
   DateTime _lastTrigger = DateTime.fromMillisecondsSinceEpoch(0);
 
+  @override
+  void initState() {
+    super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointerSignal);
+  }
+
+  @override
+  void dispose() {
+    GestureBinding.instance.pointerRouter
+        .removeGlobalRoute(_onGlobalPointerSignal);
+    super.dispose();
+  }
+
+  void _log(String source, PointerScrollEvent event, String? route) {
+    final controller = widget.controller;
+    final position = controller?.hasClients == true ? controller!.position : null;
+    final metrics = position == null || !position.hasContentDimensions
+        ? 'attached=no'
+        : 'pixels=${position.pixels.toStringAsFixed(1)} '
+            'min=${position.minScrollExtent.toStringAsFixed(1)} '
+            'max=${position.maxScrollExtent.toStringAsFixed(1)} '
+            'viewport=${position.viewportDimension.toStringAsFixed(1)}';
+    getIt<Logger>().i(
+      'wheel-edge source=$source route=${route ?? 'unknown'} '
+      'desktop=$isDesktop ohos=$isOhos delta=${event.scrollDelta.dy} '
+      '$metrics canRefresh=${widget.canRefresh} '
+      'canLoadMore=${widget.canLoadMore} busy=$_busy',
+    );
+  }
+
+  void _onGlobalPointerSignal(PointerEvent event) {
+    if (event is! PointerScrollEvent || !mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    _log('global', event, route?.settings.name);
+  }
+
   Future<void> _trigger(Future<void> Function() action) async {
     if (_busy) return;
     final now = DateTime.now();
@@ -51,6 +90,8 @@ class _DesktopWheelEdgeDetectorState
 
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
+    final route = ModalRoute.of(context);
+    _log('local', event, route?.settings.name);
     final controller = widget.controller;
     if (controller == null || !controller.hasClients) return;
     final position = controller.position;
@@ -59,17 +100,11 @@ class _DesktopWheelEdgeDetectorState
     final atTop = position.pixels <= position.minScrollExtent + 8;
     final atBottom = position.pixels >= position.maxScrollExtent - 8;
     if (delta < 0 && atTop && widget.canRefresh) {
-      debugPrint(
-        'wheel edge refresh pixels=${position.pixels} '
-        'min=${position.minScrollExtent} canRefresh=${widget.canRefresh}',
-      );
+      getIt<Logger>().i('wheel-edge trigger refresh route=${route?.settings.name}');
       final refresh = widget.onRefresh;
       if (refresh != null) unawaited(_trigger(refresh));
     } else if (delta > 0 && atBottom && widget.canLoadMore) {
-      debugPrint(
-        'wheel edge loadMore pixels=${position.pixels} '
-        'max=${position.maxScrollExtent} canLoadMore=${widget.canLoadMore}',
-      );
+      getIt<Logger>().i('wheel-edge trigger loadMore route=${route?.settings.name}');
       final loadMore = widget.onLoadMore;
       if (loadMore != null) unawaited(_trigger(loadMore));
     }
@@ -77,11 +112,29 @@ class _DesktopWheelEdgeDetectorState
 
   @override
   Widget build(BuildContext context) {
-    if (!isDesktop || widget.controller == null) return widget.child;
+    if (widget.controller == null) return widget.child;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerSignal: _onPointerSignal,
-      child: widget.child,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollEndNotification) {
+            final route = ModalRoute.of(context);
+            final position = widget.controller?.hasClients == true
+                ? widget.controller!.position
+                : null;
+            if (position != null && position.hasContentDimensions) {
+              getIt<Logger>().i(
+                'wheel-edge scroll-end route=${route?.settings.name} '
+                'pixels=${position.pixels.toStringAsFixed(1)} '
+                'max=${position.maxScrollExtent.toStringAsFixed(1)}',
+              );
+            }
+          }
+          return false;
+        },
+        child: widget.child,
+      ),
     );
   }
 }

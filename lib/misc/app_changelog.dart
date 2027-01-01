@@ -6,6 +6,35 @@ import 'package:masiro/misc/app_version.dart';
 ///
 /// Keep this in sync with [appVersion] and pubspec.yaml when releasing.
 const Map<String, Map<String, List<String>>> appChangelog = <String, Map<String, List<String>>>{
+  '3.8.0': {
+    'zh': [
+      '版本号更新为 3.8.0，内部版本号 3800',
+      '更多页四个 Tab 增加缓存，进入时先展示缓存再后台核对',
+      '更多页平板与桌面横屏布局按窗口自适应',
+      '鸿蒙最小听书卡片增加黑色透明遮罩',
+      '网页封面改为提取浏览器实际渲染候选并逐个尝试',
+      '修复鼠标滚轮在页面边缘刷新与加载更多',
+      '修复 Android 悬浮条尺寸与拖动范围',
+    ],
+    'zh_Hant': [
+      '版本號更新為 3.8.0，內部版本號 3800',
+      '更多頁四個 Tab 增加快取，進入時先顯示快取再背景核對',
+      '更多頁平板與桌面橫屏版面依視窗自適應',
+      '鴻蒙最小聽書卡片增加黑色透明遮罩',
+      '網頁封面改為擷取瀏覽器實際渲染候選並逐一嘗試',
+      '修復滑鼠滾輪在頁面邊緣重新整理與載入更多',
+      '修復 Android 懸浮條尺寸與拖曳範圍',
+    ],
+    'en': [
+      'Version updated to 3.8.0, build 3800',
+      'Cached all four tabs on the More page and revalidate in the background',
+      'Adaptive More page layout for tablets and desktop landscape',
+      'Added a translucent black overlay to the compact TTS widget',
+      'Extract browser-rendered cover candidates and try each one',
+      'Fix mouse-wheel refresh and load-more at list edges',
+      'Fix Android TTS overlay sizing and drag bounds',
+    ],
+  },
   '3.2.1': {
     'zh': [
       '检查更新新增「GitHub 下载」和「软件内下载」两个入口',

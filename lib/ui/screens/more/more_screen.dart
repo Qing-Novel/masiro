@@ -8,6 +8,7 @@ import 'package:masiro/bloc/screen/settings/settings_screen_state.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/motion.dart';
+import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/responsive.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/scroll_reset_notifier.dart';
@@ -100,7 +101,12 @@ class _MoreScreenState extends State<MoreScreen> {
 
     if (isBigScreen(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape) {
-      return _buildDesktopProfileLayout(context, state, bloc);
+      return _buildDesktopProfileLayout(
+        context,
+        state,
+        bloc,
+        tablet: !isDesktop,
+      );
     }
 
     return EasyRefresh(
@@ -235,8 +241,9 @@ class _MoreScreenState extends State<MoreScreen> {
   Widget _buildDesktopProfileLayout(
     BuildContext context,
     SettingsScreenState state,
-    SettingsScreenBloc bloc,
-  ) {
+    SettingsScreenBloc bloc, {
+    bool tablet = false,
+  }) {
     final localizations = context.localizations();
     return EasyRefresh(
       controller: _refreshController,
@@ -252,12 +259,12 @@ class _MoreScreenState extends State<MoreScreen> {
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: SizedBox(
-                width: constraints.maxWidth * 0.92,
-                height: constraints.maxHeight * 0.92,
+                width: constraints.maxWidth * (tablet ? 1.0 : 0.92),
+                height: constraints.maxHeight * (tablet ? 1.0 : 0.92),
                 child: FittedBox(
                   fit: BoxFit.contain,
                 child: SizedBox(
-                  width: 1200,
+                  width: tablet ? 1000 : 1200,
                   height: 640,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
