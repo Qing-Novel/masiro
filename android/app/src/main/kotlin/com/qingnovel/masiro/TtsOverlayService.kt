@@ -149,13 +149,13 @@ class TtsOverlayService : Service() {
                     dp(52),
                 )
             }
-            playView = controlView("❚❚") { TtsOverlayService.sendCommand("toggle") }
+            playView = controlView("❚❚") { sendCommand("toggle") }
             row.addView(playView)
-            row.addView(controlView("−") { TtsOverlayService.sendCommand("speedDown") })
+            row.addView(controlView("−") { sendCommand("speedDown") })
             rateView = textView("1.0×")
             row.addView(rateView)
-            row.addView(controlView("+") { TtsOverlayService.sendCommand("speedUp") })
-            row.addView(controlView("■") { TtsOverlayService.sendCommand("stop") })
+            row.addView(controlView("+") { sendCommand("speedUp") })
+            row.addView(controlView("■") { sendCommand("stop") })
             val layoutParams = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,

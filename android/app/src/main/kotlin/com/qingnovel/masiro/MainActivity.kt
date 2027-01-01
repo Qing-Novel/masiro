@@ -66,11 +66,6 @@ class MainActivity : AudioServiceActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var flutterUiDisplayed = false
 
-    companion object {
-        @Volatile
-        var isForeground: Boolean = false
-    }
-
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         installCrashHandler()
         appendDiagLog("main-activity-oncreate")
@@ -970,8 +965,10 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    private companion object {
-        const val REQUEST_SAVE = 4711
+    companion object {
+        @Volatile
+        var isForeground: Boolean = false
+        private const val REQUEST_SAVE = 4711
     }
 
     /**

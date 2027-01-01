@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+
+/// 无 WebView 构建的占位页；链接应当由外部浏览器打开。
+class DesktopWebViewScreen extends StatelessWidget {
+  const DesktopWebViewScreen({
+    super.key,
+    required this.url,
+    this.title,
+    this.scriptAfterLoad,
+    this.popAfterScript = false,
+    this.recordHistory = true,
+    this.javascriptChannelName,
+  });
+
+  final String url;
+  final String? title;
+  final String? scriptAfterLoad;
+  final bool popAfterScript;
+  final bool recordHistory;
+  final String? javascriptChannelName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: Text(title ?? '')), body: Center(child: Text(url)));
+  }
+}
