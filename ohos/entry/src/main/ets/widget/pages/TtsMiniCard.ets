@@ -30,7 +30,7 @@ struct TtsMiniCard {
   }
 
   build() {
-    Stack() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
       Image(
         this.items.length > 0 && this.items[0].image.length > 0
           ? this.items[0].image
@@ -70,7 +70,6 @@ struct TtsMiniCard {
           .onClick(() => this.action('stop'))
       }
       .padding({ right: 10, bottom: 8 })
-      .align(Alignment.BottomEnd)
     }
     .width('100%')
     .height('100%')
