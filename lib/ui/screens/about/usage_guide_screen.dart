@@ -6,6 +6,26 @@ class UsageGuideScreen extends StatelessWidget {
 
   static const _sections = <_GuideSection>[
     _GuideSection(
+      icon: Icons.new_releases_outlined,
+      title: '3.8.0 相比 3.2.1 的变化',
+      bullets: <String>[
+        '作者、翻译可以点击，新增作者/翻译作品列表；有详情背景时使用固定夜间配色。',
+        '打开记录筛选改为收藏页同款菜单，类型动态显示，并修复无法切回“全部”。',
+        '应用内打开的外部网页会写入历史，网页封面改为按浏览器实际渲染结果多候选提取、缓存和补抓。',
+        '手机横屏“更多”按钮恢复等高、等宽和居中；平板/桌面横屏按窗口自适应，左侧略高于右侧并保留下拉刷新。',
+        '个人主页四个 Tab 按账号缓存，进入时先显示缓存，再后台核对变化。',
+        '更多 → 设置新增系统悬浮控制条总开关，默认关闭；关闭后即使系统已有权限也不显示。',
+        'Android TTS 悬浮条、HarmonyOS 闪控窗、鸿蒙最小听书卡片两种遮罩样式均已补齐。',
+        '鸿蒙 TTS 封面支持预加载缓存，最小听书卡片使用当前小说封面并同步播放状态。',
+        '鸿蒙悬浮条权限申请、撤销后重新申请和设置页授权入口已修复。',
+        'Windows/Linux/macOS 新增桌面快捷方式，Windows 快捷方式改用 .lnk 并补协议注册；iOS 增加 App Intents/快捷指令入口。',
+        'Windows/Linux 应用内链接使用 CEF，macOS 使用 WKWebView；无 WebView 版本设置项改为置灰并说明原因。',
+        'Android WebDAV 同步卡片清理、更新安装包安装后清理已生效。',
+        '鼠标滚轮支持顶部刷新和底部加载；顶部仅第一页刷新，底部仅还有下一页时加载。',
+        '历史记录、网页封面、个人主页缓存和桌面更多页布局相关修复已包含在本版本。',
+      ],
+    ),
+    _GuideSection(
       icon: Icons.play_circle_outline_rounded,
       title: '快速开始',
       bullets: <String>[
