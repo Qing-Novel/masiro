@@ -1,5 +1,6 @@
 import Flutter
 import Foundation
+import AppIntents
 import Photos
 import UIKit
 import UserNotifications
@@ -819,5 +820,36 @@ final class BackgroundOfflineTransfer: NSObject, URLSessionDownloadDelegate {
       return number.boolValue
     }
     return false
+  }
+}
+
+
+@available(iOS 16.0, *)
+struct OpenMasiroLinkIntent: AppIntent {
+  static var title: LocalizedStringResource = "打开真白萌链接"
+  static var description = IntentDescription("在真白萌中打开指定页面")
+  static var openAppWhenRun: Bool = true
+
+  @Parameter(title: "链接", default: "masiro://home")
+  var link: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    if let url = URL(string: link) {
+      UIApplication.shared.open(url)
+    }
+    return .result()
+  }
+}
+
+@available(iOS 16.0, *)
+struct MasiroAppShortcuts: AppShortcutsProvider {
+  static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: OpenMasiroLinkIntent(),
+      phrases: ["在\(.applicationName)中打开链接"],
+      shortTitle: "打开链接",
+      systemImageName: "link"
+    )
   }
 }
