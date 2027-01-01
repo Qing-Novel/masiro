@@ -14,6 +14,8 @@ class TtsBookmark {
     required this.coverUrl,
     required this.position,
     required this.pageIndex,
+    this.pageCount = 0,
+    this.horizontal = false,
     required this.segmentIndex,
     required this.updatedAt,
   });
@@ -26,6 +28,8 @@ class TtsBookmark {
   final String coverUrl;
   final ReadPosition position;
   final int pageIndex;
+  final int pageCount;
+  final bool horizontal;
   final int segmentIndex;
   final DateTime updatedAt;
 
@@ -43,6 +47,8 @@ class TtsBookmark {
           'articleCharacterIndex': position.articleCharacterIndex,
         },
         'pageIndex': pageIndex,
+        'pageCount': pageCount,
+        'horizontal': horizontal,
         'segmentIndex': segmentIndex,
         'updatedAt': updatedAt.toUtc().toIso8601String(),
       };
@@ -80,6 +86,9 @@ class TtsBookmark {
             articleCharacter is num ? articleCharacter.toInt() : null,
       ),
       pageIndex: raw['pageIndex'] is num ? (raw['pageIndex'] as num).toInt() : 0,
+      pageCount:
+          raw['pageCount'] is num ? (raw['pageCount'] as num).toInt() : 0,
+      horizontal: raw['horizontal'] == true,
       segmentIndex:
           raw['segmentIndex'] is num ? (raw['segmentIndex'] as num).toInt() : 0,
       updatedAt: DateTime.tryParse(raw['updatedAt'] as String? ?? '') ??

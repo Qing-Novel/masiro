@@ -484,13 +484,18 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
       canRefresh: _page == 1,
       canLoadMore: true,
       onRefresh: () async {
-        await _refreshController.callRefresh();
+        await _refreshController.callRefresh(
+          scrollController: _scrollController,
+        );
       },
       onLoadMore: () async {
-        await _refreshController.callLoad();
+        await _refreshController.callLoad(
+          scrollController: _scrollController,
+        );
       },
       child: EasyRefresh(
       controller: _refreshController,
+      scrollController: _scrollController,
       header: classicHeader(context),
       footer: classicFooter(context),
       onRefresh: () => _load(showLoading: false, refresh: true),

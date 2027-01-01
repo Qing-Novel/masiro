@@ -156,13 +156,18 @@ class _NovelListState extends State<NovelList> {
       canRefresh: state is SearchScreenLoadedState && state.page == 1,
       canLoadMore: true,
       onRefresh: () async {
-        await _refreshController.callRefresh();
+        await _refreshController.callRefresh(
+          scrollController: _scrollController,
+        );
       },
       onLoadMore: () async {
-        await _refreshController.callLoad();
+        await _refreshController.callLoad(
+          scrollController: _scrollController,
+        );
       },
       child: EasyRefresh(
         controller: _refreshController,
+        scrollController: _scrollController,
         footer: classicFooter(context),
         onLoad: _loadMore,
         child: infiniteList,

@@ -47,7 +47,7 @@ dependencies:
   logger: ^2.4.0
   get_it: ^7.7.0
   injectable: ^2.4.4
-  easy_refresh: ^3.4.0
+  easy_refresh: ^3.5.1
   flutter_desktop_notifications: ^1.1.2
   flutter_local_notifications: ^18.0.1
   flutter_background_service: ^5.1.0

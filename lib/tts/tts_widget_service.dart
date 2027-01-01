@@ -40,6 +40,9 @@ class TtsWidgetService {
   bool _startInFlight = false;
   Future<void> _commandChain = Future<void>.value();
   final Map<String, String> _coverCache = <String, String>{};
+  String _sessionOrigin = 'app';
+
+  bool get _suppressSystemOverlay => _sessionOrigin == 'tts_card';
 
   void start() {
     if (_started || (!Platform.isAndroid && !isOhos && !Platform.isWindows)) {
@@ -52,7 +55,15 @@ class TtsWidgetService {
     if (Platform.isAndroid || isOhos) {
       _actionChannel.setMethodCallHandler((call) async {
         if (call.method == 'command') {
-          await handleCommand(call.arguments as String? ?? '');
+          final arguments = call.arguments;
+          if (arguments is Map) {
+            await handleCommand(
+              '${arguments['command'] ?? ''}',
+              origin: '${arguments['origin'] ?? 'app'}',
+            );
+          } else {
+            await handleCommand('${arguments ?? ''}');
+          }
         }
         return null;
       });
@@ -108,6 +119,11 @@ class TtsWidgetService {
   Future<void> _push() async {
     final service = ReaderTtsService.instance;
     final active = service.isActive;
+    TtsLog.i(
+      'tts-origin=${_sessionOrigin} active=$active '
+      'suppressOverlay=$_suppressSystemOverlay',
+    );
+    if (!active && !_startInFlight) _sessionOrigin = 'app';
     // 加载下一段时播放器会短暂处于 loading；不要每句都刷卡片。
     if (active && !service.isPlaying && !service.isPaused) {
       return;
@@ -138,7 +154,8 @@ class TtsWidgetService {
       'style': cardStyle,
       'coverUrl': coverUrl,
       'continueBackground': ttsSettings.playAfterLeavingReader,
-      'systemOverlay': ttsSettings.systemOverlayEnabled,
+      'systemOverlay':
+          ttsSettings.systemOverlayEnabled && !_suppressSystemOverlay,
       'novelId': novelId,
       'chapterId': chapterId,
     });
@@ -206,7 +223,8 @@ class TtsWidgetService {
       'coverPath': coverPath,
       'hasBookmark': bookmark != null,
       'continueBackground': ttsSettings.playAfterLeavingReader,
-      'systemOverlay': ttsSettings.systemOverlayEnabled,
+      'systemOverlay':
+          ttsSettings.systemOverlayEnabled && !_suppressSystemOverlay,
       'route': route,
     }));
     _lastSignature = signature;
@@ -312,14 +330,14 @@ class TtsWidgetService {
     return true;
   }
 
-  Future<void> handleCommand(String command) {
+  Future<void> handleCommand(String command, {String origin = 'app'}) {
     // 卡片按钮可能在同一秒内连续到达；串行处理，避免并发 startChapter。
-    final next = _commandChain.then((_) => _handleCommand(command));
+    final next = _commandChain.then((_) => _handleCommand(command, origin));
     _commandChain = next.catchError((Object _) {});
     return next;
   }
 
-  Future<void> _handleCommand(String command) async {
+  Future<void> _handleCommand(String command, String origin) async {
     if (_startInFlight) return;
     final service = ReaderTtsService.instance;
     final now = DateTime.now();
@@ -330,8 +348,10 @@ class TtsWidgetService {
         await service.pause();
       case 'stop':
         await service.stop();
+        _sessionOrigin = 'app';
       case 'toggle':
         if (!service.isActive) {
+          _sessionOrigin = origin;
           if (withinStartWindow) return;
           _lastStartAt = now;
           _startInFlight = true;
@@ -345,6 +365,7 @@ class TtsWidgetService {
           // 双击播放键时，第二次 toggle 不能把刚开始的播放暂停。
           return;
         } else if (service.isPaused) {
+          _sessionOrigin = origin;
           await service.resume();
         } else {
           await service.pause();
@@ -353,8 +374,12 @@ class TtsWidgetService {
       case 'play':
         if (service.isActive) {
           if (withinStartWindow) return;
-          if (service.isPaused) await service.resume();
+          if (service.isPaused) {
+            _sessionOrigin = origin;
+            await service.resume();
+          }
         } else {
+          _sessionOrigin = origin;
           if (withinStartWindow) return;
           _lastStartAt = now;
           _startInFlight = true;

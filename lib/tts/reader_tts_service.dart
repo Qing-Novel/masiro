@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:masiro/data/repository/history_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
@@ -88,6 +89,7 @@ class ReaderTtsService extends ChangeNotifier {
   List<TtsSegment> _segments = const [];
   List<TtsPageBoundary> _pageBoundaries = const [];
   bool _alignToPageStart = false;
+  int _activePageCount = 0;
   ChapterDetail? _activeChapterDetail;
   int? _userId;
   String? _bookTitle;
@@ -147,6 +149,25 @@ class ReaderTtsService extends ChangeNotifier {
     );
   }
 
+  Future<Uri?> _resolveArtUri(String? coverUrl) async {
+    final value = (coverUrl ?? '').trim();
+    if (value.isEmpty) return null;
+    try {
+      final local = File(value);
+      if (await local.exists()) return local.uri;
+      final cached = await DefaultCacheManager().getSingleFile(value);
+      if (await cached.exists() && await cached.length() > 0) {
+        TtsLog.i('tts-cover ready local=${cached.path}');
+        return cached.uri;
+      }
+    } catch (error) {
+      TtsLog.i('tts-cover local failed: $error');
+    }
+    final remote = Uri.tryParse(value);
+    TtsLog.i('tts-cover fallback remote=$value');
+    return remote;
+  }
+
   Future<void> _persistBookmark() async {
     final novelId = _activeNovelId;
     final chapterId = _activeChapterId;
@@ -171,25 +192,20 @@ class ReaderTtsService extends ChangeNotifier {
         coverUrl: _coverUrl ?? '',
         position: position,
         pageIndex: _currentTtsPageIndex ?? 0,
+        pageCount: _activePageCount,
+        horizontal: _alignToPageStart || _activePageCount > 0,
         segmentIndex: session?.position ?? 0,
         updatedAt: DateTime.now(),
       ),
     );
-    final page = _alignToPageStart
-        ? (_currentTtsPageIndex != null ? _currentTtsPageIndex! + 1 : 0)
-        : 0;
+    final page = _currentTtsPageIndex != null
+        ? _currentTtsPageIndex! + 1
+        : (_activePageCount > 0 ? 1 : 0);
+    final pageCount = _activePageCount;
     final playbackKey = '$novelId:$chapterId:$page';
     // 同一页的逐句通知不重复写历史；停止或切页时再更新。
     if (playbackKey != _lastPlaybackKey || !isActive) {
       _lastPlaybackKey = playbackKey;
-      var pageCount = 0;
-      if (_alignToPageStart) {
-        for (final boundary in _pageBoundaries) {
-          if (boundary.pageIndex + 1 > pageCount) {
-            pageCount = boundary.pageIndex + 1;
-          }
-        }
-      }
       final segmentCount = session?.segmentCount ?? 0;
       final progress = segmentCount > 0
           ? (session?.position ?? 0) / segmentCount
@@ -199,7 +215,7 @@ class ReaderTtsService extends ChangeNotifier {
         novelId: novelId,
         chapterId: chapterId,
         chapterTitle: chapter.title,
-        horizontal: _alignToPageStart,
+        horizontal: pageCount > 0,
         page: page,
         pageCount: pageCount,
         progress: progress,
@@ -233,6 +249,8 @@ class ReaderTtsService extends ChangeNotifier {
     bool alignToPageStart = false,
     bool respectPreviousBookmark = true,
     String? coverUrl,
+    int initialPageCount = 0,
+    int? initialPageIndex,
   }) async {
     if (!isSupported) {
       throw const ReaderTtsException('当前平台暂不支持听书');
@@ -275,7 +293,14 @@ class ReaderTtsService extends ChangeNotifier {
     _segments = segments;
     _pageBoundaries = pageBoundaries;
     _alignToPageStart = alignToPageStart;
-    _currentTtsPageIndex = null;
+    var derivedPageCount = initialPageCount;
+    for (final boundary in pageBoundaries) {
+      if (boundary.pageIndex + 1 > derivedPageCount) {
+        derivedPageCount = boundary.pageIndex + 1;
+      }
+    }
+    _activePageCount = derivedPageCount;
+    _currentTtsPageIndex = initialPageIndex;
     _lastPlaybackKey = null;
     final previousBookmark = respectPreviousBookmark &&
             _resumeNovelId == novelId &&
@@ -328,6 +353,7 @@ class ReaderTtsService extends ChangeNotifier {
         onError: session.reportPlaybackError,
       ),
     );
+    final artUri = await _resolveArtUri(coverUrl);
     TtsLog.i('session start begin');
     try {
       await session.start(
@@ -337,9 +363,7 @@ class ReaderTtsService extends ChangeNotifier {
         startAt: startIndex,
         title: chapterDetail.title,
         artist: bookTitle,
-        artUri: (coverUrl ?? '').trim().isEmpty
-            ? null
-            : Uri.tryParse(coverUrl!.trim()),
+        artUri: artUri,
       );
       TtsLog.i(
         'session start returned status=${_sessionStatus(session)} '
@@ -384,6 +408,25 @@ class ReaderTtsService extends ChangeNotifier {
       TtsLog.i('resume-from-bookmark: no bookmark');
       return false;
     }
+    var pageCount = bookmark.pageCount;
+    var pageIndex = bookmark.pageIndex;
+    var horizontal = bookmark.horizontal;
+    if (pageCount <= 0 || pageIndex <= 0) {
+      try {
+        final reading =
+            await HistoryRepository().loadReadingHistory(bookmark.userId);
+        for (final entry in reading) {
+          if (entry.novelId == bookmark.novelId &&
+              entry.chapterId == bookmark.chapterId &&
+              entry.pageCount > 0) {
+            pageCount = entry.pageCount;
+            pageIndex = entry.page > 0 ? entry.page - 1 : 0;
+            horizontal = true;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
     if (isActive) {
       if (isPaused) await resume();
       return true;
@@ -420,8 +463,12 @@ class ReaderTtsService extends ChangeNotifier {
         novelId: bookmark.novelId,
         coverUrl: bookmark.coverUrl,
         respectPreviousBookmark: false,
+        initialPageCount: pageCount,
+        initialPageIndex: pageIndex,
       );
-      _currentTtsPageIndex = bookmark.pageIndex;
+      _currentTtsPageIndex = pageIndex;
+      _activePageCount = pageCount;
+      _alignToPageStart = horizontal;
       TtsLog.i(
         'resume-from-bookmark: started novel=${bookmark.novelId} '
         'chapter=${bookmark.chapterId} page=${bookmark.pageIndex}',

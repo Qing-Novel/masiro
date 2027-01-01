@@ -11,7 +11,8 @@ class TtsShortcutActivity : Activity() {
         sendBroadcast(
             Intent(this, TtsWidgetActionReceiver::class.java)
                 .setAction(TtsWidgets.ACTION_CONTROL)
-                .putExtra("command", "resume"),
+                .putExtra("command", "resume")
+                .putExtra("origin", "shortcut"),
         )
         finish()
         @Suppress("DEPRECATION")

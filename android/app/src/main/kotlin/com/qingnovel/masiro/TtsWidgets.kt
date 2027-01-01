@@ -102,6 +102,7 @@ object TtsWidgets {
         val intent = Intent(context, TtsWidgetActionReceiver::class.java)
             .setAction(ACTION_CONTROL)
             .putExtra("command", command)
+            .putExtra("origin", "tts_card")
         return PendingIntent.getBroadcast(
             context,
             7100 + requestCode,
@@ -242,10 +243,13 @@ object TtsWidgetActions {
         channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
     }
 
-    fun dispatch(command: String): Boolean {
+    fun dispatch(command: String, origin: String = "unknown"): Boolean {
         val target = channel ?: return false
         return try {
-            target.invokeMethod("command", command)
+            target.invokeMethod(
+                "command",
+                mapOf("command" to command, "origin" to origin),
+            )
             true
         } catch (_: Exception) {
             false
@@ -257,13 +261,15 @@ class TtsWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (context == null || intent == null) return
         val command = intent.getStringExtra("command") ?: "resume"
+        val origin = intent.getStringExtra("origin") ?: "unknown"
         if (!TtsBackgroundBridge.tryBeginCommand(context, command)) return
-        if (TtsBackgroundBridge.ready && TtsWidgetActions.dispatch(command)) {
+        if (TtsBackgroundBridge.ready && TtsWidgetActions.dispatch(command, origin)) {
             return
         }
         // 没有主引擎时启动后台引擎。按钮不能先打开首页或阅读页。
         val service = Intent(context, TtsBackgroundService::class.java)
             .putExtra(TtsBackgroundService.EXTRA_COMMAND, command)
+            .putExtra(TtsBackgroundService.EXTRA_ORIGIN, origin)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(service)

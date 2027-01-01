@@ -680,10 +680,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
       onRefresh: () async {
-        await _easyRefreshController.callRefresh();
+        await _easyRefreshController.callRefresh(
+          scrollController: _scrollController,
+        );
       },
       child: EasyRefresh(
       controller: _easyRefreshController,
+      scrollController: _scrollController,
       header: classicHeader(context),
       onRefresh: () {
         context.read<FavoritesScreenBloc>().add(FavoritesScreenRefreshed());

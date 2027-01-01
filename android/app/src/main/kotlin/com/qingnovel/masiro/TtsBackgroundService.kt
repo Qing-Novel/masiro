@@ -64,7 +64,8 @@ object TtsBackgroundBridge {
 
     private var registeredEngine: FlutterEngine? = null
     private var channel: MethodChannel? = null
-    private val pendingCommands = ArrayDeque<String>()
+    private data class PendingCommand(val command: String, val origin: String)
+    private val pendingCommands = ArrayDeque<PendingCommand>()
 
     var onTtsActive: (() -> Unit)? = null
 
@@ -165,15 +166,16 @@ object TtsBackgroundBridge {
         startingToast = null
     }
 
-    fun enqueue(command: String) {
-        pendingCommands.addLast(command)
+    fun enqueue(command: String, origin: String = "unknown") {
+        pendingCommands.addLast(PendingCommand(command, origin))
         flush()
     }
 
     fun flush() {
         if (!ready) return
         while (pendingCommands.isNotEmpty()) {
-            TtsWidgetActions.dispatch(pendingCommands.removeFirst())
+            val pending = pendingCommands.removeFirst()
+            TtsWidgetActions.dispatch(pending.command, pending.origin)
         }
     }
 }
@@ -202,13 +204,14 @@ class TtsBackgroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val command = intent?.getStringExtra(EXTRA_COMMAND) ?: "toggle"
+        val origin = intent?.getStringExtra(EXTRA_ORIGIN) ?: "unknown"
         appendEngineDiagLog(
             applicationContext,
-            "tts-background-onstart command=$command " +
+            "tts-background-onstart command=$command origin=$origin " +
                 "headless=${TtsBackgroundBridge.headlessEngine} " +
                 "ready=${TtsBackgroundBridge.ready}",
         )
-        TtsBackgroundBridge.enqueue(command)
+        TtsBackgroundBridge.enqueue(command, origin)
         ensureEngine()
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({ stopSelf() }, 60_000)
@@ -287,6 +290,7 @@ class TtsBackgroundService : Service() {
 
     companion object {
         const val EXTRA_COMMAND = "command"
+        const val EXTRA_ORIGIN = "origin"
         private const val CHANNEL_ID = "com.qingnovel.masiro.tts_background"
         private const val NOTIFICATION_ID = 1125
     }
