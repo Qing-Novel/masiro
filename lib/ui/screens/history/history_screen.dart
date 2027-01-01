@@ -428,7 +428,7 @@ class _HistoryScreenState extends State<HistoryScreen>
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(0),
       onRefresh: () async {
-        _refreshFor(0).callRefresh();
+        await _refreshFor(0).callRefresh();
       },
       child: EasyRefresh(
       controller: _refreshFor(0),
@@ -588,7 +588,7 @@ class _HistoryScreenState extends State<HistoryScreen>
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(1),
       onRefresh: () async {
-        _refreshFor(1).callRefresh();
+        await _refreshFor(1).callRefresh();
       },
       child: EasyRefresh(
       controller: _refreshFor(1),
@@ -616,7 +616,7 @@ class _HistoryScreenState extends State<HistoryScreen>
     return DesktopWheelEdgeDetector(
       controller: _scrollFor(2),
       onRefresh: () async {
-        _refreshFor(2).callRefresh();
+        await _refreshFor(2).callRefresh();
       },
       child: EasyRefresh(
       controller: _refreshFor(2),

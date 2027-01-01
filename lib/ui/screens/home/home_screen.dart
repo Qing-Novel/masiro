@@ -775,9 +775,9 @@ class _UpdateGrid extends StatelessWidget {
       controller: controller,
       onRefresh: () async {
         if (headerRefreshController != null) {
-          headerRefreshController!.callRefresh();
+          await headerRefreshController!.callRefresh();
         } else {
-          context.read<HomeScreenBloc>().refresh();
+          await context.read<HomeScreenBloc>().refresh();
         }
       },
       child: EasyRefresh(
@@ -947,9 +947,9 @@ class _SectionList extends StatelessWidget {
       controller: controller,
       onRefresh: () async {
         if (headerRefreshController != null) {
-          headerRefreshController!.callRefresh();
+          await headerRefreshController!.callRefresh();
         } else {
-          context.read<HomeScreenBloc>().refresh();
+          await context.read<HomeScreenBloc>().refresh();
         }
       },
       child: EasyRefresh(

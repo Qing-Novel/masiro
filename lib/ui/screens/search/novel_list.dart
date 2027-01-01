@@ -156,10 +156,10 @@ class _NovelListState extends State<NovelList> {
       canRefresh: state is SearchScreenLoadedState && state.page == 1,
       canLoadMore: true,
       onRefresh: () async {
-        _refreshController.callRefresh();
+        await _refreshController.callRefresh();
       },
       onLoadMore: () async {
-        _refreshController.callLoad();
+        await _refreshController.callLoad();
       },
       child: EasyRefresh(
         controller: _refreshController,

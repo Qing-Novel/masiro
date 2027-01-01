@@ -680,7 +680,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
       onRefresh: () async {
-        _easyRefreshController.callRefresh();
+        await _easyRefreshController.callRefresh();
       },
       child: EasyRefresh(
       controller: _easyRefreshController,
