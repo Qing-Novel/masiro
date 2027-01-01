@@ -50,7 +50,10 @@ class _HistoryScreenState extends State<HistoryScreen>
   List<ReadingHistoryEntry> _readingEntries = <ReadingHistoryEntry>[];
   List<ReadingHistoryEntry> _playbackEntries = <ReadingHistoryEntry>[];
   OpenHistoryKind? _openFilter;
-  final ScrollController _scrollController = ScrollController();
+  final Map<int, ScrollController> _scrollControllers = <int, ScrollController>{};
+
+  ScrollController _scrollFor(int tab) =>
+      _scrollControllers.putIfAbsent(tab, ScrollController.new);
 
   @override
   void initState() {
@@ -156,7 +159,9 @@ class _HistoryScreenState extends State<HistoryScreen>
     appRouteObserver.unsubscribe(this);
     NovelBlacklistStore.instance.removeListener(_onBlacklistChanged);
     _tabController.dispose();
-    _scrollController.dispose();
+    for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -406,15 +411,15 @@ class _HistoryScreenState extends State<HistoryScreen>
     final localizations = context.localizations();
     final entries = _filteredOpenEntries;
     return DesktopWheelEdgeDetector(
-      controller: _scrollController,
+      controller: _scrollFor(0),
       onRefresh: _refresh,
       child: EasyRefresh(
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
-          ? _emptyList(localizations.historyNoOpenRecords)
+          ? _emptyList(localizations.historyNoOpenRecords, 0)
           : ListView.separated(
-              controller: _scrollController,
+              controller: _scrollFor(0),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -563,15 +568,15 @@ class _HistoryScreenState extends State<HistoryScreen>
     final localizations = context.localizations();
     final entries = _visibleReadingEntries;
     return DesktopWheelEdgeDetector(
-      controller: _scrollController,
+      controller: _scrollFor(1),
       onRefresh: _refresh,
       child: EasyRefresh(
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
-          ? _emptyList(localizations.historyNoReadingRecords)
+          ? _emptyList(localizations.historyNoReadingRecords, 1)
           : ListView.separated(
-              controller: _scrollController,
+              controller: _scrollFor(1),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -588,15 +593,15 @@ class _HistoryScreenState extends State<HistoryScreen>
   Widget _buildPlaybackList(BuildContext context) {
     final entries = _visiblePlaybackEntries;
     return DesktopWheelEdgeDetector(
-      controller: _scrollController,
+      controller: _scrollFor(2),
       onRefresh: _refresh,
       child: EasyRefresh(
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
-          ? _emptyList('暂无播放记录')
+          ? _emptyList('暂无播放记录', 2)
           : ListView.separated(
-              controller: _scrollController,
+              controller: _scrollFor(2),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -610,9 +615,9 @@ class _HistoryScreenState extends State<HistoryScreen>
     );
   }
 
-  Widget _emptyList(String text) {
+  Widget _emptyList(String text, int tab) {
     return ListView(
-      controller: _scrollController,
+      controller: _scrollFor(tab),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(

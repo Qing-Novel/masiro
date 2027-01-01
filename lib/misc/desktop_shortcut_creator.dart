@@ -106,7 +106,7 @@ Future<bool> _createWindowsShortcut(
 ''';
   final result = await Process.run(
     'powershell',
-    const ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
   );
   if (result.exitCode != 0) return false;
   return file.existsSync();

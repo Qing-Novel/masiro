@@ -90,7 +90,7 @@ class _TtsOverlayCardState extends State<TtsOverlayCard>
     _pendingPermission = true;
     try {
       final requested = await _channel.invokeMethod<bool>('requestPermission');
-      if (!isAndroid && requested == true) {
+      if (!isAndroid && (requested ?? false)) {
         _pendingPermission = false;
         final nowGranted = await _hasPermission();
         if (!mounted) return;

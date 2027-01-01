@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/bloc/global/app_theme_cubit.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
@@ -64,7 +65,6 @@ class _NovelHeaderState extends State<NovelHeader> {
     required TextStyle? textStyle,
     required Color linkColor,
   }) {
-    final theme = Theme.of(context);
     final cleanValues = values.where((value) => value.trim().isNotEmpty).toList();
     if (cleanValues.isEmpty) {
       return Text(

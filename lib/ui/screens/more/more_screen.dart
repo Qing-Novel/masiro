@@ -310,28 +310,29 @@ class _MoreScreenState extends State<MoreScreen> {
                                 child: Column(
                                   mainAxisAlignment:
                                       MainAxisAlignment.center,
-                                  children: const [
-                                    SignInCard(),
-                                    SizedBox(height: 12),
-                                    AccountsCard(),
-                                    SizedBox(height: 12),
+                                  children: [
+                                    const SignInCard(),
+                                    const SizedBox(height: 12),
+                                    const AccountsCard(),
+                                    const SizedBox(height: 12),
                                     _SiteFeatureRowCard(
                                       icon: Icons.emoji_events_outlined,
                                       label: '排行榜',
-                                      onTap: _showRankingMenu,
+                                      onTap: () =>
+                                          _showRankingMenu(context),
                                     ),
-                                    SizedBox(height: 12),
+                                    const SizedBox(height: 12),
                                     _SiteFeatureRowCard(
                                       icon: Icons.casino_outlined,
                                       label: '扭蛋',
-                                      onTap: _showGachaMenu,
+                                      onTap: () => _showGachaMenu(context),
                                     ),
-                                    SizedBox(height: 12),
-                                    SettingsEntryCard(),
-                                    SizedBox(height: 12),
-                                    AboutCard(),
-                                    SizedBox(height: 20),
-                                    LogoutCard(),
+                                    const SizedBox(height: 12),
+                                    const SettingsEntryCard(),
+                                    const SizedBox(height: 12),
+                                    const AboutCard(),
+                                    const SizedBox(height: 20),
+                                    const LogoutCard(),
                                   ],
                                 ),
                               ),

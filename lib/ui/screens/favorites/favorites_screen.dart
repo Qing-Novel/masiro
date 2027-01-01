@@ -679,7 +679,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final localizations = context.localizations();
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
-      onRefresh: () {
+      onRefresh: () async {
         context.read<FavoritesScreenBloc>().add(FavoritesScreenRefreshed());
       },
       child: EasyRefresh(

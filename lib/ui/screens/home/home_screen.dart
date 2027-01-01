@@ -40,8 +40,8 @@ import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/home/home_discover_view.dart';
-import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/novel_action_menu.dart';
 import 'package:masiro/ui/widgets/novel_summary_card.dart';
@@ -844,6 +844,7 @@ class _UpdateGrid extends StatelessWidget {
               ],
             ),
           ),
+      ),
     );
   }
 }
@@ -918,7 +919,6 @@ class _UpdateTile extends StatelessWidget {
             Text(timeAgo(item.updatedAt), style: textTheme.labelSmall),
           ],
         ],
-      ),
       ),
     );
   }
