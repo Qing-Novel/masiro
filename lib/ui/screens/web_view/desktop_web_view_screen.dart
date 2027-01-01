@@ -163,6 +163,20 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
     }
   }
 
+  String _decodeJsString(dynamic result) {
+    if (result is! String) return '';
+    final text = result.trim();
+    if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+      try {
+        final decoded = jsonDecode(text);
+        if (decoded is String) return decoded.trim();
+      } catch (_) {
+        return text;
+      }
+    }
+    return text;
+  }
+
   Future<void> _share() async {
     final text = _title.isEmpty ? _currentUrl : '$_title $_currentUrl';
     final shared = await trySystemShare(text);
