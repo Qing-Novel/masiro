@@ -21,6 +21,8 @@ class _FakeRepository implements MasiroRepository {
     String? status,
     String? order,
     String? tags,
+    String? author,
+    String? translator,
   }) async =>
       const PagedData(data: [], page: 1, totalCount: 0, totalPages: 0);
 
