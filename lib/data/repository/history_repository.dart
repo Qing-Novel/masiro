@@ -575,30 +575,61 @@ class HistoryRepository {
       return <ReadingHistoryEntry>[];
     }
     final entries = _parseReadingHistory(raw);
+    final readingRaw = prefs.getString(_readingKey(userId));
+    final reading = readingRaw == null || readingRaw.isEmpty
+        ? <ReadingHistoryEntry>[]
+        : _parseReadingHistory(readingRaw);
+    ReadingHistoryEntry? readingFor(ReadingHistoryEntry entry) {
+      for (final item in reading) {
+        if (item.novelId == entry.novelId &&
+            item.chapterId == entry.chapterId &&
+            item.pageCount > 0) {
+          return item;
+        }
+      }
+      return null;
+    }
+
     final enriched = <ReadingHistoryEntry>[];
     for (final entry in entries) {
-      if (entry.novelTitle.isEmpty || entry.coverUrl.isEmpty) {
-        final meta = await loadNovelMeta(userId, entry.novelId);
+      final pageSource = entry.pageCount > 0 ? null : readingFor(entry);
+      final resolved = pageSource == null
+          ? entry
+          : ReadingHistoryEntry(
+              novelId: entry.novelId,
+              novelTitle: entry.novelTitle,
+              coverUrl: entry.coverUrl,
+              chapterId: entry.chapterId,
+              chapterTitle: entry.chapterTitle,
+              page: pageSource.page,
+              pageCount: pageSource.pageCount,
+              progress: entry.progress,
+              horizontal: true,
+              updatedAt: entry.updatedAt,
+            );
+      if (resolved.novelTitle.isEmpty || resolved.coverUrl.isEmpty) {
+        final meta = await loadNovelMeta(userId, resolved.novelId);
         if (meta != null) {
           enriched.add(
             ReadingHistoryEntry(
-              novelId: entry.novelId,
+              novelId: resolved.novelId,
               novelTitle:
-                  entry.novelTitle.isEmpty ? meta.title : entry.novelTitle,
-              coverUrl: entry.coverUrl.isEmpty ? meta.coverUrl : entry.coverUrl,
-              chapterId: entry.chapterId,
-              chapterTitle: entry.chapterTitle,
-              page: entry.page,
-              pageCount: entry.pageCount,
-              progress: entry.progress,
-              horizontal: entry.horizontal,
-              updatedAt: entry.updatedAt,
+                  resolved.novelTitle.isEmpty ? meta.title : resolved.novelTitle,
+              coverUrl:
+                  resolved.coverUrl.isEmpty ? meta.coverUrl : resolved.coverUrl,
+              chapterId: resolved.chapterId,
+              chapterTitle: resolved.chapterTitle,
+              page: resolved.page,
+              pageCount: resolved.pageCount,
+              progress: resolved.progress,
+              horizontal: resolved.horizontal,
+              updatedAt: resolved.updatedAt,
             ),
           );
           continue;
         }
       }
-      enriched.add(entry);
+      enriched.add(resolved);
     }
     return enriched;
   }
