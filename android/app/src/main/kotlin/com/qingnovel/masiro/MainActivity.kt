@@ -633,6 +633,7 @@ class MainActivity : AudioServiceActivity() {
     override fun onResume() {
         super.onResume()
         isForeground = true
+        TtsOverlayService.syncStored(this)
         appendDiagLog(
             "main-activity-resume firstFrame=$flutterUiDisplayed " +
                 "headless=${TtsBackgroundBridge.headlessEngine} " +

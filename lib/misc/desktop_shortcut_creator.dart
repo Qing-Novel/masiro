@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
-import 'package:masiro/misc/platform.dart';
 import 'package:path/path.dart' as p;
 
 /// 桌面端快捷方式。Android/HarmonyOS 仍走原生 ShortcutManager/Service。
@@ -53,7 +52,7 @@ Future<String?> _desktopDirectory() async {
     } catch (_) {}
     final home = Platform.environment['USERPROFILE'];
     if (home != null) {
-      for (final name in const ['Desktop', 'OneDrive\\Desktop']) {
+      for (final name in const ['Desktop', r'OneDrive\Desktop']) {
         final path = p.join(home, name);
         if (Directory(path).existsSync()) return path;
       }

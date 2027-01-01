@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
-import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/platform.dart';
 
 /// 链接处理设置：简介和正文都生效，默认用系统浏览器，也可以改成应用内 WebView。
 class BriefLinkCard extends StatefulWidget {

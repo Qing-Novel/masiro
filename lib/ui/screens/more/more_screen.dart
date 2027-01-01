@@ -283,10 +283,10 @@ class _MoreScreenState extends State<MoreScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Expanded(
+                  const Expanded(
                     child: SingleChildScrollView(
                       child: Column(
-                        children: const [
+                        children: [
                           SignInCard(),
                           SizedBox(height: 12),
                           AccountsCard(),

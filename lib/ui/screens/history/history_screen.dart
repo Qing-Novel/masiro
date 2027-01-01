@@ -435,7 +435,6 @@ class _HistoryScreenState extends State<HistoryScreen>
   }
 
   Widget _buildOpenCard(BuildContext context, OpenHistoryEntry entry) {
-    final localizations = context.localizations();
     final theme = Theme.of(context);
     final kindLabel = _openKindLabel(entry.kind);
     return Card(

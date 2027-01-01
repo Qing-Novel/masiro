@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:logger/logger.dart';
-import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/sync/sync_events.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/announcement_link.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 打开记录的类型。小说、公告、帖子以及其它通过 WebView 打开的页面。

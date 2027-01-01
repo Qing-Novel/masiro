@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -136,9 +135,10 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
     }
     try {
       final user = await getIt<UserRepository>().getCurrentUser();
-      final title = _title.trim().isEmpty
-          ? (widget.title?.trim().isNotEmpty == true ? widget.title! : url)
-          : _title.trim();
+      final fallback = widget.title?.trim() ?? '';
+      final title = _title.trim().isNotEmpty
+          ? _title.trim()
+          : (fallback.isNotEmpty ? fallback : url);
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
         url: url,

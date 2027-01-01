@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
-import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/desktop_shortcut_creator.dart';
+import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/shortcut_icon.dart';
 import 'package:masiro/misc/toast.dart';
 

@@ -40,10 +40,12 @@ Future<void> registerDeepLinkHandler() async {
     final initial = desktopLaunchLink;
     desktopLaunchLink = null;
     if (initial != null && initial.isNotEmpty) {
-      unawaited(Future<void>.delayed(
-        const Duration(milliseconds: 600),
-        () => _handle(initial),
-      ));
+      unawaited(
+        Future<void>.delayed(
+          const Duration(milliseconds: 600),
+          () => _handle(initial),
+        ),
+      );
     }
     _desktopLinkChannel.setMethodCallHandler((call) async {
       if (call.method == 'onLink') {
