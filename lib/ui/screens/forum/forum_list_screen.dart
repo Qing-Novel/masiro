@@ -24,6 +24,7 @@ import 'package:masiro/misc/scroll_reset_notifier.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/forum_action_menu.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
@@ -456,7 +457,13 @@ class _ForumListScreenState extends State<ForumListScreen> {
       );
     }
     final data = _data!;
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      canLoadMore: data.page < data.totalPages,
+      onLoadMore: () async {
+        await _loadMore();
+      },
+      child: EasyRefresh(
       controller: _refreshController,
       header: classicHeader(context),
       footer: classicFooter(context),
@@ -490,6 +497,7 @@ class _ForumListScreenState extends State<ForumListScreen> {
               ),
               itemBuilder: (context, index) => _buildCard(data.forums[index]),
             ),
+      ),
     );
   }
 
