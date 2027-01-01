@@ -261,6 +261,8 @@ class _LogsScreenState extends State<LogsScreen>
             _probeCaptureHub();
           } else if (showDebugTools && value == 'dumpSiteFeatures') {
             _dump('siteFeatures');
+          } else if (showDebugTools && value == 'exportWhiteScreen') {
+            _exportWhiteScreen();
           }
         },
         itemBuilder: (context) => [
@@ -348,6 +350,10 @@ class _LogsScreenState extends State<LogsScreen>
             const PopupMenuItem(
               value: 'dumpSiteFeatures',
               child: Text('抓取排行榜/扭蛋页面（调试）'),
+            ),
+            const PopupMenuItem(
+              value: 'exportWhiteScreen',
+              child: Text('导出白屏现场日志（调试）'),
             ),
           ],
         ],
@@ -505,8 +511,16 @@ class _LogsScreenState extends State<LogsScreen>
   }
 
   Future<void> _export() async {
+    await _exportText(_currentText, 'masiro-logs');
+  }
+
+  /// 导出当天完整日志：包含强制结束前那次会话的原生引擎/Activity 记录。
+  Future<void> _exportWhiteScreen() async {
+    await _exportText(_logStore.readDay(DateTime.now()), 'masiro-white-screen');
+  }
+
+  Future<void> _exportText(String text, String prefix) async {
     final localizations = context.localizations();
-    final text = _currentText;
     if (text.isEmpty) {
       return;
     }
@@ -514,7 +528,7 @@ class _LogsScreenState extends State<LogsScreen>
         .toIso8601String()
         .replaceAll(RegExp(r'[:.]'), '-')
         .substring(0, 19);
-    final name = 'masiro-logs-$stamp.log';
+    final name = '$prefix-$stamp.log';
 
     // 桌面端：系统另存为对话框。
     if (isDesktop) {

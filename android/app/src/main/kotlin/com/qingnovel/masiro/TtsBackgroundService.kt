@@ -16,16 +16,31 @@ import androidx.core.app.NotificationCompat
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
-import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 import java.util.ArrayDeque
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private fun appendEngineDiagLog(context: Context, message: String) {
+    try {
+        val dir = File(context.applicationContext.filesDir, "logs")
+        if (!dir.exists()) dir.mkdirs()
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val stamp = SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(Date())
+        File(dir, "app-$day.log").appendText("$stamp I $message\n")
+    } catch (_: Throwable) {
+    }
+}
 
 /**
  * 后台 TTS 启动器。
  *
  * 桌面卡片在没有 Activity 时也创建（或复用）与 AudioServiceActivity 相同的
- * FlutterEngine，这样卡片播放键不需要打开首页或阅读页。
+ * FlutterEngine。共享引擎必须运行主入口，不能运行无窗口 TTS 入口；
+ * 否则用户之后打开 App 时，MainActivity 会复用一个没有 runApp 的引擎，表现为白屏。
  */
 object TtsBackgroundBridge {
     @Volatile
@@ -187,6 +202,12 @@ class TtsBackgroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val command = intent?.getStringExtra(EXTRA_COMMAND) ?: "toggle"
+        appendEngineDiagLog(
+            applicationContext,
+            "tts-background-onstart command=$command " +
+                "headless=${TtsBackgroundBridge.headlessEngine} " +
+                "ready=${TtsBackgroundBridge.ready}",
+        )
         TtsBackgroundBridge.enqueue(command)
         ensureEngine()
         handler.removeCallbacksAndMessages(null)
@@ -207,23 +228,29 @@ class TtsBackgroundService : Service() {
         val cache = FlutterEngineCache.getInstance()
         var engine = cache.get(engineId)
         if (engine == null) {
+            appendEngineDiagLog(
+                applicationContext,
+                "tts-engine-create cacheId=$engineId entrypoint=main",
+            )
             engine = FlutterEngine(applicationContext)
             // 自定义通道必须在执行 Dart 前注册，Dart 的 main 会立即调用 ready。
             TtsWidgets.register(applicationContext, engine.dartExecutor.binaryMessenger)
             TtsWidgetActions.attach(engine)
             TtsBackgroundBridge.register(engine)
             cache.put(engineId, engine)
-            TtsBackgroundBridge.headlessEngine = true
+            TtsBackgroundBridge.headlessEngine = false
             engine.dartExecutor.executeDartEntrypoint(
-                DartExecutor.DartEntrypoint(
-                    FlutterInjector.instance().flutterLoader().findAppBundlePath(),
-                    "ttsBackgroundMain",
-                ),
+                DartExecutor.DartEntrypoint.createDefault(),
             )
         } else {
+            appendEngineDiagLog(
+                applicationContext,
+                "tts-engine-reuse cacheId=$engineId",
+            )
             TtsWidgetActions.attach(engine)
             TtsBackgroundBridge.register(engine)
         }
+        TtsBackgroundBridge.headlessEngine = false
         TtsBackgroundBridge.flush()
     }
 

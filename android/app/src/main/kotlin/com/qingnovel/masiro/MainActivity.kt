@@ -19,12 +19,16 @@ import android.content.pm.verify.domain.DomainVerificationUserState
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import com.ryanheise.audioservice.AudioServiceActivity
+import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -59,10 +63,23 @@ class MainActivity : AudioServiceActivity() {
     private var pendingBytes: ByteArray? = null
     private var pendingBatteryOptimizationPrompt = false
     private var pendingInstallPath: String? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var flutterUiDisplayed = false
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         installCrashHandler()
+        appendDiagLog("main-activity-oncreate")
         super.onCreate(savedInstanceState)
+        appendDiagLog("main-activity-created")
+        mainHandler.postDelayed({
+            if (!flutterUiDisplayed) {
+                appendDiagLog(
+                    "white-screen-watchdog: no Flutter UI after 8000ms " +
+                        "headless=${TtsBackgroundBridge.headlessEngine} " +
+                        "ready=${TtsBackgroundBridge.ready}",
+                )
+            }
+        }, 8_000)
         logPreviousExitInfo()
     }
 
@@ -161,6 +178,17 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        try {
+            val cached = FlutterEngineCache.getInstance()
+                .get(AudioServicePlugin.getFlutterEngineId())
+            appendDiagLog(
+                "flutter-engine-configure hash=${System.identityHashCode(flutterEngine)} " +
+                    "cachedSame=${cached === flutterEngine} " +
+                    "ttsHeadless=${TtsBackgroundBridge.headlessEngine} " +
+                    "ttsReady=${TtsBackgroundBridge.ready}",
+            )
+        } catch (_: Throwable) {
+        }
         // 桌面小组件的数据与刷新通道；JSON 解析和封面解码放在后台任务队列。
         try {
             HomeWidgets.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
@@ -574,6 +602,11 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onResume() {
         super.onResume()
+        appendDiagLog(
+            "main-activity-resume firstFrame=$flutterUiDisplayed " +
+                "headless=${TtsBackgroundBridge.headlessEngine} " +
+                "ready=${TtsBackgroundBridge.ready}",
+        )
         val path = pendingInstallPath ?: return
         if (canInstallPackages()) {
             pendingInstallPath = null
@@ -587,6 +620,18 @@ class MainActivity : AudioServiceActivity() {
         } else {
             pendingInstallPath = null
         }
+    }
+
+    override fun onFlutterUiDisplayed() {
+        super.onFlutterUiDisplayed()
+        flutterUiDisplayed = true
+        appendDiagLog("flutter-ui-displayed")
+    }
+
+    override fun onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null)
+        appendDiagLog("main-activity-destroy")
+        super.onDestroy()
     }
 
     private fun canInstallPackages(): Boolean {
