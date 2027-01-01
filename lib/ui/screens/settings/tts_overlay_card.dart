@@ -80,9 +80,9 @@ class _TtsOverlayCardState extends State<TtsOverlayCard>
       await _syncNative();
       return;
     }
+    setState(() => _enabled = true);
     final granted = await _hasPermission();
     if (granted) {
-      setState(() => _enabled = true);
       await _save(true);
       await _syncNative();
       return;
@@ -90,15 +90,15 @@ class _TtsOverlayCardState extends State<TtsOverlayCard>
     _pendingPermission = true;
     try {
       final requested = await _channel.invokeMethod<bool>('requestPermission');
-      if (!isAndroid && (requested ?? false)) {
+      if (!isAndroid) {
         _pendingPermission = false;
         final nowGranted = await _hasPermission();
         if (!mounted) return;
         if (nowGranted) {
-          setState(() => _enabled = true);
           await _save(true);
           await _syncNative();
         } else {
+          setState(() => _enabled = false);
           context.localizations().operationFailed.toast();
         }
       }
@@ -119,10 +119,10 @@ class _TtsOverlayCardState extends State<TtsOverlayCard>
     final granted = await _hasPermission();
     if (!mounted) return;
     if (!granted) {
+      setState(() => _enabled = false);
       context.localizations().operationFailed.toast();
       return;
     }
-    setState(() => _enabled = true);
     await _save(true);
     await _syncNative();
   }

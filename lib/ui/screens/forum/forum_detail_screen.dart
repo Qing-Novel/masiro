@@ -26,6 +26,7 @@ import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/screens/forum/forum_widgets.dart';
+import 'package:masiro/ui/widgets/desktop_wheel_edge.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/share_icon_button.dart';
@@ -474,7 +475,13 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
 
   Widget _buildBody(ForumDetail detail) {
     final localizations = context.localizations();
-    return EasyRefresh(
+    return DesktopWheelEdgeDetector(
+      controller: _scrollController,
+      canLoadMore: _hasMore,
+      onLoadMore: () async {
+        await _loadMore();
+      },
+      child: EasyRefresh(
       controller: _refreshController,
       header: classicHeader(context),
       footer: classicFooter(context),
@@ -578,6 +585,7 @@ class _ForumDetailScreenState extends State<ForumDetailScreen> {
                 onTap: () => _openPost(post.id),
               ),
         ],
+      ),
       ),
     );
   }

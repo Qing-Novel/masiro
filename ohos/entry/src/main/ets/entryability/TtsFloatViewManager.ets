@@ -17,7 +17,7 @@ export class TtsFloatViewManager {
         templateType: floatView.FloatViewTemplateType.HORIZONTAL_BAR,
       });
       try {
-        await controller.setWindowSize({ width: 640, height: 120 });
+        await controller.setWindowSize({ width: vp2px(204), height: vp2px(52) });
       } catch (_) {}
       await controller.setUIContext('pages/TtsFloatPage');
       await controller.setFloatViewVisibilityInApp(false);

@@ -12,6 +12,7 @@ import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/web_cover_cache.dart';
 import 'package:masiro/misc/web_cover_script.dart';
 import 'package:masiro/ui/screens/login/login_browser.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
@@ -152,11 +153,16 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
         }
         if (image.isNotEmpty) image = uri.resolve(image).toString();
       } catch (_) {}
+      var localCover = '';
+      if (image.isNotEmpty) {
+        localCover = await cacheWebCover(image, referer: url);
+        getIt<Logger>().i('desktop webview cover url=$image local=$localCover');
+      }
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
         url: url,
         title: title,
-        coverUrl: image,
+        coverUrl: localCover.isNotEmpty ? localCover : image,
       );
     } catch (error) {
       getIt<Logger>().w('desktop webview history failed: $error');

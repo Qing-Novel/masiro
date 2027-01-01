@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/data/network/failure_mapper.dart';
@@ -173,6 +174,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       return;
     }
     unawaited(_ensureTabLoaded(_tabController.index));
+    _saveTabsCache();
   }
 
   void _syncTabController(UserCenterProfile profile) {
@@ -187,6 +189,29 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
+  void _saveTabsCache() {
+    final key = widget.cacheKey;
+    if (key == null || key.isEmpty) return;
+    unawaited(
+      UserCenterCache.saveTabs(
+        key,
+        UserCenterTabsSnapshot(
+          posts: _posts,
+          postsLoaded: _postsLoaded,
+          postsPage: _postsPage,
+          postsNoMore: _postsNoMore,
+          follows: _follows,
+          followsLoaded: _followsLoaded,
+          fans: _fans,
+          fansLoaded: _fansLoaded,
+          books: _books,
+          booksLoaded: _booksLoaded,
+          selectedTab: _tabController.index,
+        ),
+      ),
+    );
+  }
+
   void _onBlacklistChanged() {
     if (mounted) {
       setState(() {});
@@ -199,6 +224,24 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     final cached = await UserCenterCache.load(key);
     if (!mounted || cached == null || _profile != null) return;
     _syncTabController(cached);
+    final tabs = await UserCenterCache.loadTabs(key);
+    if (!mounted || _profile != null) return;
+    if (tabs != null) {
+      _posts = tabs.posts;
+      _postsLoaded = tabs.postsLoaded;
+      _postsPage = tabs.postsPage;
+      _postsNoMore = tabs.postsNoMore;
+      _follows = tabs.follows;
+      _followsLoaded = tabs.followsLoaded;
+      _fans = tabs.fans;
+      _fansLoaded = tabs.fansLoaded;
+      _books = tabs.books;
+      _booksLoaded = tabs.booksLoaded;
+      final maxIndex = _tabs.length - 1;
+      if (maxIndex >= 0) {
+        _tabController.index = tabs.selectedTab.clamp(0, maxIndex);
+      }
+    }
     setState(() {
       _profile = cached;
       _loading = false;
@@ -213,6 +256,24 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       _profile = null;
       _loading = true;
       _error = null;
+      _posts = [];
+      _postsLoaded = false;
+      _postsLoading = false;
+      _postsNoMore = false;
+      _postsPage = 0;
+      _postsError = null;
+      _follows = [];
+      _followsLoaded = false;
+      _followsLoading = false;
+      _followsError = null;
+      _fans = [];
+      _fansLoaded = false;
+      _fansLoading = false;
+      _fansError = null;
+      _books = null;
+      _booksLoaded = false;
+      _booksLoading = false;
+      _booksError = null;
       unawaited(_loadCachedProfile());
       unawaited(_loadProfile());
     }
@@ -248,6 +309,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         _badgesError = null;
       });
       await _ensureTabLoaded(_tabController.index);
+      unawaited(_silentRefreshTab(_tabController.index));
     } catch (error) {
       if (!mounted || generation != _generation) {
         return;
@@ -336,6 +398,72 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
   }
 
+  Future<void> _silentRefreshTab(int index) async {
+    final key = widget.cacheKey;
+    if (key == null || key.isEmpty || _profile == null) return;
+    final tabs = _tabs;
+    if (index < 0 || index >= tabs.length) return;
+    try {
+      switch (tabs[index]) {
+        case _UserCenterTab.posts:
+          if (!_postsLoaded) return;
+          final page = await getIt<MasiroRepository>().loadUserPosts(
+            userId: _profile!.id,
+            page: 1,
+            csrfToken: _profile!.csrfToken,
+          );
+          if (!mounted || !page.ok) return;
+          final first = page.posts;
+          final same = _posts.length >= first.length &&
+              listEquals(first, _posts.take(first.length).toList());
+          if (!same) {
+            setState(() {
+              _posts = first;
+              _postsPage = 1;
+              _postsNoMore = page.noMore;
+              _postsLoaded = true;
+              _postsError = null;
+            });
+            _saveTabsCache();
+          }
+        case _UserCenterTab.follows:
+          if (!_followsLoaded) return;
+          final users =
+              await getIt<MasiroRepository>().getUserCenterFollows(_profile!.id);
+          if (!mounted || listEquals(users, _follows)) return;
+          setState(() {
+            _follows = users;
+            _followsError = null;
+          });
+          _saveTabsCache();
+        case _UserCenterTab.fans:
+          if (!_fansLoaded) return;
+          final users =
+              await getIt<MasiroRepository>().getUserCenterFans(_profile!.id);
+          if (!mounted || listEquals(users, _fans)) return;
+          setState(() {
+            _fans = users;
+            _fansError = null;
+          });
+          _saveTabsCache();
+        case _UserCenterTab.books:
+          if (!_booksLoaded) return;
+          final books =
+              await getIt<MasiroRepository>().getUserCenterBooks(_profile!.id);
+          if (!mounted || books == _books) return;
+          setState(() {
+            _books = books;
+            _booksError = null;
+          });
+          _saveTabsCache();
+        case _UserCenterTab.badges:
+          return;
+      }
+    } catch (_) {
+      // 后台核对失败时继续显示缓存。
+    }
+  }
+
   Future<void> _loadPosts({bool reset = false}) async {
     final profile = _profile;
     if (profile == null || _postsLoading) {
@@ -380,6 +508,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         _postsLoading = false;
         _postsError = null;
       });
+      _saveTabsCache();
     } catch (error) {
       if (!mounted || generation != _generation) {
         return;
@@ -429,6 +558,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
           _followsError = null;
         }
       });
+      _saveTabsCache();
     } catch (error) {
       if (!mounted || generation != _generation) {
         return;
@@ -468,6 +598,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         _booksLoading = false;
         _booksError = null;
       });
+      _saveTabsCache();
     } catch (error) {
       if (!mounted || generation != _generation) {
         return;

@@ -30,7 +30,7 @@ export class ReadingWidgetData {
 export function isReadingWidgetKind(kind: string): boolean {
   return kind === 'favorites' || kind === 'updates' || kind === 'reading' ||
     kind === 'forumFavorites' || kind === 'postFavorites' || kind === 'tts' ||
-    kind === 'ttsGradient';
+    kind === 'ttsGradient' || kind === 'ttsMini' || kind === 'ttsMiniGradient';
 }
 
 export function readingWidgetHeaderUri(kind: string): string {
@@ -41,6 +41,8 @@ export function readingWidgetHeaderUri(kind: string): string {
       return 'masiro://history';
     case 'tts':
     case 'ttsGradient':
+    case 'ttsMini':
+    case 'ttsMiniGradient':
       return 'masiro://tts/resume';
     case 'forumFavorites':
       return 'masiro://favorites?page=1';

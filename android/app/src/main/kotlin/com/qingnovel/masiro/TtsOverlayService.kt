@@ -144,23 +144,16 @@ class TtsOverlayService : Service() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), 0, dp(12), 0)
+                setPadding(dp(9), dp(6), dp(9), dp(6))
                 background = GradientDrawable().apply {
                     setColor(Color.parseColor("#CC1E1E1E"))
-                    cornerRadius = dp(32).toFloat()
+                    cornerRadius = dp(26).toFloat()
                 }
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dp(64),
+                    dp(204),
+                    dp(52),
                 )
             }
-            val drag = ImageView(this).apply {
-                setImageResource(R.drawable.tts_control_drag)
-                setColorFilter(Color.WHITE)
-                layoutParams = LinearLayout.LayoutParams(dp(36), dp(64))
-                contentDescription = "拖动"
-            }
-            row.addView(drag)
             playView = imageControl(R.drawable.tts_control_pause) {
                 sendCommand("toggle")
             }
@@ -195,7 +188,7 @@ class TtsOverlayService : Service() {
                 y = prefs.getInt("y", (maxY - dp(120)).coerceAtLeast(0))
             }
             params = layoutParams
-            drag.setOnTouchListener { _, event ->
+            row.setOnTouchListener { _, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN -> {
                         lastX = event.rawX.toInt()
@@ -256,6 +249,7 @@ class TtsOverlayService : Service() {
             textSize = 15f
             gravity = Gravity.CENTER
             minWidth = dp(42)
+            width = dp(42)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -266,10 +260,11 @@ class TtsOverlayService : Service() {
         ImageView(this).apply {
             setImageResource(iconRes)
             setColorFilter(Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             scaleType = ImageView.ScaleType.FIT_CENTER
             isClickable = true
             contentDescription = "TTS 控制"
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(64))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(40))
             setOnClickListener { action() }
         }
 

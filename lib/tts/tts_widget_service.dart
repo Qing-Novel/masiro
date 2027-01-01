@@ -268,11 +268,10 @@ class TtsWidgetService {
     required bool playing,
     required String style,
   }) async {
-    final coverPath =
-        await _ohosCover(coverUrl, novelId, allowNetwork: false);
-    if (coverPath.isEmpty && coverUrl.isNotEmpty) {
-      // 先用占位图把播放状态推给卡片，封面下载完成后再单独刷新。
-      unawaited(_prefetchOhosCover(coverUrl, novelId));
+    final coverPath = await _ohosCover(coverUrl, novelId);
+    if (coverUrl.isNotEmpty && coverPath.isEmpty) {
+      TtsLog.i('tts-widget wait for cover novel=$novelId');
+      return false;
     }
     final items = <Map<String, Object?>>[];
     if (novelId != null && chapterId != null) {
@@ -311,14 +310,6 @@ class TtsWidgetService {
       }));
     }
     return true;
-  }
-
-  Future<void> _prefetchOhosCover(String coverUrl, int? novelId) async {
-    final path = await _ohosCover(coverUrl, novelId);
-    if (path.isNotEmpty) {
-      TtsLog.i('tts-widget cover ready novel=$novelId');
-      refresh();
-    }
   }
 
   Future<void> handleCommand(String command) {

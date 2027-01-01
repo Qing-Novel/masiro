@@ -49,6 +49,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   List<OpenHistoryEntry> _openEntries = <OpenHistoryEntry>[];
   List<ReadingHistoryEntry> _readingEntries = <ReadingHistoryEntry>[];
   List<ReadingHistoryEntry> _playbackEntries = <ReadingHistoryEntry>[];
+  static const _allOpenFilter = 'all';
   OpenHistoryKind? _openFilter;
   final Map<int, ScrollController> _scrollControllers = <int, ScrollController>{};
 
@@ -319,23 +320,29 @@ class _HistoryScreenState extends State<HistoryScreen>
               !_failed &&
               _tabController.index == 0 &&
               _availableOpenKinds.isNotEmpty)
-            PopupMenuButton<OpenHistoryKind?>(
+            PopupMenuButton<String>(
               tooltip: localizations.filterOptions,
               icon: Icon(
                 _openFilter == null
                     ? Icons.filter_list_rounded
                     : Icons.filter_list_off_rounded,
               ),
-              onSelected: (kind) => setState(() => _openFilter = kind),
+              onSelected: (value) {
+                setState(() {
+                  _openFilter = value == _allOpenFilter
+                      ? null
+                      : OpenHistoryKind.values.byName(value);
+                });
+              },
               itemBuilder: (context) => [
-                CheckedPopupMenuItem<OpenHistoryKind?>(
-                  value: null,
+                CheckedPopupMenuItem<String>(
+                  value: _allOpenFilter,
                   checked: _openFilter == null,
                   child: Text(localizations.filterAll),
                 ),
                 for (final kind in _availableOpenKinds)
-                  CheckedPopupMenuItem<OpenHistoryKind?>(
-                    value: kind,
+                  CheckedPopupMenuItem<String>(
+                    value: kind.name,
                     checked: _openFilter == kind,
                     child: Text(_openKindLabel(kind)),
                   ),

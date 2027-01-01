@@ -182,6 +182,18 @@ class UserCenterUser extends Equatable {
     required this.avatar,
   });
 
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'name': name,
+        'avatar': avatar,
+      };
+
+  factory UserCenterUser.fromJson(Map<String, dynamic> json) => UserCenterUser(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        name: '${json['name'] ?? ''}',
+        avatar: '${json['avatar'] ?? ''}',
+      );
+
   @override
   List<Object?> get props => [id, name, avatar];
 }
@@ -196,6 +208,18 @@ class UserCenterBook extends Equatable {
     required this.title,
     required this.original,
   });
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'title': title,
+        'original': original,
+      };
+
+  factory UserCenterBook.fromJson(Map<String, dynamic> json) => UserCenterBook(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        title: '${json['title'] ?? ''}',
+        original: json['original'] == true,
+      );
 
   @override
   List<Object?> get props => [id, title, original];
@@ -233,6 +257,41 @@ class UserCenterPost extends Equatable {
     required this.viewCount,
     required this.refinement,
   });
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'userId': userId,
+        'userName': userName,
+        'avatar': avatar,
+        'level': level,
+        'type': type,
+        'title': title,
+        'content': content,
+        'plainText': plainText,
+        'postTime': postTime?.toIso8601String(),
+        'cost': cost,
+        'replyCount': replyCount,
+        'viewCount': viewCount,
+        'refinement': refinement,
+      };
+
+  factory UserCenterPost.fromJson(Map<String, dynamic> json) =>
+      UserCenterPost(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        userId: (json['userId'] as num?)?.toInt() ?? 0,
+        userName: '${json['userName'] ?? ''}',
+        avatar: '${json['avatar'] ?? ''}',
+        level: (json['level'] as num?)?.toInt() ?? 0,
+        type: (json['type'] as num?)?.toInt() ?? 0,
+        title: '${json['title'] ?? ''}',
+        content: '${json['content'] ?? ''}',
+        plainText: '${json['plainText'] ?? ''}',
+        postTime: DateTime.tryParse('${json['postTime'] ?? ''}'),
+        cost: (json['cost'] as num?)?.toInt() ?? 0,
+        replyCount: (json['replyCount'] as num?)?.toInt() ?? 0,
+        viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
+        refinement: json['refinement'] == true,
+      );
 
   @override
   List<Object?> get props => [
@@ -282,6 +341,23 @@ class UserCenterBooks extends Equatable {
   });
 
   bool get isEmpty => translated.isEmpty && original.isEmpty;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'translated': translated.map((book) => book.toJson()).toList(),
+        'original': original.map((book) => book.toJson()).toList(),
+      };
+
+  factory UserCenterBooks.fromJson(Map<String, dynamic> json) =>
+      UserCenterBooks(
+        translated: ((json['translated'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((item) => UserCenterBook.fromJson(Map<String, dynamic>.from(item)))
+            .toList(),
+        original: ((json['original'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((item) => UserCenterBook.fromJson(Map<String, dynamic>.from(item)))
+            .toList(),
+      );
 
   @override
   List<Object?> get props => [translated, original];

@@ -934,7 +934,16 @@ export default class EntryAbility extends FlutterAbility {
         this.context,
         ['ohos.permission.FLOAT_VIEW'],
       );
-      return result.authResults.length > 0 && result.authResults[0] === 0;
+      if (result.authResults.length > 0 && result.authResults[0] === 0) {
+        return true;
+      }
+      // 用户曾拒绝或撤销权限时不再弹普通授权框，改拉起权限设置弹框。
+      const statuses = await manager.requestPermissionOnSetting(
+        this.context,
+        ['ohos.permission.FLOAT_VIEW'],
+      );
+      return statuses.length > 0 &&
+        statuses[0] === abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED;
     } catch (_) {
       return false;
     }

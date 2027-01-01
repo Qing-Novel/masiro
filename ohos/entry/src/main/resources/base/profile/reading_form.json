@@ -101,6 +101,24 @@
       ]
     },
     {
+      "name": "ttsMini",
+      "displayName": "$string:tts_widget_name",
+      "description": "$string:tts_widget_description",
+      "src": "./ets/widget/pages/TtsMiniCard.ets",
+      "uiSyntax": "arkts",
+      "window": {
+        "designWidth": 720,
+        "autoDesignWidth": true
+      },
+      "colorMode": "auto",
+      "isDefault": false,
+      "updateEnabled": false,
+      "defaultDimension": "1*2",
+      "supportDimensions": [
+        "1*2"
+      ]
+    },
+    {
       "name": "tts",
       "displayName": "$string:tts_widget_name",
       "description": "$string:tts_widget_description",
@@ -121,6 +139,24 @@
       ]
     },
     {
+      "name": "ttsMiniGradient",
+      "displayName": "$string:tts_widget_name",
+      "description": "$string:tts_widget_description",
+      "src": "./ets/widget/pages/TtsMiniCard.ets",
+      "uiSyntax": "arkts",
+      "window": {
+        "designWidth": 720,
+        "autoDesignWidth": true
+      },
+      "colorMode": "auto",
+      "isDefault": false,
+      "updateEnabled": false,
+      "defaultDimension": "1*2",
+      "supportDimensions": [
+        "1*2"
+      ]
+    },
+    {
       "name": "ttsGradient",
       "displayName": "$string:tts_widget_name",
       "description": "$string:tts_widget_description",
@@ -138,42 +174,6 @@
         "2*2",
         "2*4",
         "4*4"
-      ]
-    },
-    {
-      "name": "ttsMini",
-      "displayName": "$string:tts_mini_widget_name",
-      "description": "$string:tts_mini_widget_description",
-      "src": "./ets/widget/pages/TtsMiniCard.ets",
-      "uiSyntax": "arkts",
-      "window": {
-        "designWidth": 720,
-        "autoDesignWidth": true
-      },
-      "colorMode": "auto",
-      "isDefault": false,
-      "updateEnabled": false,
-      "defaultDimension": "1*2",
-      "supportDimensions": [
-        "1*2"
-      ]
-    },
-    {
-      "name": "ttsMiniGradient",
-      "displayName": "$string:tts_mini_gradient_widget_name",
-      "description": "$string:tts_mini_widget_description",
-      "src": "./ets/widget/pages/TtsMiniCard.ets",
-      "uiSyntax": "arkts",
-      "window": {
-        "designWidth": 720,
-        "autoDesignWidth": true
-      },
-      "colorMode": "auto",
-      "isDefault": false,
-      "updateEnabled": false,
-      "defaultDimension": "1*2",
-      "supportDimensions": [
-        "1*2"
       ]
     }
   ]

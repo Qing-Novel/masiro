@@ -16,6 +16,7 @@ import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/web_cover_cache.dart';
 import 'package:masiro/misc/web_cover_script.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -212,11 +213,18 @@ class _WebViewScreenState extends State<WebViewScreen> {
       }
       final image = await _pageImage();
       final resolvedImage = image.isEmpty ? '' : uri.resolve(image).toString();
+      var localCover = '';
+      if (resolvedImage.isNotEmpty) {
+        localCover = await cacheWebCover(resolvedImage, referer: url);
+        getIt<Logger>().i(
+          'webview cover url=$resolvedImage local=$localCover',
+        );
+      }
       await HistoryRepository().recordWebOpen(
         userId: user?.userId ?? defaultUserId,
         url: url,
         title: title,
-        coverUrl: resolvedImage,
+        coverUrl: localCover.isNotEmpty ? localCover : resolvedImage,
       );
     } catch (error) {
       getIt<Logger>().w('record web open history failed: $error');
