@@ -7,8 +7,15 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -111,6 +118,40 @@ object TtsWidgets {
         )
     }
 
+    private fun roundedCover(
+        context: Context,
+        source: Bitmap,
+        widthDp: Int,
+        heightDp: Int,
+    ): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val width = (widthDp * density).toInt().coerceIn(160, 900).coerceAtLeast(1)
+        val height = (heightDp * density).toInt().coerceIn(90, 600).coerceAtLeast(1)
+        val scale = maxOf(
+            width.toFloat() / source.width.toFloat(),
+            height.toFloat() / source.height.toFloat(),
+        )
+        val matrix = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate(
+                (width - source.width * scale) / 2f,
+                (height - source.height * scale) / 2f,
+            )
+        }
+        val shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        shader.setLocalMatrix(matrix)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
+        val radius = 20f * density
+        val target = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        Canvas(target).drawRoundRect(
+            RectF(0f, 0f, width.toFloat(), height.toFloat()),
+            radius,
+            radius,
+            paint,
+        )
+        return target
+    }
+
     private fun render(
         context: Context,
         manager: AppWidgetManager,
@@ -177,7 +218,19 @@ object TtsWidgets {
             )
         }
         if (cover != null) {
-            views.setImageViewBitmap(R.id.tts_widget_cover, cover)
+            val options = manager.getAppWidgetOptions(widgetId)
+            val widthDp = options.getInt(
+                AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
+                250,
+            )
+            val heightDp = options.getInt(
+                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,
+                110,
+            )
+            views.setImageViewBitmap(
+                R.id.tts_widget_cover,
+                roundedCover(context, cover, widthDp, heightDp),
+            )
         }
 
         fun controlFor(command: String, requestCode: Int): PendingIntent {

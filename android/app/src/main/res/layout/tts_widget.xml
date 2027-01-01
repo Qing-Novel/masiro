@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/tts_widget_name"
-        android:scaleType="centerCrop"
+        android:scaleType="fitXY"
         android:src="@drawable/home_widget_placeholder" />
     <ImageView
         android:id="@+id/tts_widget_scrim_full"

@@ -38,6 +38,8 @@ class _NovelListState extends State<NovelList> {
   final _store = CollectionStore.instance;
   bool _autoLoading = false;
   bool _autoLoadFailed = false;
+  bool _loadingMore = false;
+  Completer<void>? _wheelLoadCompleter;
 
   late final ScrollController _scrollController;
   late final EasyRefreshController _refreshController;
@@ -160,11 +162,7 @@ class _NovelListState extends State<NovelList> {
           scrollController: _scrollController,
         );
       },
-      onLoadMore: () async {
-        await _refreshController.callLoad(
-          scrollController: _scrollController,
-        );
-      },
+      onLoadMore: _wheelLoad,
       child: EasyRefresh(
         controller: _refreshController,
         scrollController: _scrollController,
@@ -175,20 +173,54 @@ class _NovelListState extends State<NovelList> {
     );
   }
 
+  Future<void> _wheelLoad() async {
+    if (_loadingMore) return;
+    final completer = Completer<void>();
+    _wheelLoadCompleter = completer;
+    try {
+      await _refreshController.callLoad(
+        scrollController: _scrollController,
+      );
+      if (!completer.isCompleted) {
+        await completer.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {},
+        );
+      }
+    } finally {
+      if (identical(_wheelLoadCompleter, completer)) {
+        _wheelLoadCompleter = null;
+      }
+    }
+  }
+
   Future<IndicatorResult> _loadMore() async {
     final bloc = context.read<SearchScreenBloc>();
     final state = bloc.state;
+    if (_loadingMore) {
+      return IndicatorResult.none;
+    }
     if (state is! SearchScreenLoadedState ||
         state.page >= state.totalPages) {
       return IndicatorResult.noMore;
     }
+    _loadingMore = true;
     final completer = Completer<SearchLoadMoreResult>();
     bloc.add(SearchScreenBottomReached(completer: completer));
-    final result = await completer.future;
-    return switch (result) {
-      SearchLoadMoreResult.success => IndicatorResult.success,
-      SearchLoadMoreResult.noMore => IndicatorResult.noMore,
-      SearchLoadMoreResult.failed => IndicatorResult.fail,
-    };
+    late final SearchLoadMoreResult result;
+    try {
+      result = await completer.future;
+      return switch (result) {
+        SearchLoadMoreResult.success => IndicatorResult.success,
+        SearchLoadMoreResult.noMore => IndicatorResult.noMore,
+        SearchLoadMoreResult.failed => IndicatorResult.fail,
+      };
+    } finally {
+      _loadingMore = false;
+      final wheel = _wheelLoadCompleter;
+      if (wheel != null && !wheel.isCompleted) {
+        wheel.complete();
+      }
+    }
   }
 }

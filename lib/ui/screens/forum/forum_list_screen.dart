@@ -54,6 +54,8 @@ class _ForumListScreenState extends State<ForumListScreen> {
   bool _loadingUnreadNotices = false;
   bool _reloadUnreadAfterCurrent = false;
   bool _loadingMore = false;
+  Completer<void>? _wheelLoadCompleter;
+  Completer<void>? _wheelRefreshCompleter;
 
   @override
   void initState() {
@@ -312,12 +314,60 @@ class _ForumListScreenState extends State<ForumListScreen> {
   }
 
   Future<void> _refresh() async {
-    if (_keyword.isNotEmpty) {
-      _page = 1;
-      await _load(showLoading: false, refresh: true);
-      return;
+    try {
+      if (_keyword.isNotEmpty) {
+        _page = 1;
+        await _load(showLoading: false, refresh: true);
+        return;
+      }
+      await _revalidateAllPages(showError: true);
+    } finally {
+      final completer = _wheelRefreshCompleter;
+      if (completer != null && !completer.isCompleted) {
+        completer.complete();
+      }
     }
-    await _revalidateAllPages(showError: true);
+  }
+
+  Future<void> _wheelLoad() async {
+    if (_loadingMore) return;
+    final completer = Completer<void>();
+    _wheelLoadCompleter = completer;
+    try {
+      await _refreshController.callLoad(
+        scrollController: _scrollController,
+      );
+      if (!completer.isCompleted) {
+        await completer.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {},
+        );
+      }
+    } finally {
+      if (identical(_wheelLoadCompleter, completer)) {
+        _wheelLoadCompleter = null;
+      }
+    }
+  }
+
+  Future<void> _wheelRefresh() async {
+    final completer = Completer<void>();
+    _wheelRefreshCompleter = completer;
+    try {
+      await _refreshController.callRefresh(
+        scrollController: _scrollController,
+      );
+      if (!completer.isCompleted) {
+        await completer.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {},
+        );
+      }
+    } finally {
+      if (identical(_wheelRefreshCompleter, completer)) {
+        _wheelRefreshCompleter = null;
+      }
+    }
   }
 
   Future<IndicatorResult> _loadMore() async {
@@ -358,6 +408,10 @@ class _ForumListScreenState extends State<ForumListScreen> {
       return IndicatorResult.fail;
     } finally {
       _loadingMore = false;
+      final completer = _wheelLoadCompleter;
+      if (completer != null && !completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 
@@ -461,16 +515,8 @@ class _ForumListScreenState extends State<ForumListScreen> {
       controller: _scrollController,
       canRefresh: data.page == 1,
       canLoadMore: true,
-      onRefresh: () async {
-        await _refreshController.callRefresh(
-          scrollController: _scrollController,
-        );
-      },
-      onLoadMore: () async {
-        await _refreshController.callLoad(
-          scrollController: _scrollController,
-        );
-      },
+      onRefresh: _wheelRefresh,
+      onLoadMore: _wheelLoad,
       child: EasyRefresh(
       controller: _refreshController,
       scrollController: _scrollController,
