@@ -57,7 +57,7 @@ object TtsWidgets {
         }
     }
 
-    private fun snapshot(context: Context): JSONObject? {
+    fun snapshot(context: Context): JSONObject? {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(SNAPSHOT_KEY, null) ?: return null
         return try {
@@ -77,6 +77,7 @@ object TtsWidgets {
             val ids = manager.getAppWidgetIds(ComponentName(context, provider))
             ids.forEach { render(context, manager, it, data, style) }
         }
+        TtsOverlayService.sync(context, data)
     }
 
     private fun pendingFlags(immutable: Boolean): Int {

@@ -1,8 +1,10 @@
 // ignore_for_file: require_trailing_commas, deprecated_member_use
 import 'dart:async';
+import 'package:flutter/services.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/tts/providers/edge_speech.dart';
 import 'package:masiro/tts/providers/tts_synthesizers.dart';
@@ -127,6 +129,9 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
     if (previousContinue != next.playAfterLeavingReader) {
       ReaderTtsService.instance
           .setPlayAfterLeavingReader(next.playAfterLeavingReader);
+      if (next.playAfterLeavingReader) {
+        unawaited(_ensureOverlayPermission());
+      }
     }
     if (previousRate != null &&
         (next.rate - previousRate).abs() > 0.0001 &&
@@ -137,6 +142,19 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         _synthesisChanged(previous, next) &&
         ReaderTtsService.instance.isActive) {
       unawaited(_restartTtsForSynthesisChange(next));
+    }
+  }
+
+  Future<void> _ensureOverlayPermission() async {
+    if (!isAndroid) return;
+    const channel = MethodChannel('com.qingnovel.masiro/tts_overlay');
+    try {
+      final has = await channel.invokeMethod<bool>('hasPermission') ?? false;
+      if (!has) {
+        await channel.invokeMethod<bool>('requestPermission');
+      }
+    } catch (_) {
+      // 旧系统或宿主没有该通道时忽略。
     }
   }
 

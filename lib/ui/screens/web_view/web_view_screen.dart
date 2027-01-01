@@ -191,7 +191,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
     }
     final uri = Uri.tryParse(url);
     if (uri == null ||
-        (uri.host != 'masiro.me' && !uri.host.endsWith('.masiro.me')) ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty ||
         uri.path.startsWith('/admin/auth/')) {
       return;
     }

@@ -39,6 +39,7 @@ import 'package:masiro/ui/screens/logs/logs_screen.dart';
 import 'package:masiro/ui/screens/more/more_screen.dart';
 import 'package:masiro/ui/screens/notice/notice_center_screen.dart';
 import 'package:masiro/ui/screens/novel/image_viewer_screen.dart';
+import 'package:masiro/ui/screens/novel/novel_index_screen.dart';
 import 'package:masiro/ui/screens/novel/novel_screen.dart';
 import 'package:masiro/ui/screens/ranking/ranking_screen.dart';
 import 'package:masiro/ui/screens/reader/reader_screen.dart';
@@ -61,6 +62,7 @@ import 'package:masiro/ui/screens/user/site_form_screen.dart';
 import 'package:masiro/ui/screens/user/site_table_screen.dart';
 import 'package:masiro/ui/screens/user/user_center_screen.dart';
 import 'package:masiro/ui/screens/user/user_settings_screen.dart';
+import 'package:masiro/ui/screens/web_view/desktop_web_view_screen.dart';
 import 'package:masiro/ui/screens/web_view/web_view_screen.dart';
 import 'package:masiro/ui/widgets/router_outlet_with_nav_bar.dart';
 import 'package:masiro/ui/widgets/sync_failure_host.dart';
@@ -102,6 +104,7 @@ class RoutePath {
   static const String reader = '/reader';
   static const String error = '/error';
   static const String search = '/search';
+  static const String novelIndex = '/novel-index';
   static const String searchInput = '/searchInput';
   static const String licenses = '/licenses';
   static const String usageGuide = '/about/usage';
@@ -255,6 +258,17 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
       path: RoutePath.usageGuide,
       builder: (context, state) {
         return const UsageGuideScreen();
+      },
+    ),
+    GoRoute(
+      path: RoutePath.novelIndex,
+      builder: (context, state) {
+        final query = state.uri.queryParameters;
+        return NovelIndexScreen(
+          title: query['title'] ?? '作品索引',
+          author: query['author'],
+          translator: query['translator'],
+        );
       },
     ),
     GoRoute(
@@ -533,15 +547,30 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
       path: RoutePath.webView,
       builder: (context, state) {
         final params = state.extra as Map? ?? const {};
+        final url = params['url'] as String? ?? '';
+        final title = params['title'] as String?;
+        final script = params['script'] as String?;
+        final popAfter = params['popAfterScript'] as bool? ?? false;
+        final recordHistory = params['recordHistory'] as bool? ?? true;
+        if (supportsDesktopCefWebView) {
+          return DesktopWebViewScreen(
+            url: url,
+            title: title,
+            scriptAfterLoad: script,
+            popAfterScript: popAfter,
+            recordHistory: recordHistory,
+            javascriptChannelName: params['channel'] as String?,
+          );
+        }
         return WebViewScreen(
-          url: params['url'] as String? ?? '',
-          title: params['title'] as String?,
-          scriptAfterLoad: params['script'] as String?,
-          popAfterScript: params['popAfterScript'] as bool? ?? false,
+          url: url,
+          title: title,
+          scriptAfterLoad: script,
+          popAfterScript: popAfter,
           javascriptChannelName: params['channel'] as String?,
           interceptNavigation:
               params['interceptNavigation'] as bool Function(String)?,
-          recordHistory: params['recordHistory'] as bool? ?? true,
+          recordHistory: recordHistory,
         );
       },
     ),

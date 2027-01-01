@@ -25,6 +25,7 @@ import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/update_package_cleanup.dart';
 import 'package:masiro/misc/update_popup.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
@@ -39,8 +40,14 @@ const MethodChannel _showUiChannel =
 bool _uiStarted = false;
 String _initialLocation = RoutePath.login;
 
-Future<void> main() async {
+Future<void> main([List<String> args = const <String>[]]) async {
   WidgetsFlutterBinding.ensureInitialized();
+  for (final arg in args) {
+    if (arg.startsWith('masiro://')) {
+      desktopLaunchLink = arg;
+      break;
+    }
+  }
 
   if (Platform.isWindows || Platform.isLinux) {
     JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
@@ -144,6 +151,7 @@ Future<void> _prepareCore(Stopwatch startupWatch) async {
   final migrationMs = startupWatch.elapsedMilliseconds - getItMs;
 
   await PreferencesRepository.init();
+  await UpdatePackageCleanup.cleanupIfUpdated();
   if (isDesktop) {
     await DesktopAutostart.reapplyIfEnabled();
   }

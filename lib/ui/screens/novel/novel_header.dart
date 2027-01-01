@@ -52,6 +52,55 @@ class _NovelHeaderState extends State<NovelHeader> {
     });
   }
 
+  Widget _metaLine(
+    BuildContext context, {
+    required String label,
+    required List<String> values,
+    required bool centered,
+    required String titlePrefix,
+    String? author,
+    bool translator = false,
+  }) {
+    final theme = Theme.of(context);
+    final linkColor = theme.colorScheme.primary;
+    final cleanValues = values.where((value) => value.trim().isNotEmpty).toList();
+    if (cleanValues.isEmpty) {
+      return Text(
+        '$label: -',
+        style: theme.textTheme.bodyLarge,
+        textAlign: centered ? TextAlign.center : TextAlign.start,
+      );
+    }
+    return Wrap(
+      alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('$label: ', style: theme.textTheme.bodyLarge),
+        for (var i = 0; i < cleanValues.length; i++) ...[
+          if (i > 0) Text(', ', style: theme.textTheme.bodyLarge),
+          InkWell(
+            onTap: () {
+              final targetTitle = '$titlePrefix: ${cleanValues[i]}';
+              final query = <String, String>{'title': targetTitle};
+              if (translator) {
+                query['translator'] = cleanValues[i];
+              } else if (author != null) {
+                query['author'] = cleanValues[i];
+              }
+              context.push(
+                Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),
+              );
+            },
+            child: Text(
+              cleanValues[i],
+              style: theme.textTheme.bodyLarge?.copyWith(color: linkColor),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final header = widget.header;
@@ -92,15 +141,21 @@ class _NovelHeaderState extends State<NovelHeader> {
               textAlign: centered ? TextAlign.center : TextAlign.start,
             ),
           ),
-          Text(
-            '${localizations.author}: ${zh(header.author)}',
-            style: textTheme.bodyLarge,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
+          _metaLine(
+            context,
+            label: localizations.author,
+            values: <String>[zh(header.author)],
+            centered: centered,
+            titlePrefix: localizations.author,
+            author: zh(header.author),
           ),
-          Text(
-            '${localizations.translator}: ${zh(header.translators.join(', '))}',
-            style: textTheme.bodyLarge,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
+          _metaLine(
+            context,
+            label: localizations.translator,
+            values: header.translators.map(zh).toList(),
+            centered: centered,
+            titlePrefix: localizations.translator,
+            translator: true,
           ),
           Text(
             '${localizations.status}: ${zh(header.status)}',

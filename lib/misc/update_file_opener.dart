@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/update_package_cleanup.dart';
 
 const _filesChannel = MethodChannel('com.qingnovel.masiro/files');
 
 /// Android 直接交给系统 PackageInstaller，不经过通用文件选择器。
 Future<void> installOrOpenUpdateFile(String path) async {
+  await UpdatePackageCleanup.markOpened(path);
   if (isAndroid) {
     final installed = await _filesChannel.invokeMethod<bool>(
       'installApk',

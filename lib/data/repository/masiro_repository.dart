@@ -159,6 +159,8 @@ class MasiroRepository {
     String? status,
     String? order,
     String? tags,
+    String? author,
+    String? translator,
   }) async {
     final pageNumber = page ?? 1;
     final raw = keyword?.trim() ?? '';
@@ -186,6 +188,8 @@ class MasiroRepository {
         status: status,
         order: order,
         tags: tags,
+        author: author,
+        translator: translator,
       );
       _logNovelKeysOnce();
       for (final novel in response.novels.map(novelResponseToNovel)) {

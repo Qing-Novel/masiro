@@ -48,6 +48,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   List<OpenHistoryEntry> _openEntries = <OpenHistoryEntry>[];
   List<ReadingHistoryEntry> _readingEntries = <ReadingHistoryEntry>[];
   List<ReadingHistoryEntry> _playbackEntries = <ReadingHistoryEntry>[];
+  final Set<OpenHistoryKind> _selectedOpenKinds = <OpenHistoryKind>{};
 
   @override
   void initState() {
@@ -83,6 +84,39 @@ class _HistoryScreenState extends State<HistoryScreen>
                 !NovelBlacklistStore.instance.contains(entry.novelId!),
       )
       .toList();
+
+  List<OpenHistoryKind> get _availableOpenKinds {
+    const order = <OpenHistoryKind>[
+      OpenHistoryKind.novel,
+      OpenHistoryKind.forum,
+      OpenHistoryKind.post,
+      OpenHistoryKind.web,
+      OpenHistoryKind.announcement,
+    ];
+    final present = _visibleOpenEntries.map((entry) => entry.kind).toSet();
+    return order.where(present.contains).toList();
+  }
+
+  List<OpenHistoryEntry> get _filteredOpenEntries {
+    final entries = _visibleOpenEntries;
+    if (_selectedOpenKinds.isEmpty) {
+      return entries;
+    }
+    return entries
+        .where((entry) => _selectedOpenKinds.contains(entry.kind))
+        .toList();
+  }
+
+  String _openKindLabel(OpenHistoryKind kind) {
+    final localizations = context.localizations();
+    return switch (kind) {
+      OpenHistoryKind.novel => localizations.historyKindNovel,
+      OpenHistoryKind.post => localizations.historyKindPost,
+      OpenHistoryKind.web => localizations.historyKindWeb,
+      OpenHistoryKind.announcement => localizations.historyKindAnnouncement,
+      OpenHistoryKind.forum => localizations.historyKindForum,
+    };
+  }
 
   List<ReadingHistoryEntry> get _visibleReadingEntries => _readingEntries
       .where(
@@ -343,35 +377,67 @@ class _HistoryScreenState extends State<HistoryScreen>
 
   Widget _buildOpenList(BuildContext context) {
     final localizations = context.localizations();
-    final entries = _visibleOpenEntries;
-    return EasyRefresh(
-      header: classicHeader(context),
-      onRefresh: _refresh,
-      child: entries.isEmpty
-          ? _emptyList(localizations.historyNoOpenRecords)
-          : ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              itemCount: entries.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final entry = entries[index];
-                return _buildOpenCard(context, entry);
-              },
+    final entries = _filteredOpenEntries;
+    final kinds = _availableOpenKinds;
+    return Column(
+      children: [
+        if (kinds.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: Text(localizations.filterAll),
+                  selected: _selectedOpenKinds.isEmpty,
+                  onSelected: (_) => setState(_selectedOpenKinds.clear),
+                ),
+                const SizedBox(width: 8),
+                for (final kind in kinds) ...[
+                  FilterChip(
+                    label: Text(_openKindLabel(kind)),
+                    selected: _selectedOpenKinds.contains(kind),
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedOpenKinds.add(kind);
+                        } else {
+                          _selectedOpenKinds.remove(kind);
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
             ),
+          ),
+        Expanded(
+          child: EasyRefresh(
+            header: classicHeader(context),
+            onRefresh: _refresh,
+            child: entries.isEmpty
+                ? _emptyList(localizations.historyNoOpenRecords)
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(12),
+                    itemCount: entries.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      return _buildOpenCard(context, entry);
+                    },
+                  ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildOpenCard(BuildContext context, OpenHistoryEntry entry) {
     final localizations = context.localizations();
     final theme = Theme.of(context);
-    final kindLabel = switch (entry.kind) {
-      OpenHistoryKind.novel => localizations.historyKindNovel,
-      OpenHistoryKind.post => localizations.historyKindPost,
-      OpenHistoryKind.web => localizations.historyKindWeb,
-      OpenHistoryKind.announcement => localizations.historyKindAnnouncement,
-      OpenHistoryKind.forum => localizations.historyKindForum,
-    };
+    final kindLabel = _openKindLabel(entry.kind);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,

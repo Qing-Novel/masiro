@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:logger/logger.dart';
+import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/sync/sync_events.dart';
 import 'package:masiro/di/get_it.dart';
@@ -384,13 +385,16 @@ class HistoryRepository {
     String? coverUrl,
   }) async {
     final uri = Uri.tryParse(url);
-    final postId = int.tryParse(uri?.queryParameters['post_id'] ?? '');
-    final novelId = uri?.path == '/admin/novelView'
+    final internal = isMasiroInternalUrl(url);
+    final postId = internal
+        ? int.tryParse(uri?.queryParameters['post_id'] ?? '')
+        : null;
+    final novelId = internal && uri?.path == '/admin/novelView'
         ? int.tryParse(uri?.queryParameters['novel_id'] ?? '')
         : null;
     final kind = novelId != null
         ? OpenHistoryKind.novel
-        : uri?.path == '/admin/post'
+        : internal && uri?.path == '/admin/post'
             ? OpenHistoryKind.post
             : OpenHistoryKind.web;
     final id = novelId != null

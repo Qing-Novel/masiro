@@ -36,10 +36,50 @@ String _localized(
 /// - 资历 GET /admin/userCenterBooks
 enum _UserCenterTab { badges, posts, follows, fans, books }
 
+/// 让外层页面（平板/桌面“更多”页）驱动个人主页的工具栏动作。
+class UserCenterController {
+  Future<void> Function()? _refresh;
+  Future<void> Function()? _openMyCenterMenu;
+  Future<void> Function()? _openApplicationsMenu;
+  Future<void> Function()? _openSettings;
+
+  void attach({
+    required Future<void> Function() refresh,
+    required Future<void> Function() openMyCenterMenu,
+    required Future<void> Function() openApplicationsMenu,
+    required Future<void> Function() openSettings,
+  }) {
+    _refresh = refresh;
+    _openMyCenterMenu = openMyCenterMenu;
+    _openApplicationsMenu = openApplicationsMenu;
+    _openSettings = openSettings;
+  }
+
+  void detach() {
+    _refresh = null;
+    _openMyCenterMenu = null;
+    _openApplicationsMenu = null;
+    _openSettings = null;
+  }
+
+  Future<void> refresh() async => await _refresh?.call();
+  Future<void> openMyCenterMenu() async => await _openMyCenterMenu?.call();
+  Future<void> openApplicationsMenu() async =>
+      await _openApplicationsMenu?.call();
+  Future<void> openSettings() async => await _openSettings?.call();
+}
+
 class UserCenterScreen extends StatefulWidget {
-  const UserCenterScreen({super.key, this.userId});
+  const UserCenterScreen({
+    super.key,
+    this.userId,
+    this.embedded = false,
+    this.controller,
+  });
 
   final int? userId;
+  final bool embedded;
+  final UserCenterController? controller;
 
   @override
   State<UserCenterScreen> createState() => _UserCenterScreenState();
@@ -90,6 +130,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     unawaited(NovelBlacklistStore.instance.ensureLoaded());
     _tabController = TabController(length: 4, vsync: this)
       ..addListener(_onTabChanged);
+    _attachController();
     unawaited(_loadProfile());
   }
 
@@ -99,13 +140,23 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       ..removeListener(_onTabChanged)
       ..dispose();
     NovelBlacklistStore.instance.removeListener(_onBlacklistChanged);
+    widget.controller?.detach();
     super.dispose();
+  }
+
+  void _attachController() {
+    widget.controller?.attach(
+      refresh: _refresh,
+      openMyCenterMenu: _openMyCenterMenu,
+      openApplicationsMenu: _openApplicationsMenu,
+      openSettings: _openSettings,
+    );
   }
 
   List<_UserCenterTab> get _tabs {
     final hasBadges = _profile?.badges.isNotEmpty ?? false;
     return [
-      if (hasBadges) _UserCenterTab.badges,
+      if (!widget.embedded && hasBadges) _UserCenterTab.badges,
       _UserCenterTab.posts,
       _UserCenterTab.follows,
       _UserCenterTab.fans,
@@ -121,7 +172,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   }
 
   void _syncTabController(UserCenterProfile profile) {
-    final expected = profile.badges.isEmpty ? 4 : 5;
+    final expected = widget.embedded || profile.badges.isEmpty ? 4 : 5;
     if (_tabController.length == expected) {
       return;
     }
@@ -1252,6 +1303,33 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   Widget build(BuildContext context) {
     final profile = _profile;
     final scheme = Theme.of(context).colorScheme;
+    if (widget.embedded) {
+      if (profile == null) {
+        return _loading
+            ? const Center(child: AppLoadingIndicator())
+            : _buildError(
+                _error ??
+                    _localized(context, zh: '加载失败', en: 'Load failed'),
+                _loadProfile,
+              );
+      }
+      return Column(
+        children: [
+          _buildHeader(profile),
+          Material(
+            color: scheme.surface,
+            child: TabBar(
+              controller: _tabController,
+              tabs: [
+                for (final tab in _tabs)
+                  Tab(text: _tabTitle(tab)),
+              ],
+            ),
+          ),
+          Expanded(child: _buildTabView()),
+        ],
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

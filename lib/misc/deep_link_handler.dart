@@ -23,14 +23,45 @@ import 'package:masiro/tts/tts_widget_service.dart';
 
 const _channel = MethodChannel('com.qingnovel.masiro/deeplink');
 const _shortcutChannel = MethodChannel('com.qingnovel.masiro/shortcut');
+const _desktopLinkChannel = MethodChannel(
+  'com.qingnovel.masiro/desktop_link',
+);
 
 /// 由 main 在创建路由器后填入。
 GoRouter? deepLinkRouter;
+
+/// 桌面端从快捷方式/URL Scheme 启动时传入的初始链接。
+String? desktopLaunchLink;
 
 /// 处理桌面长按快捷方式（masiro://history 等）以及 iOS 通知点击。
 Future<void> registerDeepLinkHandler() async {
   if (isDesktop) {
     DesktopNotificationService.instance.onOpenTarget = openAppTarget;
+    final initial = desktopLaunchLink;
+    desktopLaunchLink = null;
+    if (initial != null && initial.isNotEmpty) {
+      unawaited(Future<void>.delayed(
+        const Duration(milliseconds: 600),
+        () => _handle(initial),
+      ));
+    }
+    _desktopLinkChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onLink') {
+        await _handle(call.arguments as String?);
+      }
+      return null;
+    });
+    try {
+      final pending = await _desktopLinkChannel.invokeMethod<String>(
+        'getInitialLink',
+      );
+      if (pending != null && pending.isNotEmpty) {
+        await _handle(pending);
+      }
+    } on MissingPluginException {
+      // Windows/Linux 没有 mac 原生 URL 事件通道。
+    }
+    return;
   }
   // 鸿蒙桌面快捷方式和卡片点击走单独的 shortcut 通道。
   if (isOhos) {

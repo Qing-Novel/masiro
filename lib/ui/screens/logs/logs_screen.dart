@@ -263,6 +263,10 @@ class _LogsScreenState extends State<LogsScreen>
             _dump('siteFeatures');
           } else if (showDebugTools && value == 'exportWhiteScreen') {
             _exportWhiteScreen();
+          } else if (showDebugTools && value == 'probeTranslatorIndex') {
+            _probeNovelIndex(translator: true);
+          } else if (showDebugTools && value == 'probeAuthorIndex') {
+            _probeNovelIndex(translator: false);
           }
         },
         itemBuilder: (context) => [
@@ -354,6 +358,14 @@ class _LogsScreenState extends State<LogsScreen>
             const PopupMenuItem(
               value: 'exportWhiteScreen',
               child: Text('导出白屏现场日志（调试）'),
+            ),
+            const PopupMenuItem(
+              value: 'probeTranslatorIndex',
+              child: Text('抓取翻译索引（调试）'),
+            ),
+            const PopupMenuItem(
+              value: 'probeAuthorIndex',
+              child: Text('抓取作者索引（调试）'),
             ),
           ],
         ],
@@ -1223,6 +1235,30 @@ class _LogsScreenState extends State<LogsScreen>
   }
 
   /// 抓取消息中心：三个 Tab、分页请求、消息点击目标都会写进日志。
+  Future<void> _probeNovelIndex({required bool translator}) async {
+    if (!showDebugTools) return;
+    final name = translator ? '总遭背刺的某咕' : '二创魔改式解读者';
+    final title = '${translator ? '翻译' : '作者'}: $name';
+    final url = Uri(
+      path: '/admin/novelIndex',
+      queryParameters: {
+        'title': title,
+        if (translator) 'translator': name else 'author': name,
+      },
+    ).toString();
+    await _syncProbeAccountCookies();
+    if (!mounted) return;
+    await context.push(
+      RoutePath.webView,
+      extra: {
+        'url': Uri.parse('https://masiro.me$url').toString(),
+        'title': '抓取${translator ? '翻译' : '作者'}索引（调试）',
+        'script': profileProbeScript,
+        'channel': 'MasiroDiag',
+      },
+    );
+  }
+
   Future<void> _probeNoticeCenter() async {
     if (!showDebugTools) {
       return;

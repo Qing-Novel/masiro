@@ -4,6 +4,7 @@ import 'package:logger/logger.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/desktop_shortcut_creator.dart';
 import 'package:masiro/misc/shortcut_icon.dart';
 import 'package:masiro/misc/toast.dart';
 
@@ -58,7 +59,7 @@ Future<void> pinDesktopShortcut(
   required String route,
   String? iconUrl,
 }) async {
-  if (!isAndroid && !isOhos) {
+  if (!isAndroid && !isOhos && !isDesktop) {
     return;
   }
   final iconPath = await prepareShortcutIcon(iconUrl);
@@ -72,12 +73,19 @@ Future<void> pinDesktopShortcut(
     }
     return;
   }
-  final added = await tryPinDesktopShortcut(
-    shortcutId: shortcutId,
-    label: label,
-    route: route,
-    iconPath: iconPath,
-  );
+  final added = isDesktop
+      ? await createDesktopShortcut(
+          shortcutId: shortcutId,
+          label: label,
+          route: route,
+          iconPath: iconPath,
+        )
+      : await tryPinDesktopShortcut(
+          shortcutId: shortcutId,
+          label: label,
+          route: route,
+          iconPath: iconPath,
+        );
   getIt<Logger>().i('shortcut pin result: $shortcutId added=$added');
   if (!context.mounted) {
     return;

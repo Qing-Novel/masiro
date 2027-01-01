@@ -421,6 +421,8 @@ class MasiroApi {
     String? status,
     String? order,
     String? tags,
+    String? author,
+    String? translator,
   }) async {
     final Map<String, dynamic> params = {};
 
@@ -447,6 +449,14 @@ class MasiroApi {
 
     if (tags != null && tags.isNotEmpty) {
       params['tags'] = tags;
+    }
+
+    if (author != null && author.isNotEmpty) {
+      params['author'] = author;
+    }
+
+    if (translator != null && translator.isNotEmpty) {
+      params['translator'] = translator;
     }
 
     final response = await _dio.get(

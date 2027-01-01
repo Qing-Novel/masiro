@@ -137,6 +137,7 @@ class TtsWidgetService {
       'chapter': chapter,
       'style': cardStyle,
       'coverUrl': coverUrl,
+      'continueBackground': ttsSettings.playAfterLeavingReader,
       'novelId': novelId,
       'chapterId': chapterId,
     });
@@ -203,6 +204,7 @@ class TtsWidgetService {
       'style': cardStyle,
       'coverPath': coverPath,
       'hasBookmark': bookmark != null,
+      'continueBackground': ttsSettings.playAfterLeavingReader,
       'route': route,
     }));
     _lastSignature = signature;

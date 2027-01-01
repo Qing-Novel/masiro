@@ -45,6 +45,29 @@ MasiroLinkTarget? masiroLinkTargetFromUrl(String raw) {
       _ => MasiroLinkTarget(RoutePath.forumPost, extra: {'postId': id}),
     };
   }
+  if (path == '/admin/novelIndex') {
+    final query = <String, String>{};
+    final title = uri.queryParameters['title'];
+    final author = uri.queryParameters['author'];
+    final translator = uri.queryParameters['translator'];
+    if (title != null && title.isNotEmpty) query['title'] = title;
+    if (author != null && author.isNotEmpty) query['author'] = author;
+    if (translator != null && translator.isNotEmpty) {
+      query['translator'] = translator;
+    }
+    if (query['author'] == null && query['translator'] == null) {
+      return null;
+    }
+    query.putIfAbsent(
+      'title',
+      () => author != null
+          ? '作者: $author'
+          : '翻译: ${translator ?? ''}',
+    );
+    return MasiroLinkTarget(
+      Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),
+    );
+  }
   if (path == '/admin/announcementListShow') {
     return const MasiroLinkTarget(RoutePath.announcements);
   }

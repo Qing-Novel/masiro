@@ -66,6 +66,11 @@ class MainActivity : AudioServiceActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var flutterUiDisplayed = false
 
+    companion object {
+        @Volatile
+        var isForeground: Boolean = false
+    }
+
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         installCrashHandler()
         appendDiagLog("main-activity-oncreate")
@@ -198,6 +203,31 @@ class MainActivity : AudioServiceActivity() {
             TtsBackgroundBridge.requestShowUi(flutterEngine)
         } catch (error: Exception) {
             Log.e("MasiroWidgets", "register widget channel failed", error)
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.qingnovel.masiro/tts_overlay",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "hasPermission" -> result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+                        Settings.canDrawOverlays(this),
+                )
+                "requestPermission" -> {
+                    try {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:$packageName"),
+                            ),
+                        )
+                        result.success(true)
+                    } catch (error: Exception) {
+                        result.error("OVERLAY_PERMISSION_FAILED", error.message, null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
         }
         // 返回键交给 Dart 决定：是否要「连按两次」才退出。
         backChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, backChannelName)
@@ -602,6 +632,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onResume() {
         super.onResume()
+        isForeground = true
         appendDiagLog(
             "main-activity-resume firstFrame=$flutterUiDisplayed " +
                 "headless=${TtsBackgroundBridge.headlessEngine} " +
@@ -626,6 +657,12 @@ class MainActivity : AudioServiceActivity() {
         super.onFlutterUiDisplayed()
         flutterUiDisplayed = true
         appendDiagLog("flutter-ui-displayed")
+    }
+
+    override fun onPause() {
+        isForeground = false
+        TtsOverlayService.syncStored(this)
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -690,6 +727,10 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
             val resultIntent = Intent(this, UpdateInstallReceiver::class.java)
+            resultIntent.putExtra(
+                UpdateInstallReceiver.EXTRA_PATH,
+                file.absolutePath,
+            )
             var flags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 flags = flags or PendingIntent.FLAG_MUTABLE

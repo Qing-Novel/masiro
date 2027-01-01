@@ -103,7 +103,8 @@ class _MobileLoginBrowser implements LoginBrowser {
 
 Future<void>? _cefInitialization;
 
-Future<void> _ensureCefInitialized() {
+/// 登录页和通用桌面 WebView 共用同一个 CEF 初始化实例。
+Future<void> ensureCefInitialized() {
   return _cefInitialization ??= _initializeCef();
 }
 
@@ -184,7 +185,7 @@ class _DesktopLoginBrowser implements LoginBrowser {
   final cef.WebViewController _controller;
 
   static Future<_DesktopLoginBrowser> create() async {
-    await _ensureCefInitialized();
+    await ensureCefInitialized();
     final controller = cef.WebviewManager().createWebView(
       loading: const Center(child: AppLoadingIndicator()),
     );
