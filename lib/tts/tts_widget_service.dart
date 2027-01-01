@@ -46,6 +46,7 @@ class TtsWidgetService {
       return;
     }
     _started = true;
+    TtsLog.i('tts widget service start platform=${Platform.operatingSystem}');
     DesktopNotificationService.instance.onTtsCommand = handleCommand;
     ReaderTtsService.instance.addListener(_schedule);
     if (Platform.isAndroid || isOhos) {
@@ -69,6 +70,7 @@ class TtsWidgetService {
 
   void _notifyBackgroundReady() {
     if (Platform.isWindows) return;
+    TtsLog.i('tts background ready request');
     unawaited(
       _backgroundChannel.invokeMethod<void>('ready').catchError((Object _) {}),
     );

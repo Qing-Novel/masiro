@@ -59,23 +59,30 @@ Future<void> main() async {
     });
   }
 
-  try {
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  } catch (_) {
-    // 后台 FlutterEngine 没有 Activity/Window，可能没有平台处理器；
-    // 这里不能因此中断后台 TTS 启动。
+  // 后台 TTS 的共享 FlutterEngine 也执行 main，但没有 Activity/Window。
+  // 没有 FlutterView 时调用 SystemChrome 可能永远不返回，导致 main 卡在
+  // _prepareCore 之前，TTS 命令永远收不到。只有前台有 View 才执行 UI 设置。
+  final hasFlutterView =
+      WidgetsBinding.instance.platformDispatcher.views.isNotEmpty;
+  if (hasFlutterView) {
+    try {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // 没有 Activity/Window 或平台调用卡住时，不能阻塞后台 TTS 启动。
+    }
+    // 鸿蒙/Android 15 强制 edge-to-edge：手动把系统栏设为全透明，
+    // 否则手势条区域会盖一层灰色遮罩。
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarContrastEnforced: false,
+      ),
+    );
   }
-  // 鸿蒙/Android 15 强制 edge-to-edge：手动把系统栏设为全透明，
-  // 否则手势条区域会盖一层灰色遮罩。
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemStatusBarContrastEnforced: false,
-      systemNavigationBarContrastEnforced: false,
-    ),
-  );
 
   // 只在鸿蒙上先渲染启动占位页（鸿蒙引擎首帧前是白屏）。
   // Android 上第二次 runApp 会重建 root widget，Android 10 等老系统里
