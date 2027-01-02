@@ -420,7 +420,7 @@ check_file_exists(
     "鸿蒙 JSON 存储存在",
 )
 check_contains("lib/di/get_it.dart", "JsonStore.instance.init", "鸿蒙启动初始化 JSON 存储")
-check_contains("lib/main.dart", "BootstrapLoadingApp", "启动占位页存在")
+check_not_contains("lib/main.dart", "BootstrapLoadingApp", "鸿蒙不渲染 Flutter 启动占位页")
 check_contains("lib/main.dart", "BootstrapErrorApp", "启动失败兜底页存在")
 check_contains(
     ".github/workflows/harmonyos.yml",
