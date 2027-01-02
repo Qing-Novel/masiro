@@ -40,8 +40,8 @@ struct Index {
     });
   }
 
-  private tabStyle(normal: Resource, selected: Resource, label: string): BottomTabBarStyle {
-    return new BottomTabBarStyle({ normal: normal, selected: selected }, label)
+  private tabStyle(icon: Resource, label: string): BottomTabBarStyle {
+    return new BottomTabBarStyle(icon, label)
       .iconStyle({
         selectedColor: this.hdsPrimary,
         unselectedColor: this.hdsUnselected,
@@ -67,35 +67,19 @@ struct Index {
         HdsTabs({ index: this.hdsIndex, controller: this.hdsController }) {
           TabContent() {
           }
-          .tabBar(this.tabStyle(
-            $r('app.media.hds_home_outline'),
-            $r('app.media.hds_home'),
-            '首页',
-          ))
+          .tabBar(this.tabStyle($r('app.media.hds_home_outline'), '首页'))
 
           TabContent() {
           }
-          .tabBar(this.tabStyle(
-            $r('app.media.hds_forum_outline'),
-            $r('app.media.hds_forum'),
-            '论坛',
-          ))
+          .tabBar(this.tabStyle($r('app.media.hds_forum_outline'), '论坛'))
 
           TabContent() {
           }
-          .tabBar(this.tabStyle(
-            $r('app.media.hds_favorite_outline'),
-            $r('app.media.hds_favorite'),
-            '收藏',
-          ))
+          .tabBar(this.tabStyle($r('app.media.hds_favorite_outline'), '收藏'))
 
           TabContent() {
           }
-          .tabBar(this.tabStyle(
-            $r('app.media.hds_more_outline'),
-            $r('app.media.hds_more'),
-            '更多',
-          ))
+          .tabBar(this.tabStyle($r('app.media.hds_more_outline'), '更多'))
         }
         .width('100%')
         .height(84 + this.safeBottom)
