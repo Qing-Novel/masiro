@@ -27,6 +27,7 @@ import 'package:masiro/tts/tts_content.dart';
 import 'package:masiro/tts/tts_log.dart';
 import 'package:masiro/tts/tts_platform.dart';
 import 'package:masiro/tts/tts_settings_store.dart';
+import 'package:masiro/tts/tts_widget_service.dart';
 
 class ReaderTtsException implements Exception {
   const ReaderTtsException(this.message);
@@ -292,6 +293,14 @@ class ReaderTtsService extends ChangeNotifier {
     _userId = userId;
     _bookTitle = bookTitle;
     _coverUrl = coverUrl;
+    if (isOhos && novelId != null && (coverUrl ?? '').trim().isNotEmpty) {
+      try {
+        // 后台播放/播控最近播放也必须先有本地封面，否则系统卡片只有默认音乐图标。
+        await TtsWidgetService.instance
+            .ensureOhosCover(coverUrl: coverUrl!, novelId: novelId)
+            .timeout(const Duration(seconds: 4));
+      } catch (_) {}
+    }
     _firstLineIndent = firstLineIndent;
     _segments = segments;
     _pageBoundaries = pageBoundaries;

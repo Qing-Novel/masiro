@@ -237,6 +237,14 @@ class TtsWidgetService {
     }
   }
 
+  /// 供 TTS 播放前预取封面，保证后台播控/AvSession 路径也有持久封面。
+  Future<String> ensureOhosCover({
+    required String coverUrl,
+    required int? novelId,
+  }) {
+    return _ohosCover(coverUrl, novelId);
+  }
+
   Future<String> _ohosCover(String coverUrl, int? novelId, {bool allowNetwork = true}) async {
     if (coverUrl.isEmpty || novelId == null) return '';
     final key = '$novelId|$coverUrl';
