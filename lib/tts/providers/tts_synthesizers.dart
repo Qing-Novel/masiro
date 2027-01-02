@@ -11,6 +11,7 @@ import 'package:masiro/tts/core/reader_language_segments.dart';
 import 'package:masiro/tts/core/reader_speech_session.dart';
 import 'package:masiro/tts/core/reader_tts_core.dart';
 import 'package:masiro/tts/providers/edge_speech.dart';
+import 'package:masiro/tts/providers/linux_speech.dart';
 import 'package:masiro/tts/tts_custom_config.dart';
 import 'package:masiro/tts/tts_log.dart';
 
@@ -303,7 +304,6 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
         'Linux 系统语音合成需要安装 espeak-ng 或 espeak',
       );
     }
-    final selectedVoice = _selectedSystemVoice(text, config);
     final file = File(cachePath);
     await file.parent.create(recursive: true);
     if (await file.exists()) {
@@ -317,8 +317,14 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
       '-s',
       '${(175 * config.rate.clamp(0.5, 3.0)).round().clamp(80, 450)}',
     ];
-    if (selectedVoice.isNotEmpty) args.addAll(<String>['-v', selectedVoice]);
-    args.add(text);
+    args.addAll(
+      linuxSpeechArguments(
+        text,
+        voiceByLanguage: _stringMap(config.options['voiceByLanguage']),
+        // 旧版 espeak 没有 cmn 这个名字。
+        chineseVoice: exe == 'espeak' ? 'zh' : 'cmn',
+      ),
+    );
     final result = await Process.run(
       exe,
       args,
@@ -539,7 +545,14 @@ Future<List<SystemTtsVoiceOption>> _linuxSystemTtsVoices() async {
       if (parts.length < 3) continue;
       final language = parts[1].trim();
       if (language.isEmpty) continue;
-      voices.add(SystemTtsVoiceOption(name: language, locale: language));
+      // 同一语言可能列出多种读法，这里只能按语言代码选，不重复列出。
+      if (voices.any((voice) => voice.name == language)) continue;
+      voices.add(
+        SystemTtsVoiceOption(
+          name: language,
+          locale: linuxVoiceLocale(language),
+        ),
+      );
     }
     voices.sort((a, b) => a.name.compareTo(b.name));
     return voices;

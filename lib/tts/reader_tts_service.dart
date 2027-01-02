@@ -852,6 +852,8 @@ class ReaderTtsService extends ChangeNotifier {
             fileExtension: 'wav',
             options: <String, Object?>{
               'engine': settings.systemEngine,
+              // 选音方式变了，不能再用以前念错的缓存。
+              if (Platform.isLinux) 'linuxVoices': 2,
               'voiceByLanguage': Map<String, String>.unmodifiable(
                 settings.systemVoiceByLanguage,
               ),
