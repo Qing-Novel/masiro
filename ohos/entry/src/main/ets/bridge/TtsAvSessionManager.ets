@@ -87,7 +87,8 @@ export class TtsAvSessionManager {
       };
       await this.session.setAVMetadata(metadata);
       const queueItemDescription: avSessionManager.AVMediaDescription = {
-        assetId: chapterId.length > 0 ? chapterId : novelId,
+        // PlayAudio 的 entityId 必须稳定映射到小说；章节 ID 会无法恢复。
+        assetId: novelId.length > 0 ? novelId : chapterId,
         title: title,
         subtitle: novelTitle,
         mediaImage: coverPath,

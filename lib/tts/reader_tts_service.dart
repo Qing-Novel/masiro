@@ -402,7 +402,8 @@ class ReaderTtsService extends ChangeNotifier {
       await stop();
     }
     final bookmark = await TtsBookmarkStore.instance.load();
-    if (bookmark != null && bookmark.novelId == novelId) {
+    if (bookmark != null &&
+        (bookmark.novelId == novelId || bookmark.chapterId == novelId)) {
       return resumeFromBookmark();
     }
     try {
