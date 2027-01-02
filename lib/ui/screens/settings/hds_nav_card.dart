@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
-import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/toast.dart';
 
 /// 鸿蒙 API 23+ 原生 HDS 悬浮底部页签开关。
 class HdsNavCard extends StatefulWidget {

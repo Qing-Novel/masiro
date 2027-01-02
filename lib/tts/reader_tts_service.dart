@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:masiro/data/database/dao/user_dao.dart';
+import 'package:masiro/data/repository/adapter/user_entity_adapter.dart';
 import 'package:masiro/data/repository/history_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
@@ -407,7 +408,8 @@ class ReaderTtsService extends ChangeNotifier {
     try {
       var user = await getIt<UserRepository>().getCurrentUser();
       if (user == null && bookmark != null) {
-        user = await getIt<UserDao>().getUser(bookmark.userId);
+        final entity = await getIt<UserDao>().getUser(bookmark.userId);
+        if (entity != null) user = userEntityToModel(entity);
       }
       if (user == null) {
         TtsLog.i('resume novel no user');
