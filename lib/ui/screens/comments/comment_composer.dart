@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:logger/logger.dart';
@@ -11,6 +10,7 @@ import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/build_profiler.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/debug_tools.dart';
+import 'package:masiro/misc/image_file_picker.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
@@ -405,13 +405,8 @@ class _CommentEditorDialogState extends State<_CommentEditorDialog> {
   /// 选图并上传到站点图床，成功后插入 `<img>`。
   Future<void> _uploadImage() async {
     final localizations = context.localizations();
-    final file = await openFile(
-      acceptedTypeGroups: const [
-        XTypeGroup(
-          label: 'images',
-          extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'],
-        ),
-      ],
+    final file = await pickImageFile(
+      extensions: const ['png', 'jpg', 'jpeg', 'gif', 'webp'],
     );
     if (file == null || !mounted) {
       return;

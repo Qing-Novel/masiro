@@ -16,6 +16,7 @@ import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/image_file_picker.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/toast.dart';
@@ -84,7 +85,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
             'webview file chooser opened accept=${params.acceptTypes} '
             'multiple=${params.mode}',
           );
-          final file = await openFile();
+          final file = acceptsOnlyImages(params.acceptTypes)
+              ? await pickImageFile(
+                  extensions: const ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+                )
+              : await openFile();
           if (file == null) {
             logger.i('webview file chooser cancelled');
             return const <String>[];

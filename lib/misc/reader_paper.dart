@@ -1,13 +1,13 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/color_compat.dart';
+import 'package:masiro/misc/image_file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -89,13 +89,8 @@ Future<double> paperImageLuminance(String path) async {
 }
 
 Future<String?> pickPaperImage() async {
-  final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(
-        label: 'image',
-        extensions: ['jpg', 'jpeg', 'png', 'webp'],
-      ),
-    ],
+  final file = await pickImageFile(
+    extensions: const ['jpg', 'jpeg', 'png', 'webp'],
   );
   if (file == null) {
     return null;
