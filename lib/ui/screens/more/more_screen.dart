@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -303,7 +305,7 @@ class _MoreScreenState extends State<MoreScreen> {
   }) {
     final localizations = context.localizations();
 
-    Widget buildRightColumn({required bool scrollable}) {
+    Widget buildRightColumn({required bool fillHeight}) {
       final cards = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -330,71 +332,82 @@ class _MoreScreenState extends State<MoreScreen> {
           const LogoutCard(),
         ],
       );
-      final body = Center(child: cards);
-      return Expanded(
-        child: Column(
-          children: [
-            SizedBox(
-              height: 48,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: localizations.refresh,
-                      onPressed: () async {
-                        await _userCenterController.refresh();
-                        bloc.add(SettingsScreenProfileRefreshed());
-                      },
-                      icon: const Icon(Icons.refresh_rounded),
-                    ),
-                    IconButton(
-                      tooltip: localizations.myItems,
-                      onPressed: _userCenterController.openMyCenterMenu,
-                      icon: const Icon(Icons.inventory_2_outlined),
-                    ),
-                    IconButton(
-                      tooltip: localizations.myApplications,
-                      onPressed: _userCenterController.openApplicationsMenu,
-                      icon: const Icon(Icons.assignment_outlined),
-                    ),
-                    IconButton(
-                      tooltip: '个人设置',
-                      onPressed: _userCenterController.openSettings,
-                      icon: const Icon(Icons.settings_outlined),
-                    ),
-                  ],
-                ),
+      final body = fillHeight
+          ? Center(child: cards)
+          : Align(
+              alignment: Alignment.topCenter,
+              heightFactor: 1,
+              child: cards,
+            );
+      final topActions = SizedBox(
+        height: 48,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: localizations.refresh,
+                onPressed: () async {
+                  await _userCenterController.refresh();
+                  bloc.add(SettingsScreenProfileRefreshed());
+                },
+                icon: const Icon(Icons.refresh_rounded),
               ),
-            ),
-            Expanded(
-              child: scrollable
-                  ? SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: body,
-                    )
-                  : body,
-            ),
-          ],
+              IconButton(
+                tooltip: localizations.myItems,
+                onPressed: _userCenterController.openMyCenterMenu,
+                icon: const Icon(Icons.inventory_2_outlined),
+              ),
+              IconButton(
+                tooltip: localizations.myApplications,
+                onPressed: _userCenterController.openApplicationsMenu,
+                icon: const Icon(Icons.assignment_outlined),
+              ),
+              IconButton(
+                tooltip: '个人设置',
+                onPressed: _userCenterController.openSettings,
+                icon: const Icon(Icons.settings_outlined),
+              ),
+            ],
+          ),
         ),
+      );
+      return Column(
+        mainAxisSize: fillHeight ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          topActions,
+          if (fillHeight) Expanded(child: body) else body,
+        ],
       );
     }
 
-    Widget buildContent({required bool scrollable}) {
+    Widget buildContent({required bool fillRight, double? leftHeight}) {
+      Widget left = UserCenterScreen(
+        embedded: true,
+        controller: _userCenterController,
+        cacheKey: state.profile?.id.toString() ?? 'self',
+      );
+      if (leftHeight != null) {
+        left = SizedBox(height: leftHeight, child: left);
+        left = NotificationListener<OverscrollNotification>(
+          onNotification: (notification) {
+            if (notification.overscroll < 0 &&
+                notification.metrics.pixels <=
+                    notification.metrics.minScrollExtent) {
+              unawaited(_refreshController.callRefresh());
+            }
+            return false;
+          },
+          child: left,
+        );
+      }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 6,
-            child: UserCenterScreen(
-              embedded: true,
-              controller: _userCenterController,
-              cacheKey: state.profile?.id.toString() ?? 'self',
-            ),
-          ),
+          Expanded(flex: 6, child: left),
           const SizedBox(width: 24),
-          Expanded(flex: 4, child: buildRightColumn(scrollable: scrollable)),
+          Expanded(flex: 4, child: buildRightColumn(fillHeight: fillRight)),
         ],
       );
     }
@@ -426,7 +439,7 @@ class _MoreScreenState extends State<MoreScreen> {
                       child: SizedBox(
                         width: 1000,
                         height: 640,
-                        child: buildContent(scrollable: false),
+                        child: buildContent(fillRight: true),
                       ),
                     ),
                   ),
@@ -450,7 +463,7 @@ class _MoreScreenState extends State<MoreScreen> {
                       child: SizedBox(
                         width: 1200,
                         height: 640,
-                        child: buildContent(scrollable: false),
+                        child: buildContent(fillRight: true),
                       ),
                     ),
                   ),
@@ -459,14 +472,12 @@ class _MoreScreenState extends State<MoreScreen> {
             );
           }
 
-          // 平板横屏：接近旧版直接布局的正常尺寸；只给平板增加适当留白。
+          // 平板正常横屏：单一外层滚动，右侧不单独滚动；左侧 Tab 仍可滚动。
           final horizontal =
               (constraints.maxWidth * 0.02).clamp(24.0, 48.0).toDouble();
           const vertical = 16.0;
-          final availableHeight = constraints.hasBoundedHeight
-              ? (constraints.maxHeight - vertical * 2)
-                  .clamp(0.0, double.infinity)
-                  .toDouble()
+          final viewportHeight = constraints.hasBoundedHeight
+              ? constraints.maxHeight
               : 600.0;
           return SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -477,9 +488,9 @@ class _MoreScreenState extends State<MoreScreen> {
                 horizontal,
                 vertical,
               ),
-              child: SizedBox(
-                height: availableHeight,
-                child: buildContent(scrollable: true),
+              child: buildContent(
+                fillRight: false,
+                leftHeight: viewportHeight - vertical * 2,
               ),
             ),
           );
