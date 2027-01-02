@@ -12,7 +12,6 @@ import 'package:masiro/misc/approximate_count.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/failure_message.dart';
-import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
@@ -69,26 +68,15 @@ class _NovelHeaderState extends State<NovelHeader> {
     });
   }
 
-  /// 作者、译者的链接有对应的原生页（如个人主页）就打开；站点给的是作品
-  /// 列表链接、或没有链接时，列出这个人的作品。
-  void _openPerson(String name, String url, {required bool translator}) {
-    if (url.isNotEmpty) {
-      final absolute = absoluteMasiroUrl(url);
-      final location = masiroLinkTargetFromUrl(absolute)?.location;
-      final isListing = location == RoutePath.home ||
-          (location == null && isMasiroInternalUrl(absolute));
-      if (!isListing) {
-        openMasiroContentLink(context, url);
-        return;
-      }
-    }
+  /// 点作者、译者：列出这个人的作品。按站点的原名查，标题才跟随简繁设置。
+  void _openPersonNovels(String name, {required bool translator}) {
     final localizations = context.localizations();
     final label = translator ? localizations.translator : localizations.author;
     context.push(
       Uri(
         path: RoutePath.novelIndex,
         queryParameters: {
-          'title': '$label: $name',
+          'title': '$label: ${ZhConversion.convert(name)}',
           translator ? 'translator' : 'author': name,
         },
       ).toString(),
@@ -201,7 +189,7 @@ class _NovelHeaderState extends State<NovelHeader> {
             ? Colors.white
             : context.colorScheme().primary;
         return InkWell(
-          onTap: () => _openPerson(name, url, translator: translator),
+          onTap: () => _openPersonNovels(name, translator: translator),
           onLongPress: () => unawaited(_openUserPage(name, url)),
           child: Text(
             zh(name),

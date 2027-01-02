@@ -166,7 +166,7 @@ void main() {
     }
   });
 
-  testWidgets('长按作者、译者进用户主页；找不到用户时提示', (tester) async {
+  testWidgets('点作者、译者看作品，长按进用户主页；找不到用户时提示', (tester) async {
     final masiro = _FakeMasiro();
     getIt
       ..registerSingleton<Logger>(Logger(level: Level.off))
@@ -200,6 +200,10 @@ void main() {
           builder: (_, state) =>
               Text('user ${state.uri.queryParameters['user_id']}'),
         ),
+        GoRoute(
+          path: RoutePath.novelIndex,
+          builder: (_, state) => Text('index ${state.uri.queryParameters}'),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -223,6 +227,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
     }
+
+    // 有个人主页链接的译者，点一下也是看作品。
+    for (final (name, query) in [
+      ('作者甲（b站UID是1）', '{title: 作者: 作者甲（b站UID是1）, author: 作者甲（b站UID是1）}'),
+      ('译者乙', '{title: 翻译: 译者乙, translator: 译者乙}'),
+    ]) {
+      await tester.tap(find.text(name));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('index $query'), findsOneWidget);
+      router.pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(masiro.keywords, isEmpty);
 
     for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
       await longPress('作者甲（b站UID是1）', kind);
