@@ -273,6 +273,7 @@ class NoticePushEngine {
         markItems: page.items,
         unread: systemUnread,
         batches: batches,
+        catchUp: catchUp,
       );
       await _stateStore.save(user.userId, state);
     } else {
@@ -295,6 +296,7 @@ class NoticePushEngine {
         markItems: page.items,
         unread: replyUnread,
         batches: batches,
+        catchUp: catchUp,
       );
       await _stateStore.save(user.userId, state);
     } else {
@@ -310,6 +312,7 @@ class NoticePushEngine {
     required List<NoticeItem> markItems,
     required int unread,
     required List<NoticePushBatch> batches,
+    bool catchUp = false,
   }) {
     final seen = state.systemIds.toSet();
     final created = <NoticePushEvent>[];
@@ -351,6 +354,7 @@ class NoticePushEngine {
     required List<NoticeItem> markItems,
     required int unread,
     required List<NoticePushBatch> batches,
+    bool catchUp = false,
   }) {
     final seen = state.replyIds.toSet();
     final created = <NoticePushEvent>[];
