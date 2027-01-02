@@ -38,6 +38,19 @@
   "cloudflareNoticeBody": "網站要求安全驗證，訊息檢查已暫停。請開啟應用程式並完成驗證",
   "errorNotFound": "內容不存在或已被刪除",
   "errorServer": "伺服器出錯了，請稍後重試",
+  "errorMaintenance": "真白白舔毛中，還剩 {minutes} 分鐘就好啦",
+  "@errorMaintenance": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "errorWithStatus": "{message}（HTTP {code}）",
+  "@errorWithStatus": {
+    "placeholders": {
+      "code": {"type": "int"},
+      "message": {"type": "String"}
+    }
+  },
   "errorParse": "頁面解析失敗，站點可能已改版",
   "errorUnknown": "發生未知錯誤，請稍後重試",
   "previousPage": "上一頁",

@@ -132,6 +132,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorServer => 'Server error. Try again later';
 
   @override
+  String errorMaintenance(int minutes) {
+    return 'Mashiro is grooming her fur, just $minutes more min to go';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message (HTTP $code)';
+  }
+
+  @override
   String get errorParse =>
       'Failed to parse the page; the site may have changed';
 

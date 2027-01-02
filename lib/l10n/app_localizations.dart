@@ -336,6 +336,18 @@ abstract class AppLocalizations {
   /// **'服务器出错了，请稍后重试'**
   String get errorServer;
 
+  /// No description provided for @errorMaintenance.
+  ///
+  /// In zh, this message translates to:
+  /// **'真白白舔毛中，还剩 {minutes} 分钟就好啦'**
+  String errorMaintenance(int minutes);
+
+  /// No description provided for @errorWithStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'{message}（HTTP {code}）'**
+  String errorWithStatus(int code, String message);
+
   /// No description provided for @errorParse.
   ///
   /// In zh, this message translates to:

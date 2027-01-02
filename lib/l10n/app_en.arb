@@ -38,6 +38,19 @@
   "cloudflareNoticeBody": "The site requires a security check, so message checks are paused. Open the app to complete it",
   "errorNotFound": "Content not found or removed",
   "errorServer": "Server error. Try again later",
+  "errorMaintenance": "Mashiro is grooming her fur, just {minutes} more min to go",
+  "@errorMaintenance": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "errorWithStatus": "{message} (HTTP {code})",
+  "@errorWithStatus": {
+    "placeholders": {
+      "code": {"type": "int"},
+      "message": {"type": "String"}
+    }
+  },
   "errorParse": "Failed to parse the page; the site may have changed",
   "errorUnknown": "Unexpected error. Try again later",
   "previousPage": "Previous",

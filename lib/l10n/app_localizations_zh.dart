@@ -127,6 +127,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorServer => '服务器出错了，请稍后重试';
 
   @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，还剩 $minutes 分钟就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
+
+  @override
   String get errorParse => '页面解析失败，站点可能已改版';
 
   @override
@@ -3033,6 +3043,16 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get errorServer => '伺服器出錯了，請稍後重試';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，還剩 $minutes 分鐘就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
 
   @override
   String get errorParse => '頁面解析失敗，站點可能已改版';
@@ -5943,6 +5963,16 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get errorServer => '伺服器出錯了，請稍後重試';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，還剩 $minutes 分鐘就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
 
   @override
   String get errorParse => '頁面解析失敗，站點可能已改版';

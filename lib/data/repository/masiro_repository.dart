@@ -33,6 +33,7 @@ import 'package:masiro/data/repository/home_page_cache.dart';
 import 'package:masiro/data/repository/home_sections_webview.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/comment.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/notice_center.dart';
 import 'package:masiro/data/repository/model/novel.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
@@ -1317,7 +1318,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('蛋池页面为空');
+      throw const Failure(FailureType.parse, cause: '蛋池页面为空');
     }
     return parseGachaIndexPage(html);
   }
@@ -1329,7 +1330,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('扭蛋记录页面为空');
+      throw const Failure(FailureType.parse, cause: '扭蛋记录页面为空');
     }
     return parseGachaRecordsPage(html);
   }
@@ -1341,7 +1342,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('祈愿池页面为空');
+      throw const Failure(FailureType.parse, cause: '祈愿池页面为空');
     }
     return parseWishingPage(html);
   }
@@ -1353,7 +1354,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('祈愿记录页面为空');
+      throw const Failure(FailureType.parse, cause: '祈愿记录页面为空');
     }
     return parseWishingRecordsPage(html);
   }
@@ -1377,7 +1378,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('${kind.label}页面为空');
+      throw Failure(FailureType.parse, cause: '${kind.name} 商城页面为空');
     }
     return parseShopPage(html);
   }
@@ -1419,7 +1420,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('排行榜页面为空');
+      throw const Failure(FailureType.parse, cause: '排行榜页面为空');
     }
     return parseRankingPage(html);
   }

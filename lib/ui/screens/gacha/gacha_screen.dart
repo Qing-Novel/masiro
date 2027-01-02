@@ -4,8 +4,10 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/data/network/failure_mapper.dart';
 import 'package:masiro/data/network/gacha_parser.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/shop_kind.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/easy_refresh.dart';
@@ -14,6 +16,7 @@ import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/error_message.dart';
 import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
@@ -209,7 +212,7 @@ class _GachaScreenState extends State<GachaScreen>
           ? const Center(child: AppLoadingIndicator())
           : page == null || controller == null
               ? _RetryView(
-                  message: _error?.toString() ?? '蛋池加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -473,7 +476,7 @@ class _HtmlRecordsScreenState extends State<HtmlRecordsScreen> {
           ? const Center(child: AppLoadingIndicator())
           : data == null
               ? _RetryView(
-                  message: _error?.toString() ?? '记录加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -676,7 +679,7 @@ class _WishingScreenState extends State<WishingScreen> {
           ? const Center(child: AppLoadingIndicator())
           : page == null
               ? _RetryView(
-                  message: _error?.toString() ?? '祈愿池加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -968,7 +971,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ? const Center(child: AppLoadingIndicator())
           : _error != null && _items.isEmpty
               ? _RetryView(
-                  message: _error.toString(),
+                  failure: toFailure(_error!),
                   onRetry: () => unawaited(_load(reset: true)),
                 )
               : EasyRefresh(
@@ -1171,9 +1174,9 @@ class _ShopItemCard extends StatelessWidget {
 }
 
 class _RetryView extends StatelessWidget {
-  const _RetryView({required this.message, required this.onRetry});
+  const _RetryView({required this.failure, required this.onRetry});
 
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
   @override
@@ -1182,10 +1185,7 @@ class _RetryView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(message, textAlign: TextAlign.center),
-          ),
+          ErrorMessage(failure: failure),
           OutlinedButton(onPressed: onRetry, child: const Text('重试')),
         ],
       ),

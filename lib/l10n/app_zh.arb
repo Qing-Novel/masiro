@@ -38,6 +38,19 @@
   "cloudflareNoticeBody": "站点要求安全验证，消息检查已暂停。请打开应用并完成验证",
   "errorNotFound": "内容不存在或已被删除",
   "errorServer": "服务器出错了，请稍后重试",
+  "errorMaintenance": "真白白舔毛中，还剩 {minutes} 分钟就好啦",
+  "@errorMaintenance": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "errorWithStatus": "{message}（HTTP {code}）",
+  "@errorWithStatus": {
+    "placeholders": {
+      "code": {"type": "int"},
+      "message": {"type": "String"}
+    }
+  },
   "errorParse": "页面解析失败，站点可能已改版",
   "errorUnknown": "发生未知错误，请稍后重试",
   "previousPage": "上一页",

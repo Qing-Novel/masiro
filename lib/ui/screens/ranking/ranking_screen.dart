@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/data/network/failure_mapper.dart';
 import 'package:masiro/data/network/ranking_parser.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/ranking_category.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
 import 'package:masiro/di/get_it.dart';
@@ -12,6 +14,7 @@ import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/ui/widgets/error_message.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 排行榜原生页面。
@@ -129,7 +132,7 @@ class _RankingScreenState extends State<RankingScreen>
             ? const Center(child: AppLoadingIndicator())
             : page == null || controller == null
                 ? _ErrorView(
-                    message: _error?.toString() ?? '排行榜加载失败',
+                    failure: toFailure(_error ?? StateError('empty')),
                     onRetry: () {
                       setState(() {
                         _loading = true;
@@ -347,9 +350,9 @@ void _openTarget(BuildContext context, String href) {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.failure, required this.onRetry});
 
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
   @override
@@ -358,8 +361,7 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
+          ErrorMessage(failure: failure),
           OutlinedButton(onPressed: onRetry, child: const Text('重试')),
         ],
       ),
