@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -305,7 +303,22 @@ class _MoreScreenState extends State<MoreScreen> {
   }) {
     final localizations = context.localizations();
 
-    Widget buildRightColumn({required bool fillHeight}) {
+    Widget buildLeft({double? height}) {
+      Widget child = UserCenterScreen(
+        embedded: true,
+        controller: _userCenterController,
+        cacheKey: state.profile?.id.toString() ?? 'self',
+      );
+      if (height != null) {
+        child = SizedBox(height: height, child: child);
+      }
+      return child;
+    }
+
+    Widget buildRightColumn({
+      required bool fillHeight,
+      bool scrollCards = false,
+    }) {
       final cards = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -333,7 +346,12 @@ class _MoreScreenState extends State<MoreScreen> {
         ],
       );
       final body = fillHeight
-          ? Center(child: cards)
+          ? (scrollCards
+              ? SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Center(child: cards),
+                )
+              : Center(child: cards))
           : Align(
               alignment: Alignment.topCenter,
               heightFactor: 1,
@@ -387,25 +405,7 @@ class _MoreScreenState extends State<MoreScreen> {
       double? leftWidth,
       double? rightWidth,
     }) {
-      Widget left = UserCenterScreen(
-        embedded: true,
-        controller: _userCenterController,
-        cacheKey: state.profile?.id.toString() ?? 'self',
-      );
-      if (leftHeight != null) {
-        left = SizedBox(height: leftHeight, child: left);
-        left = NotificationListener<OverscrollNotification>(
-          onNotification: (notification) {
-            if (notification.overscroll < 0 &&
-                notification.metrics.pixels <=
-                    notification.metrics.minScrollExtent) {
-              unawaited(_refreshController.callRefresh());
-            }
-            return false;
-          },
-          child: left,
-        );
-      }
+      final left = buildLeft(height: leftHeight);
       final leftWidget = leftWidth == null
           ? Expanded(flex: 6, child: left)
           : SizedBox(width: leftWidth, child: left);
@@ -420,6 +420,54 @@ class _MoreScreenState extends State<MoreScreen> {
           const SizedBox(width: 24),
           rightWidget,
         ],
+      );
+    }
+
+    // 平板正常横屏是固定页面：不使用 EasyRefresh/整页滚动，也不做整页下拉刷新。
+    if (tablet && !compactLandscape) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final horizontal =
+              (constraints.maxWidth * 0.02).clamp(24.0, 48.0).toDouble();
+          const vertical = 16.0;
+          final viewportHeight = constraints.hasBoundedHeight
+              ? constraints.maxHeight
+              : 600.0;
+          final contentWidth = constraints.maxWidth - horizontal * 2;
+          final leftWidth = (contentWidth - 24) * 0.6;
+          final rightWidth = contentWidth - 24 - leftWidth;
+          final contentHeight = viewportHeight - vertical * 2;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontal,
+              vertical,
+              horizontal,
+              vertical,
+            ),
+            child: SizedBox(
+              height: contentHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: leftWidth,
+                    height: contentHeight,
+                    child: buildLeft(),
+                  ),
+                  const SizedBox(width: 24),
+                  SizedBox(
+                    width: rightWidth,
+                    height: contentHeight,
+                    child: buildRightColumn(
+                      fillHeight: true,
+                      scrollCards: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
     }
 

@@ -19,6 +19,7 @@ import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/cloud_sync_service.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/desktop_autostart.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
@@ -337,7 +338,9 @@ class BootstrapLoadingApp extends StatelessWidget {
                   final iconSize =
                       336.0 / MediaQuery.devicePixelRatioOf(context);
                   return Image.asset(
-                    'assets/icon/startup_placeholder.png',
+                    showDebugTools
+                        ? 'assets/icon/debug_icon_round_336.png'
+                        : 'assets/icon/startup_placeholder.png',
                     width: iconSize,
                     height: iconSize,
                     fit: BoxFit.contain,
