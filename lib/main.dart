@@ -33,7 +33,6 @@ import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_widget_service.dart';
 import 'package:masiro/ui/app.dart';
-import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:window_manager/window_manager.dart';
 
 const MethodChannel _showUiChannel =
@@ -93,13 +92,7 @@ Future<void> main([List<String> args = const <String>[]]) async {
     );
   }
 
-  // 只在鸿蒙上先渲染启动占位页（鸿蒙引擎首帧前是白屏）。
-  // Android 上第二次 runApp 会重建 root widget，Android 10 等老系统里
-  // 会把 WebView 平台视图的重绘通道打乱，表现为登录页卡住不动。
-  if (isOhos) {
-    runApp(const BootstrapLoadingApp());
-  }
-
+  // 鸿蒙直接使用原生启动窗口，不额外渲染 Flutter 开屏页。
   final startupWatch = Stopwatch()..start();
   try {
     await _prepareCore(startupWatch);
@@ -108,8 +101,6 @@ Future<void> main([List<String> args = const <String>[]]) async {
     runApp(BootstrapErrorApp(error: '$error', stackTrace: '$stackTrace'));
     return;
   }
-  await CloudSyncService.instance.restoreIfNeeded();
-  await HdsNavService.instance.init();
   await _startUi();
 }
 
@@ -191,11 +182,6 @@ Future<void> _startUi() async {
   // 离线下载任务（不自动继续，上次没下完的会以暂停状态出现在下载页）
   await OfflineDownloadManager.instance.ensureLoaded();
 
-  TtsWidgetService.instance.start();
-  // ttsBackgroundMain 可能已经先启动并复用同一个引擎；showUi 后必须保证 HDS
-  // 也完成初始化，否则从播控卡片进入会没有 HDS、设置里也没有开关。
-  await HdsNavService.instance.init();
-
   // 首帧后再设置一次：部分平台（Android/鸿蒙）在首帧后会重置系统栏样式，
   // 导致底部手势条区域又变回纯色块。
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -225,6 +211,25 @@ Future<void> _startUi() async {
   noticeService.setPayloadHandler(NoticePushNavigation.handlePayload);
   // 插件初始化全部放到首帧之后：通知/后台服务启动失败或卡顿不能挡住界面。
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      await CloudSyncService.instance.restoreIfNeeded();
+      unawaited(CloudSyncService.instance.sync());
+    } catch (error, stackTrace) {
+      getIt<Logger>().e(
+        'cloud sync restore failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    try {
+      await HdsNavService.instance.init();
+    } catch (error, stackTrace) {
+      getIt<Logger>().e(
+        'HDS init failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
     try {
       await NoticePushRuntime.instance.initialize();
     } catch (error, stackTrace) {
@@ -309,54 +314,3 @@ class BootstrapErrorApp extends StatelessWidget {
     );
   }
 }
-
-
-/// 启动过程中的占位页，避免真机出现纯白屏。
-class BootstrapLoadingApp extends StatelessWidget {
-  const BootstrapLoadingApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Builder(
-        builder: (context) {
-          // 启动占位页也要跟随系统深浅色：
-          // 之前写死浅色底，夜间模式下会在开屏之后闪一下白/浅紫。
-          final isDark =
-              MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-          return Scaffold(
-            backgroundColor:
-                isDark ? const Color(0xFF121212) : const Color(0xFFF8F6FC),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/icon/icon.png',
-                      width: 104,
-                      height: 104,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: AppLoadingIndicator(
-                      strokeWidth: 2.6,
-                      color: isDark ? Colors.white54 : const Color(0xFF547DD1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-

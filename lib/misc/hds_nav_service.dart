@@ -22,6 +22,7 @@ class HdsNavService {
   bool hostVisible = false;
   int _routeDepth = 0;
   double bottomOverlayInset = 0;
+  final ValueNotifier<int> statusVersion = ValueNotifier<int>(0);
   final ValueNotifier<double> bottomOverlayInsetNotifier =
       ValueNotifier<double>(0);
   String? _themeKey;
@@ -64,6 +65,7 @@ class HdsNavService {
     final prefs = await SharedPreferences.getInstance();
     configuredEnabled = prefs.getBool(preferenceKey) ?? true;
     enabled = supported && configuredEnabled;
+    statusVersion.value++;
     _updateBottomOverlayInset();
     try {
       await _channel.invokeMethod<void>('setEnabled', {

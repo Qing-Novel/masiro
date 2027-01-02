@@ -192,7 +192,6 @@ class _AppState extends State<App>
     trayManager.addListener(this);
     if (isDesktop) unawaited(windowManager.setPreventClose(true));
     _setForeground(true);
-    unawaited(CloudSyncService.instance.sync());
     _notificationClickSub =
         AudioService.notificationClicked.listen(_onNotificationClicked);
     HdsNavService.instance.onTabSelected = (index) {

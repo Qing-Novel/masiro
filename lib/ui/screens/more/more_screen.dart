@@ -317,10 +317,7 @@ class _MoreScreenState extends State<MoreScreen> {
       return child;
     }
 
-    Widget buildRightColumn({
-      required bool fillHeight,
-      bool scrollCards = false,
-    }) {
+    Widget buildRightColumn({required bool fillHeight}) {
       final cards = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -348,25 +345,7 @@ class _MoreScreenState extends State<MoreScreen> {
         ],
       );
       final body = fillHeight
-          ? (scrollCards
-              ? NotificationListener<OverscrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.overscroll < 0 &&
-                        notification.metrics.pixels <=
-                            notification.metrics.minScrollExtent) {
-                      unawaited(_refreshController.callRefresh());
-                      return true;
-                    }
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    child: Center(child: cards),
-                  ),
-                )
-              : Center(child: cards))
+          ? Center(child: cards)
           : Align(
               alignment: Alignment.topCenter,
               heightFactor: 1,
@@ -467,7 +446,9 @@ class _MoreScreenState extends State<MoreScreen> {
               ),
             );
             return SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   horizontal,
@@ -487,7 +468,6 @@ class _MoreScreenState extends State<MoreScreen> {
                         height: contentHeight,
                         child: buildRightColumn(
                           fillHeight: true,
-                          scrollCards: true,
                         ),
                       ),
                     ],

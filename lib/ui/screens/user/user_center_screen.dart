@@ -1559,7 +1559,9 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                     constraints: const BoxConstraints(maxWidth: 960),
                     child: NestedScrollView(
                       controller: _profileScrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
                       headerSliverBuilder: (context, innerBoxIsScrolled) => [
                         SliverToBoxAdapter(child: _buildHeader(profile)),
                         SliverPersistentHeader(
