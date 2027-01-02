@@ -148,13 +148,29 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go(RoutePath.home);
+              context.go(RoutePath.login);
             }
           },
           icon: const Icon(Icons.close_rounded),
         ),
         title: Text(localizations.login),
         actions: [
+          TextButton(
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(RoutePath.login);
+              }
+            },
+            child: Text(
+              _localized(
+                context,
+                zh: '返回登录',
+                en: 'Back to login',
+              ),
+            ),
+          ),
           const WebDavLoginButton(),
           IconButton(
             tooltip: localizations.backupImport,

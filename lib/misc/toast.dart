@@ -6,18 +6,14 @@ import 'package:masiro/misc/hds_nav_service.dart';
 
 extension StringToast on String {
   void toast() {
-    final inset = HdsNavService.instance.bottomOverlayInset;
-    if (inset <= 0) {
+    if (HdsNavService.instance.bottomOverlayInsetNotifier.value <= 0) {
       SmartDialog.showToast(this);
       return;
     }
     SmartDialog.showToast(
       '',
       alignment: Alignment.bottomCenter,
-      builder: (context) => _HdsToast(
-        message: this,
-        bottom: inset + 8,
-      ),
+      builder: (context) => _HdsToast(message: this),
     );
   }
 }
@@ -80,53 +76,54 @@ class _UndoToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        0,
-        24,
-        HdsNavService.instance.bottomOverlayInset > 0
-            ? HdsNavService.instance.bottomOverlayInset + 8
-            : 88,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Material(
-          color: Colors.black87,
-          elevation: 8,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    message,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      height: 1.25,
+    return ValueListenableBuilder<double>(
+      valueListenable: HdsNavService.instance.bottomOverlayInsetNotifier,
+      builder: (context, inset, _) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          0,
+          24,
+          inset > 0 ? inset + 8 : 88,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Material(
+            color: Colors.black87,
+            elevation: 8,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        height: 1.25,
+                      ),
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: onUndo,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colorScheme.inversePrimary,
-                    minimumSize: const Size(52, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  TextButton(
+                    onPressed: onUndo,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colorScheme.inversePrimary,
+                      minimumSize: const Size(52, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      '撤销',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                  child: const Text(
-                    '撤销',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -135,34 +132,35 @@ class _UndoToast extends StatelessWidget {
   }
 }
 
-
 class _HdsToast extends StatelessWidget {
-  const _HdsToast({required this.message, required this.bottom});
+  const _HdsToast({required this.message});
 
   final String message;
-  final double bottom;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, bottom),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Material(
-          color: Colors.black87,
-          elevation: 8,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            child: Text(
-              message,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                height: 1.25,
+    return ValueListenableBuilder<double>(
+      valueListenable: HdsNavService.instance.bottomOverlayInsetNotifier,
+      builder: (context, inset, _) => Padding(
+        padding: EdgeInsets.fromLTRB(24, 0, 24, inset + 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Material(
+            color: Colors.black87,
+            elevation: 8,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Text(
+                message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.25,
+                ),
               ),
             ),
           ),

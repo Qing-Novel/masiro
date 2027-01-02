@@ -18,6 +18,7 @@ import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/sign_in_notifier.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_bookmark.dart';
 import 'package:masiro/tts/tts_widget_service.dart';
 
@@ -141,6 +142,10 @@ Future<void> _handle(String? link) async {
       await _resumeTts(router);
       return;
     }
+    if (uri.path == '/card') {
+      await _openTtsCard(router);
+      return;
+    }
   }
 
   // 统一先把首页建起来，等待 shell 挂载后再切到目标页，避免白屏。
@@ -220,6 +225,26 @@ Future<void> _handle(String? link) async {
     default:
       break;
   }
+}
+
+Future<void> _openTtsCard(GoRouter router) async {
+  final tts = ReaderTtsService.instance;
+  final novelId = tts.activeNovelId;
+  final chapterId = tts.activeChapterId;
+  if (!tts.isPlaying || novelId == null || chapterId == null) {
+    router.go(RoutePath.home);
+    return;
+  }
+  await router.push(
+    RoutePath.reader,
+    extra: <String, Object?>{
+      'novelId': novelId,
+      'chapterId': chapterId,
+      'novelTitle': tts.activeBookTitle,
+      'coverUrl': tts.activeCoverUrl,
+      'ttsPageIndex': tts.currentTtsPageIndex,
+    },
+  );
 }
 
 Future<void> _resumeTts(GoRouter router) async {

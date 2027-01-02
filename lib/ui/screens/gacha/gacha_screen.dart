@@ -10,6 +10,7 @@ import 'package:masiro/data/repository/model/shop_kind.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 
@@ -923,9 +924,7 @@ class _ShopScreenState extends State<ShopScreen> {
       if (result.code != 1) {
         await _message(result.message.isEmpty ? '购买失败' : result.message);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result.message.isEmpty ? '购买成功' : result.message)),
-        );
+        (result.message.isEmpty ? '购买成功' : result.message).toast();
         await _load(reset: true);
       }
     } catch (_) {

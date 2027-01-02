@@ -113,6 +113,30 @@ void _logSlowFrames() {
   });
 }
 
+String? _platformUiFontFamily() {
+  if (Platform.isWindows) return 'Microsoft YaHei UI';
+  if (Platform.isMacOS) return 'PingFang SC';
+  if (Platform.isLinux) return 'Noto Sans CJK SC';
+  return null;
+}
+
+List<String> _platformUiFontFallback() {
+  if (Platform.isWindows) {
+    return const <String>['Microsoft YaHei UI', 'Segoe UI'];
+  }
+  if (Platform.isMacOS) {
+    return const <String>['PingFang SC', 'SF Pro Text', 'Helvetica Neue'];
+  }
+  if (Platform.isLinux) {
+    return const <String>[
+      'Noto Sans CJK SC',
+      'Noto Sans',
+      'DejaVu Sans',
+    ];
+  }
+  return const <String>[];
+}
+
 class App extends StatefulWidget {
   /// 由 `main` 按用户偏好的「初始页面」构建后传入。
   final GoRouter router;
@@ -399,12 +423,8 @@ class _AppState extends State<App>
             // 否则底部手势条区域会变成一条纯色块。
             theme: ThemeData(
               useMaterial3: true,
-              fontFamily: activeUiFontFamily ??
-                  (Platform.isWindows ? 'Microsoft YaHei UI' : null),
-              fontFamilyFallback: const <String>[
-                'Microsoft YaHei UI',
-                'Segoe UI',
-              ],
+              fontFamily: activeUiFontFamily ?? _platformUiFontFamily(),
+              fontFamilyFallback: _platformUiFontFallback(),
               pageTransitionsTheme: pageTransitionsTheme,
               colorScheme: ColorScheme.fromSeed(
                 seedColor: Color(themeColor),
@@ -413,12 +433,8 @@ class _AppState extends State<App>
             ),
             darkTheme: ThemeData(
               useMaterial3: true,
-              fontFamily: activeUiFontFamily ??
-                  (Platform.isWindows ? 'Microsoft YaHei UI' : null),
-              fontFamilyFallback: const <String>[
-                'Microsoft YaHei UI',
-                'Segoe UI',
-              ],
+              fontFamily: activeUiFontFamily ?? _platformUiFontFamily(),
+              fontFamilyFallback: _platformUiFontFallback(),
               pageTransitionsTheme: pageTransitionsTheme,
               colorScheme: ColorScheme.fromSeed(
                 seedColor: Color(themeColor),

@@ -99,7 +99,7 @@ class NoticePushEngine {
   static const int _maxNovelIds = 1500;
   static const int _maxServerIds = 300;
 
-  Future<NoticePushPollResult> poll() async {
+  Future<NoticePushPollResult> poll({bool catchUp = false}) async {
     final settings = await _settingsStore.load();
     if (!settings.enabled || !settings.anyTypeEnabled) {
       return const NoticePushPollResult();
@@ -113,7 +113,7 @@ class NoticePushEngine {
     Object? lastError;
     for (final user in users) {
       try {
-        final created = await _pollAccount(user, settings);
+        final created = await _pollAccount(user, settings, catchUp: catchUp);
         batches.addAll(created);
       } catch (error, stack) {
         lastError = error;
@@ -145,8 +145,9 @@ class NoticePushEngine {
 
   Future<List<NoticePushBatch>> _pollAccount(
     UserEntity user,
-    NoticePushSettings settings,
-  ) async {
+    NoticePushSettings settings, {
+    bool catchUp = false,
+  }) async {
     final dio = await createAccountDio(user.userId);
     final repository = getIt<MasiroRepository>();
     var state = await _stateStore.load(user.userId);
@@ -159,6 +160,7 @@ class NoticePushEngine {
       repository: repository,
       state: state,
       batches: batches,
+      catchUp: catchUp,
     );
     await _stateStore.save(user.userId, state);
     state = await _pollServerNotices(
@@ -168,6 +170,7 @@ class NoticePushEngine {
       repository: repository,
       state: state,
       batches: batches,
+      catchUp: catchUp,
     );
     await _stateStore.save(user.userId, state);
     return batches;
@@ -180,6 +183,7 @@ class NoticePushEngine {
     required MasiroRepository repository,
     required NoticePushAccountState state,
     required List<NoticePushBatch> batches,
+    bool catchUp = false,
   }) async {
     if (!settings.novelEnabled && state.novelInitialized) {
       return state;
@@ -196,7 +200,7 @@ class NoticePushEngine {
     final events = <NoticePushEvent>[];
     if (previousInitialized && settings.novelEnabled) {
       for (final item in items) {
-        if (item.isRead ||
+        if ((!catchUp && item.isRead) ||
             seen.contains(item.id) ||
             blockedIds.contains(item.novelId)) {
           continue;
@@ -232,9 +236,10 @@ class NoticePushEngine {
     required MasiroRepository repository,
     required NoticePushAccountState state,
     required List<NoticePushBatch> batches,
+    bool catchUp = false,
   }) async {
-    final needSystem = settings.systemEnabled || !state.systemInitialized;
-    final needReply = settings.replyEnabled || !state.replyInitialized;
+    final needSystem = settings.systemEnabled || !state.systemInitialized || catchUp;
+    final needReply = settings.replyEnabled || !state.replyInitialized || catchUp;
     if (!needSystem && !needReply) {
       return state;
     }
@@ -252,7 +257,7 @@ class NoticePushEngine {
       state = _mergeSystem(
         user: user,
         state: state,
-        events: settings.systemEnabled && systemUnread > 0
+        events: settings.systemEnabled && (systemUnread > 0 || catchUp)
             ? page.items
             : const <NoticeItem>[],
         markItems: page.items,
@@ -273,7 +278,7 @@ class NoticePushEngine {
       state = _mergeReply(
         user: user,
         state: state,
-        events: settings.replyEnabled && replyUnread > 0
+        events: settings.replyEnabled && (replyUnread > 0 || catchUp)
             ? page.items
             : const <NoticeItem>[],
         markItems: page.items,

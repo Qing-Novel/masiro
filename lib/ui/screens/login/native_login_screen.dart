@@ -1752,6 +1752,19 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     }
   }
 
+  void _returnToLoginForm() {
+    _attempt++;
+    setState(() {
+      _challengeVisible = false;
+      _busy = false;
+      _submitted = false;
+      _error = null;
+      _formPresent = false;
+      _needReload = true;
+      _autoSubmit = false;
+    });
+  }
+
   Future<void> _reloadChallenge() async {
     final browser = _browser;
     if (browser == null) {
@@ -1945,6 +1958,17 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
                 : _modeTitle(context),
           ),
           actions: [
+            if (_challengeVisible)
+              TextButton(
+                onPressed: _returnToLoginForm,
+                child: Text(
+                  _localized(
+                    context,
+                    zh: '返回登录',
+                    en: 'Back to login',
+                  ),
+                ),
+              ),
             if (_challengeVisible)
               IconButton(
                 tooltip: _localized(

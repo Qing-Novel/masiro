@@ -317,9 +317,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       final message = toFailure(error).localizedMessage(context.localizations());
       if (_profile != null) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        message.toast();
       } else {
         setState(() {
           _loading = false;

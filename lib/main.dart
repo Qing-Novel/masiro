@@ -40,7 +40,6 @@ const MethodChannel _showUiChannel =
     MethodChannel('com.qingnovel.masiro/ui');
 
 bool _uiStarted = false;
-bool _backgroundTtsEngine = false;
 String _initialLocation = RoutePath.login;
 
 Future<void> main([List<String> args = const <String>[]]) async {
@@ -118,7 +117,6 @@ Future<void> main([List<String> args = const <String>[]]) async {
 /// 用户之后打开 App 时，原生侧通知同一个引擎 showUi，再复用这里的初始化。
 @pragma('vm:entry-point')
 Future<void> ttsBackgroundMain() async {
-  _backgroundTtsEngine = true;
   WidgetsFlutterBinding.ensureInitialized();
   final startupWatch = Stopwatch()..start();
   try {
@@ -217,16 +215,9 @@ Future<void> _startUi() async {
   appRouter = router;
   deepLinkRouter = router;
   runApp(App(router: router));
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-    if (_backgroundTtsEngine && ReaderTtsService.instance.isActive) {
-      // 播控中心点击封面时系统可能只把已有后台 TTS 引擎切到前台，
-      // 不重新分发 Want 路由；此时补一次 TTS 断点路由。
-      await Future<void>.delayed(const Duration(milliseconds: 900));
-      final path = appRouter?.routerDelegate.currentConfiguration.uri.path;
-      if (path == null || path == RoutePath.home) {
-        await handleMasiroDeepLink('masiro://tts/resume');
-      }
-    }
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    // 不再根据“后台 TTS 引擎是否活跃”自动跳阅读页；只有播控封面
+    // 的显式 masiro://tts/card 路由在 TTS 正在播放时才进入阅读页。
     unawaited(UpdatePopupService.maybeShow());
   });
   ImageCacheCleaner.scheduleStartup();

@@ -30,6 +30,7 @@ class NoticePushRuntime {
   final NoticePushEngine _engine = NoticePushEngine();
   Timer? _timer;
   bool _polling = false;
+  bool _catchUpRunning = false;
   bool _initialized = false;
   bool _foreground = true;
   bool _backgroundServiceStarted = false;
@@ -46,6 +47,10 @@ class NoticePushRuntime {
     });
     await NoticeNotificationService.instance.initialize();
     final settings = await _settingsStore.load();
+    // 先强制补查离线期间的新消息，再启动常规轮询；否则启动时的常规
+    // _tick 可能先写入 lastPollAt，导致补查被间隔判断吞掉。
+    _settings = settings;
+    await catchUp();
     await apply(settings, startup: true);
     if (isOhos) {
       // 鸿蒙后台保护的开关在设备本地；每次冷启动都交给宿主，保证下次
@@ -100,6 +105,36 @@ class NoticePushRuntime {
     _foreground = value;
     if (_initialized) {
       _syncTimerWithLifecycle();
+      if (value) {
+        unawaited(catchUp());
+      }
+    }
+  }
+
+  /// 强制补查离线期间的新消息；不受轮询间隔限制，也不只看未读数。
+  Future<void> catchUp() async {
+    if (!_initialized || _catchUpRunning || _polling) return;
+    if (!_settings.enabled || !_settings.anyTypeEnabled) return;
+    _catchUpRunning = true;
+    _polling = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final result = await _engine.poll(catchUp: true);
+      if (result.batches.isNotEmpty) {
+        await NoticeNotificationService.instance.showBatches(
+          result.batches,
+          settings: _settings,
+        );
+      }
+      if (result.error == null) {
+        await _runtimeStore.saveLastPollAt(DateTime.now());
+      }
+    } catch (error) {
+      _log('notice catch-up failed: $error');
+    } finally {
+      _polling = false;
+      _catchUpRunning = false;
     }
   }
 

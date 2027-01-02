@@ -119,9 +119,9 @@ export class TtsAvSessionManager {
             wants: [{
               bundleName: 'com.qingnovel.masiro.harmony',
               abilityName: 'EntryAbility',
-              uri: 'masiro://tts/resume',
+              uri: 'masiro://tts/card?from=avsession',
               parameters: {
-                masiroRoute: 'masiro://tts/resume',
+                masiroRoute: 'masiro://tts/card?from=avsession',
               },
             }],
             operationType: wantAgent.OperationType.START_ABILITIES,
@@ -130,7 +130,7 @@ export class TtsAvSessionManager {
           };
           const launchAgent = await wantAgent.getWantAgent(launchInfo);
           await this.session.setLaunchAbility(launchAgent);
-          hilog.info(0x0000, TAG, 'launch ability route=masiro://tts/resume');
+          hilog.info(0x0000, TAG, 'launch ability route=masiro://tts/card');
         } catch (error) {
           hilog.error(0x0000, TAG, `launch ability failed: ${error}`);
         }

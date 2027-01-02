@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,8 @@ class HdsNavService {
   bool hostVisible = false;
   int _routeDepth = 0;
   double bottomOverlayInset = 0;
+  final ValueNotifier<double> bottomOverlayInsetNotifier =
+      ValueNotifier<double>(0);
   String? _themeKey;
   Future<void>? _initFuture;
   void Function(int index)? onTabSelected;
@@ -61,6 +64,7 @@ class HdsNavService {
     final prefs = await SharedPreferences.getInstance();
     configuredEnabled = prefs.getBool(preferenceKey) ?? true;
     enabled = supported && configuredEnabled;
+    _updateBottomOverlayInset();
     try {
       await _channel.invokeMethod<void>('setEnabled', {
         'enabled': enabled,
@@ -69,12 +73,19 @@ class HdsNavService {
     await _applyVisibility();
   }
 
+  void _updateBottomOverlayInset() {
+    final value = (isOhos && supported && enabled)
+        ? systemBottomInset + 64
+        : 0.0;
+    if (bottomOverlayInset == value) return;
+    bottomOverlayInset = value;
+    bottomOverlayInsetNotifier.value = value;
+  }
+
   void setSystemBottomInset(double value) {
     if (systemBottomInset == value) return;
     systemBottomInset = value;
-    if (_visible) {
-      bottomOverlayInset = systemBottomInset + 64;
-    }
+    _updateBottomOverlayInset();
   }
 
   void setHostVisible(bool value) {
@@ -95,7 +106,8 @@ class HdsNavService {
     final visible = supported && enabled && hostVisible && _routeDepth == 0;
     if (_visible == visible) return;
     _visible = visible;
-    bottomOverlayInset = visible ? (systemBottomInset + 64) : 0;
+    // 弹窗高度跟随本次运行是否启用 HDS，不跟随当前路由是否显示 HDS。
+    _updateBottomOverlayInset();
     try {
       await _channel.invokeMethod<void>('setVisible', {'visible': visible});
     } catch (_) {}
