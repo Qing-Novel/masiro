@@ -122,18 +122,12 @@ class _MoreScreenState extends State<MoreScreen> {
               context,
               state,
               bloc,
-              tablet: !isDesktop,
               compactLandscape: snapshot.data ?? false,
             );
           },
         );
       }
-      return _buildDesktopProfileLayout(
-        context,
-        state,
-        bloc,
-        tablet: !isDesktop,
-      );
+      return _buildDesktopProfileLayout(context, state, bloc);
     }
 
     return EasyRefresh(
@@ -303,7 +297,6 @@ class _MoreScreenState extends State<MoreScreen> {
     BuildContext context,
     SettingsScreenState state,
     SettingsScreenBloc bloc, {
-    bool tablet = false,
     bool compactLandscape = false,
   }) {
     final localizations = context.localizations();
@@ -327,12 +320,14 @@ class _MoreScreenState extends State<MoreScreen> {
                                 (constraints.maxWidth * 0.04)
                                     .clamp(20.0, 80.0))
                         .toDouble()
-                    : constraints.maxWidth * (tablet ? 1.0 : 0.92),
-                height: constraints.maxHeight * (tablet ? 1.0 : 0.92),
+                    : constraints.maxWidth * 0.92,
+                height: compactLandscape
+                    ? constraints.maxHeight
+                    : constraints.maxHeight * 0.92,
                 child: FittedBox(
                   fit: BoxFit.contain,
                 child: SizedBox(
-                  width: tablet ? 1000 : 1200,
+                  width: compactLandscape ? 1000 : 1200,
                   height: 640,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
