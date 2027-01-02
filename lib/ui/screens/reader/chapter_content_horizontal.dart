@@ -107,7 +107,8 @@ class ChapterContentHorizontal extends StatefulWidget {
   /// 文字直排：列的顺序跟随 [direction]，分页时宽高互换。
   final bool verticalWriting;
 
-  /// 正文之后多出的一页（章末评论区），不计入页码和阅读位置。
+  /// 正文之后的章末评论区：最后一页剩下的空白够就接在正文后面，
+  /// 不够才多出一页。多出的那页不计入页码和阅读位置。
   final Widget? tailPage;
 
   const ChapterContentHorizontal({
@@ -429,7 +430,31 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     super.dispose();
   }
 
-  int get _itemCount => _pages.length + (widget.tailPage == null ? 0 : 1);
+  int get _itemCount =>
+      _pages.length + (widget.tailPage == null || _tailInline ? 0 : 1);
+
+  static const _tailGap = 12.0;
+
+  /// 正文可用的高度（直排时是宽度），分页时记下。
+  double _pageExtent = 0;
+
+  /// 最后一页正文之后剩下的空白。
+  double get _tailRoom =>
+      _pages.isEmpty ? 0 : _pageExtent - _pages.last.used - _tailGap;
+
+  /// 剩下的空白放得下标题和一两条评论时，评论区接在最后一页正文后面。
+  bool get _tailInline {
+    // 直排时评论在正文旁边，手机上只剩窄窄一条，要求低一些。
+    final minRoom = widget.verticalWriting ? 200 : 240;
+    if (widget.tailPage == null || _pages.isEmpty || _tailRoom < minRoom) {
+      return false;
+    }
+    final elements = widget.content.elements;
+    final index = _pages.last.anchor.elementIndex;
+    final first = index < elements.length ? elements[index] : null;
+    // 卷名页居中显示，后面不接评论。
+    return !(first is HeadingContent && first.ownPage);
+  }
 
   /// 正文的最后一页；停在评论页时，阅读位置仍算在这里。
   int get _contentPage => _currentPage.clamp(0, _pages.length - 1);
@@ -1026,6 +1051,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
           _lastFontFamily = activeReaderFontFamily;
           _lastPadding = padding;
           _lastVertical = vertical;
+          _pageExtent = contentHeight;
           _pages = paginateChapter(
             elements: widget.content.elements,
             style: style,
@@ -1327,6 +1353,50 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     return body;
   }
 
+  /// 把章末评论区放进最后一页正文剩下的空白里：横排在正文下方，
+  /// 直排在最后一列旁边。
+  Widget _withInlineTail(Widget body, EdgeInsets padding, double rubyInset) {
+    final start = _pages.last.used + rubyInset + _tailGap;
+    final vertical = widget.verticalWriting;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        if (vertical)
+          Positioned(
+            left: _mirroredColumns ? padding.left + start : null,
+            right: _mirroredColumns ? null : padding.right + start,
+            top: padding.top,
+            bottom: padding.bottom,
+            // 宽屏上不拉得太宽。
+            width: math.min(480, _tailRoom),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 楼中楼至少要这么宽才排得下，更窄时整体缩小。
+                final width = math.max(280.0, constraints.maxWidth);
+                return FittedBox(
+                  child: SizedBox(
+                    width: width,
+                    height:
+                        constraints.maxHeight * width / constraints.maxWidth,
+                    child: widget.tailPage,
+                  ),
+                );
+              },
+            ),
+          )
+        else
+          Positioned(
+            left: padding.left,
+            right: padding.right,
+            top: padding.top + start,
+            height: _tailRoom,
+            child: widget.tailPage!,
+          ),
+      ],
+    );
+  }
+
   /// 构建一页正文 + 顶/底栏（不含纸张背景）。
   Widget _buildPageContent(
     int index,
@@ -1336,7 +1406,10 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     EdgeInsets safe, {
     bool includeFooter = true,
   }) {
-    final body = _cachedPageBody(index, style, paperPadding, rubyInset);
+    var body = _cachedPageBody(index, style, paperPadding, rubyInset);
+    if (index == _pages.length - 1 && _tailInline) {
+      body = _withInlineTail(body, paperPadding, rubyInset);
+    }
     final showFooter = includeFooter &&
         widget.pageBottomBarBuilder != null &&
         index < _pages.length;

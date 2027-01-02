@@ -21,7 +21,11 @@ class PageFragment {
 class ReaderPage {
   final List<PageFragment> fragments;
 
-  const ReaderPage(this.fragments);
+  /// 文字（含间距）占用的高度；图片独占整页，为无穷大。
+  /// 章末评论区据此判断剩下的空白够不够放。
+  final double used;
+
+  const ReaderPage(this.fragments, {this.used = double.infinity});
 
   PageFragment get anchor => fragments.first;
 }
@@ -381,7 +385,7 @@ int? _blockIndexFor(
 }
 
 /// 把块合成一页（同一元素相邻的行合并成一个片段）。
-ReaderPage _pageOf(List<_Block> blocks) {
+ReaderPage _pageOf(List<_Block> blocks, double used) {
   final fragments = <PageFragment>[];
   for (final block in blocks) {
     if (block.kind != _BlockKind.text) {
@@ -408,7 +412,7 @@ ReaderPage _pageOf(List<_Block> blocks) {
       ),
     );
   }
-  return ReaderPage(fragments);
+  return ReaderPage(fragments, used: used);
 }
 
 List<ReaderPage> _packForward(
@@ -424,7 +428,7 @@ List<ReaderPage> _packForward(
     if (current.isEmpty) {
       return;
     }
-    final page = _pageOf(current);
+    final page = _pageOf(current, used);
     if (page.fragments.isNotEmpty) {
       pages.add(page);
     }
@@ -491,7 +495,7 @@ List<ReaderPage> _packBackward(
     if (current.isEmpty) {
       return;
     }
-    final page = _pageOf(current);
+    final page = _pageOf(current, used);
     if (page.fragments.isNotEmpty) {
       pages.insert(0, page);
     }

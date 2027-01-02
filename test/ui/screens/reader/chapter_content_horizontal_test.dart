@@ -13,6 +13,7 @@ import 'package:masiro/misc/render.dart';
 import 'package:masiro/ui/screens/reader/chapter_content_horizontal.dart';
 import 'package:masiro/ui/screens/reader/reader_image_gesture.dart';
 import 'package:masiro/ui/screens/reader/ruby_text.dart';
+import 'package:masiro/ui/screens/reader/vertical_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -70,6 +71,81 @@ void main() {
 
   ChapterContentHorizontalState stateOf(WidgetTester tester) =>
       tester.state(find.byType(ChapterContentHorizontal));
+
+  for (final (name, direction, vertical) in [
+    ('横排', ReaderDirection.horizontalLtr, false),
+    ('直排从右往左', ReaderDirection.horizontalRtl, true),
+    ('直排从左往右', ReaderDirection.horizontalLtr, true),
+  ]) {
+    Future<void> pumpTail(
+      WidgetTester tester,
+      List<ChapterContentElement> elements,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      await PreferencesRepository.init();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ChapterContentHorizontal(
+              content: ChapterContent(elements: elements),
+              padding: const EdgeInsets.all(16),
+              position: startPosition,
+              direction: direction,
+              verticalWriting: vertical,
+              fontSize: 20,
+              onPositionChange: (_) {},
+              canSwitchChapter: (_) => false,
+              onBoundary: (_) => false,
+              tailPage: const ColoredBox(
+                key: Key('tail'),
+                color: Colors.grey,
+                child: SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final tailFinder = find.byKey(const Key('tail'));
+
+    testWidgets('$name：空白够时评论接在正文后面，不多出一页', (tester) async {
+      await pumpTail(tester, [TextContent(text: '正文内容' * 5)]);
+
+      expect(tailFinder.hitTestable(), findsOneWidget);
+      final tail = tester.getRect(tailFinder);
+      final text = tester.getRect(
+        find.byType(vertical ? VerticalText : RubyText).first,
+      );
+      final screen = tester.getRect(find.byType(ChapterContentHorizontal));
+      expect(tail.overlaps(text), isFalse);
+      expect(screen.deflate(15.9).contains(tail.topLeft), isTrue);
+      expect(screen.deflate(15.9).contains(tail.bottomRight), isTrue);
+
+      stateOf(tester).turnPage(true);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(tailFinder), tail);
+    });
+
+    testWidgets('$name：空白不够时才单独一页', (tester) async {
+      // 图片独占整页，后面没有空白。
+      await pumpTail(tester, [
+        ImageContent(src: '/tmp/masiro-placeholder.png'),
+      ]);
+
+      expect(tailFinder.hitTestable(), findsNothing);
+      stateOf(tester).turnPage(true);
+      await tester.pumpAndSettle();
+      expect(tailFinder.hitTestable(), findsOneWidget);
+      // 单独一页时四周留白，不计入页码。
+      final tail = tester.getRect(tailFinder);
+      final screen = tester.getRect(find.byType(ChapterContentHorizontal));
+      expect(screen.deflate(31.9).contains(tail.topLeft), isTrue);
+      expect(screen.deflate(31.9).contains(tail.bottomRight), isTrue);
+      expect(stateOf(tester).ttsPageBoundaries(), hasLength(1));
+    });
+  }
 
   testWidgets('切换开关后，已显示的图片页手势立即更新', (tester) async {
     SharedPreferences.setMockInitialValues({});

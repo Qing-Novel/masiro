@@ -38,6 +38,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 章节开头带一个站内链接。
 var _withLink = false;
 
+int _paragraphs = 80;
+
+/// 评论带楼中楼，内容最窄。
+bool _withReplies = false;
+
+Comment _comment(
+  int id,
+  int chapterId,
+  String text, {
+  required int floor,
+  List<Comment> replies = const [],
+}) =>
+    Comment(
+      id: id,
+      novelId: 1,
+      chapterId: chapterId,
+      userId: 2,
+      parentId: 0,
+      topId: 0,
+      replyUser: 0,
+      content: '<p>$text</p>',
+      createdAt: DateTime(2026),
+      floor: floor,
+      thumbUp: 0,
+      name: '名字比较长的用户',
+      avatar: '',
+      badges: '',
+      replies: replies,
+    );
+
 class _FakeMasiro extends Fake implements MasiroRepository {
   final likes = <bool>[];
   final commentPages = <int>[];
@@ -58,22 +88,14 @@ class _FakeMasiro extends Fake implements MasiroRepository {
     return PagedData(
       data: [
         for (var i = 1; i <= 3; i++)
-          Comment(
-            id: page * 100 + i,
-            novelId: 1,
-            chapterId: chapterId,
-            userId: 2,
-            parentId: 0,
-            topId: 0,
-            replyUser: 0,
-            content: '<p>第$page页评论$i</p>',
-            createdAt: DateTime(2026),
+          _comment(
+            page * 100 + i,
+            chapterId,
+            '第$page页评论$i',
             floor: i,
-            thumbUp: 0,
-            name: '用户',
-            avatar: '',
-            badges: '',
-            replies: const [],
+            replies: [
+              if (_withReplies) _comment(900 + i, chapterId, '回复', floor: 1),
+            ],
           ),
       ],
       page: page,
@@ -98,7 +120,7 @@ class _FakeMasiro extends Fake implements MasiroRepository {
                   TextLink(start: 0, end: 6, url: '/admin/novelView?novel_id=5'),
                 ],
               ),
-            for (var i = 0; i < 80; i++)
+            for (var i = 0; i < _paragraphs; i++)
               TextContent(text: '第$i段。${'内容' * 60}'),
           ],
         ),
@@ -408,8 +430,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('左右模式：评论在正文后单独一页，不计入页码，关闭后回到最后一页',
-      (tester) async {
+  testWidgets('左右模式：评论接在最后一页正文后面，关闭后留在最后一页', (tester) async {
     await open(
       tester,
       direction: ReaderDirection.horizontalLtr,
@@ -424,22 +445,10 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     final last = reader.currentPagePosition();
 
-    reader.turnPage(true);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ChapterEndComments).hitTestable(), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('评论1', findRichText: true), findsWidgets);
-    // 停在评论页时，阅读位置仍是正文最后一页。
-    expect(reader.currentPagePosition(), last);
-
-    // 四周留白。
     final area = tester.getRect(find.byType(ChapterEndComments));
-    final screen = tester.getRect(find.byType(ChapterContentHorizontal));
-    expect(area.left - screen.left, greaterThanOrEqualTo(32));
-    expect(screen.right - area.right, greaterThanOrEqualTo(32));
-    expect(area.top - screen.top, greaterThanOrEqualTo(32));
-    expect(screen.bottom - area.bottom, greaterThanOrEqualTo(32));
 
     // 点评论区的空白处不翻页，只收起顶栏、底栏。
     await tester.tapAt(area.centerLeft + const Offset(4, 0));
@@ -530,6 +539,37 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
   }
+
+  testWidgets('直排手机屏：最后一页剩下的窄空白里评论不溢出', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    _withReplies = true;
+    _paragraphs = 0;
+    addTearDown(() {
+      _withReplies = false;
+      _paragraphs = 80;
+    });
+    await open(
+      tester,
+      direction: ReaderDirection.horizontalRtl,
+      verticalWriting: true,
+      showEndComments: true,
+    );
+    final reader = tester.state<ChapterContentHorizontalState>(
+      find.byType(ChapterContentHorizontal),
+    );
+    reader.seekToPage(reader.ttsPageBoundaries().length + 5);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.byType(ChapterEndComments).hitTestable(), findsOneWidget);
+    expect(find.textContaining('回复', findRichText: true), findsWidgets);
+    final area = tester.getRect(find.byType(ChapterEndComments));
+    expect(area.width, inInclusiveRange(200, 279));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 3));
+  });
 
   testWidgets('点章末评论的标题进完整评论页', (tester) async {
     await open(
