@@ -68,7 +68,9 @@ class HdsNavService {
   }) async {
     if (!isOhos || !supported) return;
     String hex(Color color) {
-      final argb = color.toARGB32();
+      // Flutter 3.27 does not have Color.toARGB32().
+      // ignore: deprecated_member_use
+      final argb = color.value;
       return '#${argb.toRadixString(16).padLeft(8, '0')}';
     }
     final payload = <String, String>{
