@@ -19,10 +19,15 @@ class HdsNavService {
   bool hostVisible = false;
   int _routeDepth = 0;
   String? _themeKey;
+  Future<void>? _initFuture;
   void Function(int index)? onTabSelected;
   void Function(int index)? onTabReselect;
 
-  Future<void> init() async {
+  Future<void> init() {
+    return _initFuture ??= _init();
+  }
+
+  Future<void> _init() async {
     if (!isOhos) return;
     _channel.setMethodCallHandler((call) async {
       final index = call.arguments is int

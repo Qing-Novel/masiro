@@ -1,6 +1,7 @@
 import { avSession as avSessionManager } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 
 const TAG = 'MasiroTtsAvSession';
 
@@ -24,6 +25,16 @@ export class TtsAvSessionManager {
     this.onCommand = onCommand;
   }
 
+  private coverExists(path: string): boolean {
+    if (path.length === 0) return false;
+    try {
+      fs.accessSync(path);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async update(raw: string): Promise<void> {
     let data: Record<string, Object>;
     try {
@@ -43,11 +54,14 @@ export class TtsAvSessionManager {
     const novelId = `${item.id ?? data['id'] ?? ''}`.trim();
     const chapterId = `${item.type ?? data['type'] ?? ''}`.trim();
     const rawCoverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
-    const coverPath = rawCoverPath.length > 0
+    const cachedCover = novelId.length > 0
+      ? `${this.context.filesDir}/tts_widget_covers/tts-${novelId}.png`
+      : '';
+    const rawIsRemote = /^https?:\/\//.test(rawCoverPath);
+    const coverPath = rawCoverPath.length > 0 &&
+        (rawIsRemote || this.coverExists(rawCoverPath))
       ? rawCoverPath
-      : (novelId.length > 0
-          ? `${this.context.filesDir}/tts_widget_covers/tts-${novelId}.png`
-          : '');
+      : (this.coverExists(cachedCover) ? cachedCover : '');
     const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
     if (title.length === 0) {
       if (!active) {
@@ -67,6 +81,7 @@ export class TtsAvSessionManager {
             wants: [{
               bundleName: 'com.qingnovel.masiro.harmony',
               abilityName: 'EntryAbility',
+              uri: 'masiro://tts/resume',
               parameters: {
                 masiroRoute: 'masiro://tts/resume',
               },

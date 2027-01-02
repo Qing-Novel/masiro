@@ -135,6 +135,8 @@ Future<void> ttsBackgroundMain() async {
   // 必须在安装 showUi 处理器之后才发送 ready，保证原生侧看到 ready 时
   // 已经可以把无窗口引擎切到前台 UI。
   TtsWidgetService.instance.start();
+  // 后台 TTS 引擎也可能收到 showUi；提前初始化 HDS，避免 UI 复用后台引擎时漏掉初始化。
+  unawaited(HdsNavService.instance.init());
 }
 
 Future<void> _prepareCore(Stopwatch startupWatch) async {
@@ -190,6 +192,9 @@ Future<void> _startUi() async {
   await OfflineDownloadManager.instance.ensureLoaded();
 
   TtsWidgetService.instance.start();
+  // ttsBackgroundMain 可能已经先启动并复用同一个引擎；showUi 后必须保证 HDS
+  // 也完成初始化，否则从播控卡片进入会没有 HDS、设置里也没有开关。
+  await HdsNavService.instance.init();
 
   // 首帧后再设置一次：部分平台（Android/鸿蒙）在首帧后会重置系统栏样式，
   // 导致底部手势条区域又变回纯色块。
