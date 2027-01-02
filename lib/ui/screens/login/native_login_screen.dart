@@ -10,6 +10,7 @@ import 'package:masiro/bloc/global/user/user_bloc.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/failure_message.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/webview_cookies.dart';
@@ -20,16 +21,6 @@ import 'package:masiro/ui/screens/login/webview_login_screen.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-
-bool _isChinese(BuildContext context) =>
-    Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 enum _AuthMode { login, register, forgot }
 
@@ -282,11 +273,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     final password = _passwordController.text;
     if (username.isEmpty || password.isEmpty) {
       setState(() {
-        _error = _localized(
-          context,
-          zh: '请输入账号和密码',
-          en: 'Enter your username and password',
-        );
+        _error = context.localizations().loginFieldsEmpty;
       });
       return;
     }
@@ -319,11 +306,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if (!submitted) {
           await _failLogin(
-            _localized(
-              context,
-              zh: '未找到登录表单，请重试',
-              en: 'Login form was not found. Please try again.',
-            ),
+            context.localizations().loginFormMissing,
             formPresent: false,
           );
           return;
@@ -344,11 +327,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         return;
       }
       await _failLogin(
-        _localized(
-          context,
-          zh: '登录环境初始化失败，请重试',
-          en: 'Could not initialize the login browser. Please try again.',
-        ),
+        context.localizations().loginInitFailed,
         formPresent: false,
       );
     }
@@ -359,9 +338,9 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       case _AuthMode.login:
         return context.localizations().login;
       case _AuthMode.register:
-        return _localized(context, zh: '注册', en: 'Register');
+        return context.localizations().register;
       case _AuthMode.forgot:
-        return _localized(context, zh: '重置密码', en: 'Reset password');
+        return context.localizations().resetPassword;
     }
   }
 
@@ -438,11 +417,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     } catch (_) {
       if (mounted && attempt == _attempt) {
         _setAuthError(
-          _localized(
-            context,
-            zh: '网络错误，稍后重试!',
-            en: 'Network error. Please try again.',
-          ),
+          context.localizations().networkErrorPleaseTryAgain,
         );
       }
     } finally {
@@ -647,12 +622,12 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
   Future<void> _sendRegisterCode() async {
     final email = _registerEmailController.text.trim();
     if (email.isEmpty) {
-      _setAuthError(_localized(context, zh: '请填写邮箱！', en: 'Enter your email.'));
+      _setAuthError(context.localizations().enterYourEmail);
       return;
     }
     if (!_validEmail(email)) {
       _setAuthError(
-        _localized(context, zh: '邮箱格式不正确！', en: 'Invalid email address.'),
+        context.localizations().invalidEmailAddress,
       );
       return;
     }
@@ -665,11 +640,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if (!ready) {
           _setAuthError(
-            _localized(
-              context,
-              zh: '网络验证超时，请重试',
-              en: 'Verification timed out. Please try again.',
-            ),
+            context.localizations().verificationTimeout,
           );
           return;
         }
@@ -680,21 +651,13 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         if ('${data?['code'] ?? ''}' == '1') {
           setState(() {
             _error = null;
-            _notice = _localized(
-              context,
-              zh: '邮件发送成功!',
-              en: 'Code sent.',
-            );
+            _notice = context.localizations().codeSent;
           });
           _startCodeCooldown(register: true);
         } else {
           _setAuthError(
             _responseMessage(data) ??
-                _localized(
-                  context,
-                  zh: '邮件发送失败!',
-                  en: 'Could not send the code.',
-                ),
+                context.localizations().couldNotSendTheCode,
           );
         }
       },
@@ -705,7 +668,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     final username = _forgotAccountController.text.trim();
     if (username.isEmpty) {
       _setAuthError(
-        _localized(context, zh: '账号不能为空!', en: 'Enter your account.'),
+        context.localizations().enterYourAccount,
       );
       return;
     }
@@ -718,11 +681,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if (!ready) {
           _setAuthError(
-            _localized(
-              context,
-              zh: '网络验证超时，请重试',
-              en: 'Verification timed out. Please try again.',
-            ),
+            context.localizations().verificationTimeout,
           );
           return;
         }
@@ -736,21 +695,13 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         if ('${data?['code'] ?? ''}' == '1') {
           setState(() {
             _error = null;
-            _notice = _localized(
-              context,
-              zh: '邮件发送成功!',
-              en: 'Code sent.',
-            );
+            _notice = context.localizations().codeSent;
           });
           _startCodeCooldown(register: false);
         } else {
           _setAuthError(
             _responseMessage(data) ??
-                _localized(
-                  context,
-                  zh: '邮件发送失败!',
-                  en: 'Could not send the code.',
-                ),
+                context.localizations().couldNotSendTheCode,
           );
         }
       },
@@ -771,23 +722,19 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         password.isEmpty ||
         confirm.isEmpty) {
       _setAuthError(
-        _localized(context, zh: '请填写完整注册信息', en: 'Fill in all fields.'),
+        context.localizations().fillInAllFields,
       );
       return;
     }
     if (!_validEmail(email)) {
       _setAuthError(
-        _localized(context, zh: '邮箱格式不正确！', en: 'Invalid email address.'),
+        context.localizations().invalidEmailAddress,
       );
       return;
     }
     if (password != confirm) {
       _setAuthError(
-        _localized(
-          context,
-          zh: '两次输入的密码不一致',
-          en: 'The passwords do not match.',
-        ),
+        context.localizations().passwordMismatch,
       );
       return;
     }
@@ -800,11 +747,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if (!ready) {
           _setAuthError(
-            _localized(
-              context,
-              zh: '网络验证超时，请重试',
-              en: 'Verification timed out. Please try again.',
-            ),
+            context.localizations().verificationTimeout,
           );
           return;
         }
@@ -821,7 +764,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if ('${data?['code'] ?? ''}' == '1') {
           final message = _responseMessage(data) ??
-              _localized(context, zh: '注册成功!', en: 'Registered.');
+              context.localizations().registered;
           final url = '${data?['url'] ?? ''}'.trim();
           await _handleAuthSuccess(
             attempt: attempt,
@@ -832,11 +775,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         } else {
           _setAuthError(
             _responseMessage(data) ??
-                _localized(
-                  context,
-                  zh: '系统错误,注册失败!',
-                  en: 'Registration failed.',
-                ),
+                context.localizations().registrationFailed,
           );
         }
       },
@@ -853,21 +792,13 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         password.isEmpty ||
         confirm.isEmpty) {
       _setAuthError(
-        _localized(
-          context,
-          zh: '请填写完整重置信息',
-          en: 'Fill in all reset fields.',
-        ),
+        context.localizations().fillInAllResetFields,
       );
       return;
     }
     if (password != confirm) {
       _setAuthError(
-        _localized(
-          context,
-          zh: '两次输入的密码不一致',
-          en: 'The passwords do not match.',
-        ),
+        context.localizations().passwordMismatch,
       );
       return;
     }
@@ -880,11 +811,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if (!ready) {
           _setAuthError(
-            _localized(
-              context,
-              zh: '网络验证超时，请重试',
-              en: 'Verification timed out. Please try again.',
-            ),
+            context.localizations().verificationTimeout,
           );
           return;
         }
@@ -899,7 +826,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         }
         if ('${data?['code'] ?? ''}' == '1') {
           final message = _responseMessage(data) ??
-              _localized(context, zh: '密码重置成功!', en: 'Password reset.');
+              context.localizations().passwordReset;
           await _handleAuthSuccess(
             attempt: attempt,
             message: message,
@@ -909,11 +836,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         } else {
           _setAuthError(
             _responseMessage(data) ??
-                _localized(
-                  context,
-                  zh: '系统错误,密码重置失败!',
-                  en: 'Password reset failed.',
-                ),
+                context.localizations().passwordResetFailed,
           );
         }
       },
@@ -1116,11 +1039,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
               }
               if (!submitted) {
                 await _failLogin(
-                  _localized(
-                    context,
-                    zh: '未找到登录表单，请重试',
-                    en: 'Login form was not found. Please try again.',
-                  ),
+                  context.localizations().loginFormMissing,
                   formPresent: false,
                 );
                 return;
@@ -1161,11 +1080,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
           return;
         }
         await _failLogin(
-          _localized(
-            context,
-            zh: '登录超时，请重试',
-            en: 'Login timed out. Please try again.',
-          ),
+          context.localizations().loginTimeout,
           formPresent: false,
         );
         return;
@@ -1192,11 +1107,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     }
     if (cookies.isEmpty) {
       await _failLogin(
-        _localized(
-          context,
-          zh: '登录成功但未读取到登录 Cookie，请重试',
-          en: 'Login succeeded but login cookies were not found. Please try again.',
-        ),
+        context.localizations().loginCookiesMissing,
         formPresent: false,
       );
       return;
@@ -1436,11 +1347,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
                   )
                 : Text(
                     waitSeconds > 0
-                        ? _localized(
-                            context,
-                            zh: '$waitSeconds 秒',
-                            en: '$waitSeconds s',
-                          )
+                        ? context.localizations().waitSeconds(waitSeconds)
                         : buttonLabel,
                     style: const TextStyle(fontSize: 13),
                   ),
@@ -1451,20 +1358,12 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
   }
 
   List<Widget> _buildLoginFields(BuildContext context) {
-    final activationLabel = _localized(
-      context,
-      zh: '激活码（可选）',
-      en: 'Activation code (optional)',
-    );
-    final rememberLabel = _localized(
-      context,
-      zh: '记住登录',
-      en: 'Remember me',
-    );
+    final activationLabel = context.localizations().activationCodeOptional;
+    final rememberLabel = context.localizations().rememberMe;
     return [
       _authField(
         controller: _usernameController,
-        label: _localized(context, zh: '用户名', en: 'Username'),
+        label: context.localizations().webDavUsername,
         icon: Icons.person_outline_rounded,
         autofillHints: const [AutofillHints.username],
         focusNode: _usernameFocus,
@@ -1472,7 +1371,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       const SizedBox(height: 14),
       _authField(
         controller: _passwordController,
-        label: _localized(context, zh: '密码', en: 'Password'),
+        label: context.localizations().webDavPassword,
         icon: Icons.lock_outline_rounded,
         obscureText: _obscurePassword,
         autofillHints: const [AutofillHints.password],
@@ -1483,8 +1382,8 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         },
         suffixIcon: IconButton(
           tooltip: _obscurePassword
-              ? _localized(context, zh: '显示密码', en: 'Show password')
-              : _localized(context, zh: '隐藏密码', en: 'Hide password'),
+              ? context.localizations().showPassword
+              : context.localizations().hidePassword,
           onPressed: () {
             setState(() => _obscurePassword = !_obscurePassword);
           },
@@ -1502,22 +1401,26 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
           onPressed: _busy
               ? null
               : () => setState(() => _showActivation = !_showActivation),
-          icon: Icon(
-            _showActivation
-                ? Icons.expand_less_rounded
-                : Icons.expand_more_rounded,
+          icon: AnimatedRotation(
+            turns: _showActivation ? 0.5 : 0,
+            duration: motionDuration(context, kThemeAnimationDuration),
+            child: const Icon(Icons.expand_more_rounded),
           ),
           label: Text(activationLabel),
         ),
       ),
-      if (_showActivation)
-        _authField(
-          controller: _activationCodeController,
-          label: activationLabel,
-          icon: Icons.vpn_key_outlined,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _onLoginPressed(),
-        ),
+      animatedSize(
+        context,
+        _showActivation
+            ? _authField(
+                controller: _activationCodeController,
+                label: activationLabel,
+                icon: Icons.vpn_key_outlined,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _onLoginPressed(),
+              )
+            : const SizedBox(width: double.infinity),
+      ),
       CheckboxListTile(
         value: _remember,
         onChanged: _busy
@@ -1535,21 +1438,21 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     return [
       _authField(
         controller: _registerUsernameController,
-        label: _localized(context, zh: '用户名', en: 'Username'),
+        label: context.localizations().webDavUsername,
         icon: Icons.person_outline_rounded,
         autofillHints: const [AutofillHints.username],
       ),
       const SizedBox(height: 14),
       _authField(
         controller: _registerNameController,
-        label: _localized(context, zh: '昵称', en: 'Nickname'),
+        label: context.localizations().nickname,
         icon: Icons.auto_awesome_outlined,
         autofillHints: const [AutofillHints.name],
       ),
       const SizedBox(height: 14),
       _authField(
         controller: _registerEmailController,
-        label: _localized(context, zh: '邮箱', en: 'Email'),
+        label: context.localizations().email,
         icon: Icons.mail_outline_rounded,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
@@ -1558,15 +1461,15 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       _codeRow(
         context: context,
         controller: _registerActivationCodeController,
-        fieldLabel: _localized(context, zh: '激活码', en: 'Activation code'),
-        buttonLabel: _localized(context, zh: '获取激活码', en: 'Get code'),
+        fieldLabel: context.localizations().activationCode,
+        buttonLabel: context.localizations().getActivationCode,
         waitSeconds: _registerCodeWait,
         onPressed: _sendRegisterCode,
       ),
       const SizedBox(height: 14),
       _authField(
         controller: _registerPasswordController,
-        label: _localized(context, zh: '密码', en: 'Password'),
+        label: context.localizations().webDavPassword,
         icon: Icons.lock_outline_rounded,
         obscureText: true,
         autofillHints: const [AutofillHints.newPassword],
@@ -1574,11 +1477,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       const SizedBox(height: 14),
       _authField(
         controller: _registerConfirmController,
-        label: _localized(
-          context,
-          zh: '请重复输入密码',
-          en: 'Repeat password',
-        ),
+        label: context.localizations().repeatPassword,
         icon: Icons.lock_outline_rounded,
         obscureText: true,
         autofillHints: const [AutofillHints.newPassword],
@@ -1592,7 +1491,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     return [
       _authField(
         controller: _forgotAccountController,
-        label: _localized(context, zh: '账号', en: 'Account'),
+        label: context.localizations().account,
         icon: Icons.person_outline_rounded,
         autofillHints: const [AutofillHints.username],
       ),
@@ -1600,15 +1499,15 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       _codeRow(
         context: context,
         controller: _forgotCodeController,
-        fieldLabel: _localized(context, zh: '验证码', en: 'Code'),
-        buttonLabel: _localized(context, zh: '获取验证码', en: 'Get code'),
+        fieldLabel: context.localizations().verificationCode,
+        buttonLabel: context.localizations().getVerificationCode,
         waitSeconds: _forgotCodeWait,
         onPressed: _sendForgotCode,
       ),
       const SizedBox(height: 14),
       _authField(
         controller: _forgotPasswordController,
-        label: _localized(context, zh: '新密码', en: 'New password'),
+        label: context.localizations().newPassword,
         icon: Icons.lock_outline_rounded,
         obscureText: true,
         autofillHints: const [AutofillHints.newPassword],
@@ -1616,11 +1515,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       const SizedBox(height: 14),
       _authField(
         controller: _forgotConfirmController,
-        label: _localized(
-          context,
-          zh: '请重复输入密码',
-          en: 'Repeat password',
-        ),
+        label: context.localizations().repeatPassword,
         icon: Icons.lock_outline_rounded,
         obscureText: true,
         autofillHints: const [AutofillHints.newPassword],
@@ -1655,14 +1550,14 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         return FilledButton.icon(
           onPressed: _busy ? null : _register,
           icon: iconFor(Icons.person_add_alt_1_rounded),
-          label: Text(_localized(context, zh: '注册', en: 'Sign up')),
+          label: Text(context.localizations().signUp),
         );
       case _AuthMode.forgot:
         return FilledButton.icon(
           onPressed: _busy ? null : _resetPassword,
           icon: iconFor(Icons.lock_reset_rounded),
           label: Text(
-            _localized(context, zh: '重置密码', en: 'Reset password'),
+            context.localizations().resetPassword,
           ),
         );
     }
@@ -1675,11 +1570,11 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         children: [
           TextButton(
             onPressed: _busy ? null : () => _switchMode(_AuthMode.forgot),
-            child: Text(_localized(context, zh: '忘记密码 ?', en: 'Forgot password?')),
+            child: Text(context.localizations().forgotPassword),
           ),
           TextButton(
             onPressed: _busy ? null : () => _switchMode(_AuthMode.register),
-            child: Text(_localized(context, zh: '去注册', en: 'Sign up')),
+            child: Text(context.localizations().goToSignUp),
           ),
         ],
       );
@@ -1687,7 +1582,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     return Center(
       child: TextButton(
         onPressed: _busy ? null : () => _switchMode(_AuthMode.login),
-        child: Text(_localized(context, zh: '去登录', en: 'Go to login')),
+        child: Text(context.localizations().goToLogin),
       ),
     );
   }
@@ -1807,11 +1702,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         return;
       }
       await _failLogin(
-        _localized(
-          context,
-          zh: '刷新验证页失败，请重试',
-          en: 'Could not reload verification. Please try again.',
-        ),
+        context.localizations().verificationReloadFailed,
         formPresent: false,
       );
       return;
@@ -1910,7 +1801,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('登录诊断日志'),
+        title: Text(context.localizations().loginDiagnostics),
         content: SizedBox(
           width: double.maxFinite,
           height: 360,
@@ -1935,11 +1826,11 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
                 Navigator.of(dialogContext).pop();
               }
             },
-            child: const Text('复制并关闭'),
+            child: Text(context.localizations().copyAndClose),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('关闭'),
+            child: Text(context.localizations().close),
           ),
         ],
       ),
@@ -1969,47 +1860,31 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
           ),
           title: Text(
             _challengeVisible
-                ? _localized(
-                    context,
-                    zh: 'Cloudflare 安全验证',
-                    en: 'Cloudflare verification',
-                  )
+                ? context.localizations().cloudflareVerification
                 : _modeTitle(context),
           ),
           actions: [
             if (_challengeVisible)
               IconButton(
-                tooltip: _localized(
-                  context,
-                  zh: '返回登录',
-                  en: 'Back to login',
-                ),
+                tooltip: context.localizations().backToLogin,
                 enableFeedback: true,
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: _returnToLoginForm,
               ),
             if (_challengeVisible)
               IconButton(
-                tooltip: _localized(
-                  context,
-                  zh: '刷新验证',
-                  en: 'Reload verification',
-                ),
+                tooltip: context.localizations().reloadVerification,
                 icon: const Icon(Icons.refresh_rounded),
                 onPressed: _reloadChallenge,
               ),
             if (showDebugTools)
               IconButton(
-                tooltip: '登录诊断日志',
+                tooltip: context.localizations().loginDiagnostics,
                 icon: const Icon(Icons.bug_report_outlined),
                 onPressed: _exportDebugLog,
               ),
             IconButton(
-              tooltip: _localized(
-                context,
-                zh: '纯 WebView 登录',
-                en: 'WebView login',
-              ),
+              tooltip: context.localizations().webviewLogin,
               icon: const Icon(Icons.web_asset),
               onPressed: _openWebViewLogin,
             ),

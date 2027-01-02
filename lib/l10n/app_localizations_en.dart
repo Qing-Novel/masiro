@@ -111,10 +111,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'No permission';
 
   @override
+  String get errorCloudflareChallenge =>
+      'The site requires a security check. Complete it and try again';
+
+  @override
+  String get cloudflareVerifyTitle => 'Security check';
+
+  @override
+  String get cloudflareVerifyHint =>
+      'Complete the Cloudflare check below. This page closes automatically when it passes';
+
+  @override
+  String get cloudflareNoticeBody =>
+      'The site requires a security check, so message checks are paused. Open the app to complete it';
+
+  @override
   String get errorNotFound => 'Content not found or removed';
 
   @override
   String get errorServer => 'Server error. Try again later';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return 'Mashiro is grooming her fur, just $minutes more min to go';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message (HTTP $code)';
+  }
 
   @override
   String get errorParse =>
@@ -714,6 +739,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reduceMotion => 'Reduce motion';
+
+  @override
+  String get einkNoticeTitle => 'Reduce motion is on';
+
+  @override
+  String get einkNoticeBody =>
+      'This device looks like an e-reader, so Reduce motion was turned on automatically.';
 
   @override
   String get reduceMotionDescription =>
@@ -2180,6 +2212,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSpacing => 'Spacing';
 
   @override
+  String get readerPageTurnReduceMotionOpen => 'Open Reduce motion setting';
+
+  @override
   String get readerPageTurnReduceMotionHint =>
       'Reduce motion is on. Turn it off in More → Settings → Reduce motion';
 
@@ -2243,13 +2278,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGroupData => 'Data & maintenance';
-
-  @override
-  String get desktopAutostart => 'Launch at startup';
-
-  @override
-  String get desktopAutostartHint =>
-      'Open Masiro automatically when you sign in.';
 
   @override
   String get readerOther => 'Other';
@@ -2379,4 +2407,1543 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateOpenFailed =>
       'Unable to open the downloaded file. Choose an app manually.';
+
+  @override
+  String get copyText => 'Copy';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get searchInChapter => 'Find in chapter';
+
+  @override
+  String get searchWeb => 'Web search';
+
+  @override
+  String get searchInChapterHint => 'Enter a keyword to search this chapter';
+
+  @override
+  String get searchInChapterEmpty => 'No matches found';
+
+  @override
+  String get boundaryNextChapter => 'next chapter';
+
+  @override
+  String get boundaryPreviousChapter => 'previous chapter';
+
+  @override
+  String get boundaryEnter => 'Go to';
+
+  @override
+  String get boundaryReleaseEnter => 'Release for';
+
+  @override
+  String get boundaryPullLeftEnter => 'Pull left for';
+
+  @override
+  String get boundaryPullRightEnter => 'Pull right for';
+
+  @override
+  String get boundaryPullUpEnter => 'Pull up for';
+
+  @override
+  String get boundaryPullDownEnter => 'Pull down for';
+
+  @override
+  String get boundaryPullLeftStay => 'Pull left to stay';
+
+  @override
+  String get boundaryPullRightStay => 'Pull right to stay';
+
+  @override
+  String get boundaryPullUpStay => 'Pull up to stay';
+
+  @override
+  String get boundaryPullDownStay => 'Pull down to stay';
+
+  @override
+  String get boundaryInThisChapter => 'in this chapter';
+
+  @override
+  String get boundaryAboutToSwitch => 'Switching soon';
+
+  @override
+  String get boundarySwitching => 'Switching';
+
+  @override
+  String get favoritesView => 'View';
+
+  @override
+  String get favoritesViewCard => 'Cards';
+
+  @override
+  String get favoritesViewList => 'List';
+
+  @override
+  String get favoritesViewGrid => 'Cover grid';
+
+  @override
+  String selectionCount(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String get clearSelection => 'Clear selection';
+
+  @override
+  String uncollectSelectedConfirm(String count) {
+    return 'Remove $count items from favorites?';
+  }
+
+  @override
+  String uncollectSelectedPartial(String failed) {
+    return '$failed could not be removed and are still selected';
+  }
+
+  @override
+  String get novelTypeOriginal => 'Original';
+
+  @override
+  String get novelTypeTranslated => 'Translation';
+
+  @override
+  String get novelUpdated => 'Updated';
+
+  @override
+  String get novelStatComments => 'Comments';
+
+  @override
+  String get novelStatLikes => 'Likes';
+
+  @override
+  String get novelStatCollections => 'Favorites';
+
+  @override
+  String get novelStatViews => 'Views';
+
+  @override
+  String get novelSource => 'Source';
+
+  @override
+  String get novelStatusOngoing => 'Ongoing';
+
+  @override
+  String get novelStatusCompleted => 'Completed';
+
+  @override
+  String get novelOrderCollections => 'Most collected';
+
+  @override
+  String get novelOrderWords => 'Longest';
+
+  @override
+  String get novelLength => 'Length';
+
+  @override
+  String novelLengthValue(String words, String chapters) {
+    return '$words characters · $chapters chapters';
+  }
+
+  @override
+  String get readerWritingMode => 'Text direction';
+
+  @override
+  String get readerWritingModeHorizontal => 'Horizontal';
+
+  @override
+  String get readerWritingModeVertical => 'Vertical';
+
+  @override
+  String get readerDirectionVerticalWritingHint =>
+      'Vertical text only works with horizontal page turns; columns follow the same direction';
+
+  @override
+  String get systemLibraryMissingTitle => 'System components missing';
+
+  @override
+  String get systemLibraryMpv =>
+      '• libmpv: read-aloud (TTS) can\'t play sound.';
+
+  @override
+  String get systemLibraryEspeak =>
+      '• espeak-ng: the system voice for read-aloud is unavailable. Online voices still work.';
+
+  @override
+  String get systemLibraryXdgOpen =>
+      '• xdg-open: downloaded update files can\'t be opened automatically.';
+
+  @override
+  String get systemLibraryOthersFine => 'Everything else works normally.';
+
+  @override
+  String get systemLibraryInstallHint =>
+      'Run this command in a terminal, then restart the app:';
+
+  @override
+  String get systemLibraryInstallGeneric =>
+      'Install these with your system\'s package manager, then restart the app.';
+
+  @override
+  String get systemLibraryShowInstall => 'Show how to install';
+
+  @override
+  String novelDetailCachedAt(String time) {
+    return 'Showing the copy saved $time';
+  }
+
+  @override
+  String get readerExitTitle => 'Leave reader';
+
+  @override
+  String get readerExitMessage =>
+      'Leave reading mode? Your progress is saved automatically.';
+
+  @override
+  String get readerOpenNovelDetail => 'Novel details';
+
+  @override
+  String get readerLiked => 'Liked';
+
+  @override
+  String get readerUnliked => 'Like removed';
+
+  @override
+  String get readerReward => 'Reward';
+
+  @override
+  String get siteRanking => 'Rankings';
+
+  @override
+  String get siteGacha => 'Gacha';
+
+  @override
+  String get giveawayTotal => 'Total';
+
+  @override
+  String get giveawayCount => 'Shares';
+
+  @override
+  String get giveawayEach => 'Per share';
+
+  @override
+  String get giveawayRate => 'Win rate';
+
+  @override
+  String get giveawayRemaining => 'Left';
+
+  @override
+  String giveawayWon(String amount) {
+    return 'You got $amount';
+  }
+
+  @override
+  String get readerMoreComments => 'Load more comments';
+
+  @override
+  String get readerShowEndComments => 'Comments after each chapter';
+
+  @override
+  String get readerShowEndCommentsHint =>
+      'Show the comments at the end of every chapter';
+
+  @override
+  String get readerEndCommentsClosed =>
+      'Closed. You can turn it back on in reader settings';
+
+  @override
+  String get desktopAutostart => 'Launch at startup';
+
+  @override
+  String get desktopAutostartHint =>
+      'Open Masiro automatically when you sign in.';
+
+  @override
+  String userPageNotFound(String name) {
+    return 'No user page found for “$name”';
+  }
+
+  @override
+  String get novelReadCache => 'Chapters saved while reading';
+
+  @override
+  String get downloadedNovels => 'Downloaded novels';
+
+  @override
+  String get downloadedNovelsHint =>
+      'Your own downloads are not cache. Delete them in Downloads.';
+
+  @override
+  String get manage => 'Manage';
+
+  @override
+  String get trayStartTts => 'Start reading aloud';
+
+  @override
+  String get trayResumeTts => 'Resume reading aloud';
+
+  @override
+  String get trayPauseTts => 'Pause reading aloud';
+
+  @override
+  String get ttsNothingToResume => 'Nothing to resume';
+
+  @override
+  String get ttsTitle => 'Read aloud (TTS)';
+
+  @override
+  String get ttsCardSubtitle => 'Voice source, speed, voices and custom speech';
+
+  @override
+  String get ttsSource => 'Voice source';
+
+  @override
+  String get ttsSourceOnline => 'Online';
+
+  @override
+  String get ttsSourceSystem => 'System';
+
+  @override
+  String get ttsSourceCustom => 'Custom';
+
+  @override
+  String get ttsSourceOnlineHint =>
+      'Natural online voices, no key needed; switches voice for Chinese, Japanese and Korean. The text is sent to the online speech service, and it fails without a network.';
+
+  @override
+  String get ttsSourceSystemHint =>
+      'Uses the speech engine on this device. The text is not sent online; the matching voice data must be installed.';
+
+  @override
+  String get ttsSourceCustomHint =>
+      'Uses the SSML speech service you enter. Its address, voice and key are included in WebDAV sync and full backups.';
+
+  @override
+  String get ttsKeepPlaying => 'Keep reading after leaving the reader';
+
+  @override
+  String get ttsKeepPlayingOn =>
+      'Reading continues after you leave the reader. The floating bar is hidden; use the system media controls.';
+
+  @override
+  String get ttsKeepPlayingOff => 'Reading stops when you leave the reader.';
+
+  @override
+  String get ttsRate => 'Speed';
+
+  @override
+  String get ttsOnlineVoices => 'Online voices';
+
+  @override
+  String get ttsOnlineVoicesHint =>
+      'One voice per text language, chosen automatically by default.';
+
+  @override
+  String get ttsEngine => 'Speech engine';
+
+  @override
+  String get ttsNoVoiceList =>
+      'No system voices were found. The system default will be used.';
+
+  @override
+  String get ttsVoiceAuto => 'Automatic';
+
+  @override
+  String get ttsVoiceFemale => 'female';
+
+  @override
+  String get ttsVoiceMale => 'male';
+
+  @override
+  String get ttsLangChinese => 'Chinese';
+
+  @override
+  String get ttsLangJapanese => 'Japanese';
+
+  @override
+  String get ttsLangKorean => 'Korean';
+
+  @override
+  String get ttsLangOther => 'English / other';
+
+  @override
+  String get ttsCustomTitle => 'Custom SSML speech';
+
+  @override
+  String get ttsCustomHint =>
+      'All fields below, including the address, key and voice, are saved on this device and included in WebDAV sync and full backups.';
+
+  @override
+  String get ttsCustomEndpoint => 'Service address (HTTPS)';
+
+  @override
+  String get ttsCustomVoiceId => 'Voice ID';
+
+  @override
+  String get ttsCustomLocale => 'Language / locale';
+
+  @override
+  String get ttsCustomName => 'Display name';
+
+  @override
+  String get ttsCustomAuth => 'Authentication';
+
+  @override
+  String get ttsCustomAuthNone => 'None';
+
+  @override
+  String get ttsCustomAuthAzure =>
+      'Azure speech key (Ocp-Apim-Subscription-Key)';
+
+  @override
+  String get ttsCustomKey => 'Access key';
+
+  @override
+  String get ttsCustomFormat => 'Audio format';
+
+  @override
+  String get ttsCustomReady => 'Status: ready to read the current chapter';
+
+  @override
+  String get ttsCustomIncomplete => 'Status: setup incomplete';
+
+  @override
+  String get ttsLoadingVoice => 'Loading voice…';
+
+  @override
+  String get ttsOverlayTitle => 'System TTS overlay';
+
+  @override
+  String get ttsOverlayHint =>
+      'Show TTS controls over the system desktop. Off by default; requires overlay permission.';
+
+  @override
+  String get ttsPlay => 'Play';
+
+  @override
+  String get ttsPause => 'Pause';
+
+  @override
+  String get ttsStop => 'Stop';
+
+  @override
+  String get ttsStart => 'Read aloud';
+
+  @override
+  String get ttsStopReading => 'Stop reading aloud';
+
+  @override
+  String get ttsLongPressHint => 'Long press for read-aloud settings';
+
+  @override
+  String get ttsSlower => 'Slower';
+
+  @override
+  String get ttsFaster => 'Faster';
+
+  @override
+  String get ttsPreviousSegment => 'Previous';
+
+  @override
+  String get ttsNextSegment => 'Next';
+
+  @override
+  String get ttsPlaying => 'Playing';
+
+  @override
+  String get ttsPaused => 'Paused';
+
+  @override
+  String get ttsDefaultTitle => 'Masiro read aloud';
+
+  @override
+  String get ttsChannelHint => 'Read-aloud playback controls';
+
+  @override
+  String get ttsChapterUnavailable => 'This chapter can\'t be read aloud yet';
+
+  @override
+  String get ttsNoText => 'This chapter has nothing to read aloud';
+
+  @override
+  String get ttsUnsupported =>
+      'Reading aloud is not supported on this platform';
+
+  @override
+  String get ttsVoiceMissingTitle => 'Voice data missing';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return 'The system has no voice data for $languages. Reading may be silent or wrong.';
+  }
+
+  @override
+  String get ttsVoiceMissingHint =>
+      'Install voice data in the system text-to-speech settings, or switch to online voices in the read-aloud settings.';
+
+  @override
+  String get ttsVoiceMissingContinue => 'Read anyway';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => 'System speech settings';
+
+  @override
+  String get ttsVoiceMissingOpenApp => 'Read-aloud settings';
+
+  @override
+  String get ttsErrorNoText => 'This passage has no readable text';
+
+  @override
+  String get ttsErrorOnlineData => 'The online voice returned invalid data';
+
+  @override
+  String get ttsErrorOnlineLoad => 'Could not load the online voice';
+
+  @override
+  String get ttsErrorTooLong =>
+      'The audio for this passage is too large to cache';
+
+  @override
+  String get ttsErrorOnlineCut =>
+      'The online voice stopped early. Check your network and try again';
+
+  @override
+  String get ttsErrorOnlineConnect =>
+      'Could not reach the online voice. Check your network and try again';
+
+  @override
+  String get ttsErrorSystemNoAudio => 'The system voice produced no audio';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return 'System voice failed: $detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak =>
+      'The Linux system voice needs espeak-ng or espeak';
+
+  @override
+  String get ttsErrorCustomHttps => 'The custom TTS address must use HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => 'Custom TTS needs a voice and a language';
+
+  @override
+  String get ttsErrorCustomKey => 'Custom TTS needs an access key';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return 'The custom speech service returned HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio =>
+      'The custom speech service returned no audio';
+
+  @override
+  String get ttsErrorCustomTimeout => 'The custom speech service timed out';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return 'The custom speech service failed: $detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup =>
+      'Set the custom TTS address, voice and language first';
+
+  @override
+  String get closeWindowTitle => 'Close Masiro';
+
+  @override
+  String get closeWindowMessage => 'Choose what closing the window does.';
+
+  @override
+  String get closeWindowRemember => 'Remember my choice';
+
+  @override
+  String get closeWindowMinimize => 'Minimize to tray';
+
+  @override
+  String get closeWindowExit => 'Quit';
+
+  @override
+  String get closeBehaviorTitle => 'When closing the window';
+
+  @override
+  String get closeBehaviorAsk => 'Ask every time';
+
+  @override
+  String get closeBehaviorMinimize => 'Remembered: minimize to tray';
+
+  @override
+  String get closeBehaviorExit => 'Remembered: quit';
+
+  @override
+  String get closeBehaviorResetDone => 'You will be asked every time again';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV sync';
+
+  @override
+  String get desktopSyncing => 'WebDAV syncing';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV syncing: uploading';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV syncing: downloading';
+
+  @override
+  String get desktopDownloadTitle => 'Offline download';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get readerChapterList => 'Chapters';
+
+  @override
+  String get readerSearchInChapter => 'Search in chapter';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return 'Created $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get readerLikeFailed => 'Could not like. Check your login or network';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return 'Link copied: $link';
+  }
+
+  @override
+  String get rewardAmountInvalid => 'Enter a whole number above 0';
+
+  @override
+  String get usageGuide => 'User Guide';
+
+  @override
+  String get changelog => 'Changelog';
+
+  @override
+  String get downloadsActive => 'Downloading';
+
+  @override
+  String get downloadsNoActive => 'No novels are downloading';
+
+  @override
+  String get downloadsNoFinished => 'No downloaded novels yet';
+
+  @override
+  String get downloadStatusRunning => 'Downloading';
+
+  @override
+  String get downloadStatusFailed => 'Download failed';
+
+  @override
+  String get downloadFailedHint => 'Download failed. Tap Resume to retry';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get downloadDelete => 'Delete download';
+
+  @override
+  String get downloadNotFound => 'Download record not found';
+
+  @override
+  String get downloadNoChapters => 'No chapters downloaded yet';
+
+  @override
+  String get downloadTextAndImages => 'Text + images';
+
+  @override
+  String get downloadTextOnly => 'Text only';
+
+  @override
+  String get downloadNotDownloaded => 'Not downloaded';
+
+  @override
+  String get placeholderText => 'text';
+
+  @override
+  String get emojiTabTieba => 'Tieba';
+
+  @override
+  String get emojiTabSina => 'Sina';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get gachaFailed => 'Gacha failed';
+
+  @override
+  String get gachaFailedRetry => 'Gacha failed. Try again later';
+
+  @override
+  String get gachaResult => 'Gacha result';
+
+  @override
+  String get gachaDone => 'Draw complete';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get notice => 'Notice';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get gachaPool => 'Gacha pool';
+
+  @override
+  String get gachaNoPool => 'No gacha pools';
+
+  @override
+  String get gachaDrawTen => '10x draw';
+
+  @override
+  String get gachaDrawHundred => '100x draw';
+
+  @override
+  String get gachaDrawOne => 'single draw';
+
+  @override
+  String get gachaRecentRecords => 'Recent gacha records';
+
+  @override
+  String get wishingRecentRecords => 'Recent wish records';
+
+  @override
+  String get wishingRecords => 'Wish records';
+
+  @override
+  String get gachaRecords => 'Gacha records';
+
+  @override
+  String get wishingOffer => 'Offer coins';
+
+  @override
+  String get wishingCoinCount => 'Coins to offer (0-10)';
+
+  @override
+  String get wishingCoinHint => 'None by default, up to 10 coins';
+
+  @override
+  String get wishingCoinInvalid => 'The offering must be between 0 and 10';
+
+  @override
+  String get wishingFailed => 'Wish failed';
+
+  @override
+  String get wishingFailedRetry => 'Wish failed. Try again later';
+
+  @override
+  String get wishingResult => 'Wish result';
+
+  @override
+  String get wishingPool => 'Wishing pond';
+
+  @override
+  String get wishing => 'Wish';
+
+  @override
+  String get fortuneGreatBlessing => 'Great blessing';
+
+  @override
+  String get fortuneBlessing => 'Blessing';
+
+  @override
+  String get fortuneFutureBlessing => 'Future blessing';
+
+  @override
+  String get fortuneSmallBlessing => 'Small blessing';
+
+  @override
+  String get fortuneFutureSmallBlessing => 'Future small blessing';
+
+  @override
+  String get fortuneCurse => 'Curse';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get buyFailed => 'Purchase failed';
+
+  @override
+  String get buySuccess => 'Purchased';
+
+  @override
+  String get buyFailedRetry => 'Purchase failed. Try again later';
+
+  @override
+  String get shopEmpty => 'No items found';
+
+  @override
+  String get shopItemName => 'Item name';
+
+  @override
+  String get historyPlayRecords => 'Play history';
+
+  @override
+  String get historyNoPlayRecords => 'No play history';
+
+  @override
+  String get profileSettings => 'Profile settings';
+
+  @override
+  String get siteFeatures => 'Site features';
+
+  @override
+  String get downloadChapters => 'Download chapters';
+
+  @override
+  String get downloadContent => 'Content:';
+
+  @override
+  String get downloadNoneAvailable => 'No chapters available to download';
+
+  @override
+  String get downloadStart => 'Start download';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get blockedThisNovel => 'This novel is blocked';
+
+  @override
+  String get blockedHint => 'Unblock it to view it again.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get downloadAdded => 'Added to downloads';
+
+  @override
+  String get downloadAlreadyDone => 'These chapters are already downloaded';
+
+  @override
+  String get downloadAddFailed => 'Could not add to downloads';
+
+  @override
+  String get rankingEmpty => 'No ranking data';
+
+  @override
+  String get rewardTaxFormula => '1 + 1% × principal';
+
+  @override
+  String get blockList => 'Block list';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get blockListEmpty => 'No blocked novels yet';
+
+  @override
+  String get unknownAuthor => 'Unknown author';
+
+  @override
+  String get cacheCardHint => 'See what each cache uses and clear it as needed';
+
+  @override
+  String get cacheDatabase => 'Database (shelf/progress)';
+
+  @override
+  String get cacheNotClearable => 'Can\'t be cleared';
+
+  @override
+  String get uiFont => 'Interface font';
+
+  @override
+  String get uiFontUseReader => 'Use the custom reading font';
+
+  @override
+  String get uiFontImported => 'Imported interface font';
+
+  @override
+  String get uiFontNoReaderFont => '(No reading font imported yet)';
+
+  @override
+  String get uiFontImport => 'Import an interface font file (.ttf / .otf)';
+
+  @override
+  String get uiFontRemove => 'Delete the imported interface font';
+
+  @override
+  String get itemMegaphone => 'Megaphone';
+
+  @override
+  String get userId => 'User ID';
+
+  @override
+  String get messageContent => 'Message';
+
+  @override
+  String get itemRename => 'Rename';
+
+  @override
+  String get itemNewName => 'New name';
+
+  @override
+  String get itemCurseTarget => 'User ID to curse';
+
+  @override
+  String get itemBuyNovelId => 'Novel ID to buy';
+
+  @override
+  String get novelIdLabel => 'Novel ID';
+
+  @override
+  String get itemMysteryBox => 'Mysterious gift box';
+
+  @override
+  String get webBack => 'Go back';
+
+  @override
+  String get webForward => 'Go forward';
+
+  @override
+  String get webOpenInBrowser => 'Open in browser';
+
+  @override
+  String get forumStatusLoading => 'Loading forum status…';
+
+  @override
+  String get forumInfoFailed => 'Could not load the forum';
+
+  @override
+  String get actionFailed => 'Action failed';
+
+  @override
+  String get collected => 'Collected';
+
+  @override
+  String get uncollected => 'Removed from collection';
+
+  @override
+  String get collectStatusLoading => 'Loading collection status…';
+
+  @override
+  String get collectStatusFailed => 'Could not load collection status';
+
+  @override
+  String get blockThisNovel => 'Block this novel';
+
+  @override
+  String get blockFailed => 'Could not block';
+
+  @override
+  String get noUpdates => 'No updates';
+
+  @override
+  String get allNovels => 'All novels';
+
+  @override
+  String get lightNovels => 'Light novels';
+
+  @override
+  String get rankingNovel => 'Novel ranking';
+
+  @override
+  String get rankingForum => 'Forum ranking';
+
+  @override
+  String get rankingTranslator => 'Translator ranking';
+
+  @override
+  String get rankingAuthor => 'Author ranking';
+
+  @override
+  String get rankingIdol => 'Idol ranking';
+
+  @override
+  String get rankingTycoon => 'Tycoon ranking';
+
+  @override
+  String get rankingNegative => 'Debtor ranking';
+
+  @override
+  String get rankingBattle => 'Battle ranking';
+
+  @override
+  String get shopItems => 'Item shop';
+
+  @override
+  String get shopStyles => 'Style shop';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String get timeYesterday => 'yesterday';
+
+  @override
+  String get uploadFailed => 'Upload failed';
+
+  @override
+  String get notLoggedIn => 'Not logged in, or the session has expired';
+
+  @override
+  String get ratingTooLong => 'Too many characters';
+
+  @override
+  String get ratingNoPermission => 'Insufficient permission';
+
+  @override
+  String get ratingNoBalance => 'Insufficient balance';
+
+  @override
+  String get ratingTooLarge => 'The amount is too large';
+
+  @override
+  String get ratingDailyLimit => 'Daily limit exceeded';
+
+  @override
+  String get ratingUnknown => 'Unknown error';
+
+  @override
+  String get filterOrderCollections => 'Sort by collections';
+
+  @override
+  String get filterOrderWords => 'Sort by length';
+
+  @override
+  String get filterOrderUpdated => 'Sort by update time';
+
+  @override
+  String get tokenLikeFailed =>
+      'Could not get a like token. Please reopen the page';
+
+  @override
+  String get tokenCommentFailed =>
+      'Could not get a comment token. Please reopen the page';
+
+  @override
+  String get tokenUploadFailed => 'Could not get an upload token';
+
+  @override
+  String get avatarNotSaved => 'The avatar was not saved. Please try again';
+
+  @override
+  String get avatarSaveUnconfirmed =>
+      'Could not confirm the avatar was saved. Please try again';
+
+  @override
+  String get backupInvalidFormat => 'Invalid backup format';
+
+  @override
+  String get backupWrongPassword => 'Wrong password or corrupted data';
+
+  @override
+  String get novelIndex => 'Works index';
+
+  @override
+  String get updateInstallRejected =>
+      'The system did not accept the install request';
+
+  @override
+  String get updateNoApp => 'No app can open this file';
+
+  @override
+  String get updateOpenUnsupported =>
+      'Opening files is not supported on this platform';
+
+  @override
+  String get loginDiagnostics => 'Login diagnostics';
+
+  @override
+  String get copyAndClose => 'Copy and close';
+
+  @override
+  String get cacheBackgroundImages => 'Background images';
+
+  @override
+  String get cacheFonts => 'Font cache';
+
+  @override
+  String downloadProgress(Object done, Object total) {
+    return '$done/$total chapters downloaded';
+  }
+
+  @override
+  String downloadCurrent(Object title) {
+    return 'Current: $title';
+  }
+
+  @override
+  String downloadDeleteConfirm(Object title) {
+    return 'Delete \"$title\" with its downloaded chapters and images?';
+  }
+
+  @override
+  String chapterFallback(Object id) {
+    return 'Chapter $id';
+  }
+
+  @override
+  String gachaConfirm(Object coins, Object draw) {
+    return 'Spend $coins coins on this draw ($draw)?';
+  }
+
+  @override
+  String buyConfirm(Object name, Object price, Object quantity) {
+    return 'Buy \"$name\"?\nQuantity: $quantity  Price: $price';
+  }
+
+  @override
+  String shopBalance(Object balance) {
+    return 'Balance: $balance';
+  }
+
+  @override
+  String shopMemo(Object memo) {
+    return 'Seller note: $memo';
+  }
+
+  @override
+  String shopItemInfo(Object price, Object quantity) {
+    return 'Quantity: $quantity  Price: $price';
+  }
+
+  @override
+  String downloadSelected(Object selected, Object total) {
+    return '$selected/$total chapters selected';
+  }
+
+  @override
+  String blockedNovelTitle(Object title) {
+    return '\"$title\" is blocked';
+  }
+
+  @override
+  String blockListCount(Object count) {
+    return 'Blocked novels: $count';
+  }
+
+  @override
+  String unblockedCount(Object count) {
+    return 'Unblocked novels: $count';
+  }
+
+  @override
+  String unblockCount(Object count) {
+    return 'Unblock ($count)';
+  }
+
+  @override
+  String blockedNovelDone(Object title) {
+    return 'Blocked \"$title\"';
+  }
+
+  @override
+  String timeMinutesAgo(Object count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(Object count) {
+    return '$count h ago';
+  }
+
+  @override
+  String timeDaysAgo(Object count) {
+    return '$count d ago';
+  }
+
+  @override
+  String timeMonthsAgo(Object count) {
+    return '$count mo ago';
+  }
+
+  @override
+  String timeYearsAgo(Object count) {
+    return '$count y ago';
+  }
+
+  @override
+  String downloadNotificationOne(Object title) {
+    return 'Downloading \"$title\"';
+  }
+
+  @override
+  String downloadNotificationMany(Object count) {
+    return 'Downloading $count novels';
+  }
+
+  @override
+  String historyUntitledAnnouncement(Object id) {
+    return 'Announcement $id';
+  }
+
+  @override
+  String historyUntitledForum(Object id) {
+    return 'Forum $id';
+  }
+
+  @override
+  String historyUntitledPost(Object id) {
+    return 'Post $id';
+  }
+
+  @override
+  String autostartWriteFailed(Object detail) {
+    return 'Could not write the Windows startup entry: $detail';
+  }
+
+  @override
+  String waitSeconds(Object seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String paidCost(Object cost) {
+    return 'Paid $cost';
+  }
+
+  @override
+  String daysCount(Object days) {
+    return '$days d';
+  }
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get postsLoadFailed => 'Could not load posts.';
+
+  @override
+  String get followed => 'Followed.';
+
+  @override
+  String get unfollowed => 'Unfollowed.';
+
+  @override
+  String get userActionFailed => 'Action failed.';
+
+  @override
+  String get tipSent => 'Tip sent.';
+
+  @override
+  String get tipFailed => 'Tip failed.';
+
+  @override
+  String get badges => 'Badges';
+
+  @override
+  String get posts => 'Posts';
+
+  @override
+  String get profileFollowing => 'Following';
+
+  @override
+  String get profileBooks => 'Books';
+
+  @override
+  String get noBadges => 'No badges';
+
+  @override
+  String get exp => 'EXP';
+
+  @override
+  String get profileDays => 'Days';
+
+  @override
+  String get tip => 'Tip';
+
+  @override
+  String get unfollow => 'Unfollow';
+
+  @override
+  String get followUser => 'Follow';
+
+  @override
+  String get noPosts => 'No posts';
+
+  @override
+  String get noMorePosts => 'No more posts';
+
+  @override
+  String get tapToLoadMore => 'Load more';
+
+  @override
+  String get noUsers => 'No users';
+
+  @override
+  String get noBooks => 'No books';
+
+  @override
+  String get translatedNovels => 'Translated novels';
+
+  @override
+  String get originalNovels => 'Original novels';
+
+  @override
+  String get imageUnreadable => 'Could not read this image.';
+
+  @override
+  String get cropFailed => 'Cropping failed. Please try again.';
+
+  @override
+  String get cropAvatar => 'Crop avatar';
+
+  @override
+  String get cropDone => 'Done';
+
+  @override
+  String get cropHint =>
+      'Drag to position, pinch or scroll to zoom. The circle is the avatar area.';
+
+  @override
+  String get avatarUploadFailed =>
+      'Could not upload the avatar. Please try again.';
+
+  @override
+  String get avatarSaveFailed => 'Could not save the avatar. Please try again.';
+
+  @override
+  String get profileNameHint =>
+      'Username and name are managed by the site. The app can currently only change your avatar.';
+
+  @override
+  String get changeAvatar => 'Change avatar';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get avatarPickFirst => 'Pick and crop a new avatar before submitting.';
+
+  @override
+  String get messageField => 'Message';
+
+  @override
+  String get systemNotices => 'System notices';
+
+  @override
+  String get noUnreadMessages => 'No unread messages';
+
+  @override
+  String get noMessages => 'No messages';
+
+  @override
+  String get noMoreMessages => 'No more messages';
+
+  @override
+  String get markedAllAsRead => 'Marked all as read';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get unreadOnly => 'Unread only';
+
+  @override
+  String get briefLinkNoWebView =>
+      'This build has no WebView. In-app link opening is unavailable; please install the WebView build.';
+
+  @override
+  String get includeFontsInBackup => 'Include fonts in backup';
+
+  @override
+  String get backupFontsOmitted => 'Fonts are omitted when unchecked';
+
+  @override
+  String get accent => 'Accent';
+
+  @override
+  String get customColor => 'Custom color';
+
+  @override
+  String get restartToApply => 'Restart the app to apply this change';
+
+  @override
+  String get hdsNavTitle => 'HarmonyOS immersive navigation bar';
+
+  @override
+  String get hdsNavHint =>
+      'Use the native floating HarmonyOS tab bar with immersive light\nRequires HarmonyOS 6.1.0+ (API 23+); restart to apply';
+
+  @override
+  String get loginPageFailed =>
+      'Could not load the login page. Please try again.';
+
+  @override
+  String get loginNoCookies =>
+      'No login cookies were found. Please finish signing in first.';
+
+  @override
+  String get loginSaveFailed => 'Could not save your login. Please try again.';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get saveLogin => 'Save login';
+
+  @override
+  String get loginFieldsEmpty => 'Enter your username and password';
+
+  @override
+  String get loginFormMissing => 'Login form was not found. Please try again.';
+
+  @override
+  String get loginInitFailed =>
+      'Could not initialize the login browser. Please try again.';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get networkErrorPleaseTryAgain => 'Network error. Please try again.';
+
+  @override
+  String get enterYourEmail => 'Enter your email.';
+
+  @override
+  String get invalidEmailAddress => 'Invalid email address.';
+
+  @override
+  String get verificationTimeout => 'Verification timed out. Please try again.';
+
+  @override
+  String get codeSent => 'Code sent.';
+
+  @override
+  String get couldNotSendTheCode => 'Could not send the code.';
+
+  @override
+  String get enterYourAccount => 'Enter your account.';
+
+  @override
+  String get fillInAllFields => 'Fill in all fields.';
+
+  @override
+  String get passwordMismatch => 'The passwords do not match.';
+
+  @override
+  String get registered => 'Registered.';
+
+  @override
+  String get registrationFailed => 'Registration failed.';
+
+  @override
+  String get fillInAllResetFields => 'Fill in all reset fields.';
+
+  @override
+  String get passwordReset => 'Password reset.';
+
+  @override
+  String get passwordResetFailed => 'Password reset failed.';
+
+  @override
+  String get loginTimeout => 'Login timed out. Please try again.';
+
+  @override
+  String get loginCookiesMissing =>
+      'Login succeeded but login cookies were not found. Please try again.';
+
+  @override
+  String get activationCodeOptional => 'Activation code (optional)';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get nickname => 'Nickname';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get activationCode => 'Activation code';
+
+  @override
+  String get getActivationCode => 'Get code';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get verificationCode => 'Code';
+
+  @override
+  String get getVerificationCode => 'Get code';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get goToSignUp => 'Sign up';
+
+  @override
+  String get goToLogin => 'Go to login';
+
+  @override
+  String get verificationReloadFailed =>
+      'Could not reload verification. Please try again.';
+
+  @override
+  String get cloudflareVerification => 'Cloudflare verification';
+
+  @override
+  String get reloadVerification => 'Reload verification';
+
+  @override
+  String get webviewLogin => 'WebView login';
+
+  @override
+  String get noNotes => '(no notes)';
+
+  @override
+  String get failedToLoadChangelog => 'Failed to load changelog';
+
+  @override
+  String get noChangelogYet => 'No changelog yet';
 }

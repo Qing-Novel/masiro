@@ -14,6 +14,7 @@ import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/failure_message.dart';
 import 'package:masiro/misc/image_cache.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
@@ -23,13 +24,6 @@ import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 bool _isChinese(BuildContext context) =>
     Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 /// 个人主页（当前账号或 user_id 指定的用户）。
 ///
@@ -135,7 +129,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     super.initState();
     NovelBlacklistStore.instance.addListener(_onBlacklistChanged);
     unawaited(NovelBlacklistStore.instance.ensureLoaded());
-    _tabController = TabController(length: 4, vsync: this)
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      animationDuration: tabAnimationDuration(context),
+    )
       ..addListener(_onTabChanged);
     _attachController();
     unawaited(_loadCachedProfile());
@@ -188,7 +186,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
     final old = _tabController;
     old.removeListener(_onTabChanged);
-    _tabController = TabController(length: expected, vsync: this)
+    _tabController = TabController(
+      length: expected,
+      vsync: this,
+      animationDuration: tabAnimationDuration(context),
+    )
       ..addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
@@ -498,7 +500,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         setState(() {
           _postsLoading = false;
           _postsError = page.msg ??
-              _localized(context, zh: '加载失败', en: 'Could not load posts.');
+              context.localizations().postsLoadFailed;
         });
         return;
       }
@@ -682,9 +684,9 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     final message = result.msg ??
         (result.ok
             ? (next
-                ? _localized(context, zh: '关注成功！', en: 'Followed.')
-                : _localized(context, zh: '取消关注成功!', en: 'Unfollowed.'))
-            : _localized(context, zh: '操作失败，请重试', en: 'Action failed.'));
+                ? context.localizations().followed
+                : context.localizations().unfollowed)
+            : context.localizations().userActionFailed);
     _showMessage(message);
   }
 
@@ -712,20 +714,20 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     _showMessage(
       result.msg ??
           (result.ok
-              ? _localized(context, zh: '打赏成功！', en: 'Tip sent.')
-              : _localized(context, zh: '打赏失败，请重试', en: 'Tip failed.')),
+              ? context.localizations().tipSent
+              : context.localizations().tipFailed),
     );
   }
 
   String _tabTitle(_UserCenterTab tab) {
     return switch (tab) {
       _UserCenterTab.badges =>
-        _localized(context, zh: '徽章', en: 'Badges'),
-      _UserCenterTab.posts => _localized(context, zh: '帖子', en: 'Posts'),
+        context.localizations().badges,
+      _UserCenterTab.posts => context.localizations().posts,
       _UserCenterTab.follows =>
-        _localized(context, zh: '关注', en: 'Following'),
-      _UserCenterTab.fans => _localized(context, zh: '粉丝', en: 'Fans'),
-      _UserCenterTab.books => _localized(context, zh: '资历', en: 'Books'),
+        context.localizations().profileFollowing,
+      _UserCenterTab.fans => context.localizations().fan,
+      _UserCenterTab.books => context.localizations().profileBooks,
     };
   }
 
@@ -767,7 +769,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
     final badges = profile.badges.where((badge) => !badge.hidden).toList();
     if (badges.isEmpty) {
-      return _buildEmpty(_localized(context, zh: '无', en: 'No badges'));
+      return _buildEmpty(context.localizations().noBadges);
     }
     final scheme = Theme.of(context).colorScheme;
     return ListView(
@@ -952,11 +954,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
 
   String _postTypeLabel(int type) {
     return switch (type) {
-      1 => _localized(context, zh: '杂谈', en: 'Chat'),
-      2 => _localized(context, zh: '水贴', en: 'Off-topic'),
-      3 => _localized(context, zh: '翻译', en: 'Translation'),
-      4 => _localized(context, zh: '撒币', en: 'Giveaway'),
-      _ => _localized(context, zh: '帖子', en: 'Post'),
+      1 => context.localizations().forumTypeChat,
+      2 => context.localizations().forumPostTypeWater,
+      3 => context.localizations().forumTypeTranslation,
+      4 => context.localizations().forumTypeCoin,
+      _ => context.localizations().historyKindPost,
     };
   }
 
@@ -972,21 +974,21 @@ class _UserCenterScreenState extends State<UserCenterScreen>
           '${two(time.hour)}:${two(time.minute)}';
     }
     if (diff.inMinutes < 1) {
-      return '刚刚';
+      return context.localizations().timeJustNow;
     }
     if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}分钟前';
+      return context.localizations().timeMinutesAgo(diff.inMinutes);
     }
     if (diff.inHours < 24) {
-      return '${diff.inHours}小时前';
+      return context.localizations().timeHoursAgo(diff.inHours);
     }
     if (diff.inDays < 30) {
-      return '${diff.inDays}天前';
+      return context.localizations().timeDaysAgo(diff.inDays);
     }
     if (diff.inDays < 365) {
-      return '${diff.inDays ~/ 30}个月前';
+      return context.localizations().timeMonthsAgo(diff.inDays ~/ 30);
     }
-    return '${diff.inDays ~/ 365}年前';
+    return context.localizations().timeYearsAgo(diff.inDays ~/ 365);
   }
 
   Widget _stat(String label, String value) {
@@ -1066,26 +1068,24 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                 alignment: WrapAlignment.center,
                 children: [
                   _stat(
-                    _localized(context, zh: '金币', en: 'Coins'),
+                    context.localizations().coin,
                     '${profile.coinCount}',
                   ),
                   _stat(
-                    _localized(context, zh: '经验值', en: 'EXP'),
+                    context.localizations().exp,
                     profile.expText,
                   ),
                   _stat(
-                    _localized(context, zh: '粉丝', en: 'Fans'),
+                    context.localizations().fan,
                     '${profile.fanCount}',
                   ),
                   _stat(
-                    _localized(context, zh: '帖子', en: 'Posts'),
+                    context.localizations().posts,
                     '${profile.postCount}',
                   ),
                   _stat(
-                    _localized(context, zh: '资历', en: 'Days'),
-                    _isChinese(context)
-                        ? '${profile.days}天'
-                        : '${profile.days} d',
+                    context.localizations().profileDays,
+                    context.localizations().daysCount(profile.days),
                   ),
                 ],
               ),
@@ -1100,7 +1100,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                       onPressed: () => _tipUser(profile),
                       icon: const Icon(Icons.paid_outlined),
                       label: Text(
-                        _localized(context, zh: '打钱', en: 'Tip'),
+                        context.localizations().tip,
                       ),
                     ),
                     OutlinedButton.icon(
@@ -1114,8 +1114,8 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                       ),
                       label: Text(
                         profile.isFollowing
-                            ? _localized(context, zh: '取消关注', en: 'Unfollow')
-                            : _localized(context, zh: '+关注', en: 'Follow'),
+                            ? context.localizations().unfollow
+                            : context.localizations().followUser,
                       ),
                     ),
                   ],
@@ -1139,7 +1139,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onRetry,
-              child: Text(_localized(context, zh: '重试', en: 'Retry')),
+              child: Text(context.localizations().webDavRetry),
             ),
           ],
         ),
@@ -1164,10 +1164,10 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       return _buildError(_postsError!, () => _loadPosts(reset: true));
     }
     if (_postsLoaded && _posts.isEmpty && _postsNoMore) {
-      return _buildEmpty(_localized(context, zh: '无', en: 'No posts'));
+      return _buildEmpty(context.localizations().noPosts);
     }
     if (_posts.isEmpty && !_postsLoading) {
-      return _buildEmpty(_localized(context, zh: '无', en: 'No posts'));
+      return _buildEmpty(context.localizations().noPosts);
     }
 
     final itemCount = _posts.length + 1;
@@ -1203,7 +1203,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
             ),
             TextButton(
               onPressed: () => _loadPosts(),
-              child: Text(_localized(context, zh: '重试', en: 'Retry')),
+              child: Text(context.localizations().webDavRetry),
             ),
           ],
         ),
@@ -1214,7 +1214,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
-            _localized(context, zh: '已经没有更多了', en: 'No more posts'),
+            context.localizations().noMorePosts,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
@@ -1226,7 +1226,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         child: TextButton(
           onPressed: _loadPosts,
           child: Text(
-            _localized(context, zh: '点击加载更多', en: 'Load more'),
+            context.localizations().tapToLoadMore,
           ),
         ),
       ),
@@ -1259,7 +1259,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        _localized(context, zh: '精华', en: 'Featured'),
+                        context.localizations().forumRefinement,
                         style: TextStyle(
                           fontSize: 11,
                           color: scheme.onErrorContainer,
@@ -1302,11 +1302,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                 children: [
                   if (post.cost > 0)
                     Text(
-                      _localized(
-                        context,
-                        zh: '付费 ${post.cost}',
-                        en: 'Paid ${post.cost}',
-                      ),
+                      context.localizations().paidCost(post.cost),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   const Spacer(),
@@ -1347,7 +1343,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       return _buildError(error, onRetry);
     }
     if (users.isEmpty) {
-      return _buildEmpty(_localized(context, zh: '无', en: 'No users'));
+      return _buildEmpty(context.localizations().noUsers);
     }
     return ListView.separated(
       physics: widget.embedded ? null : const AlwaysScrollableScrollPhysics(),
@@ -1386,7 +1382,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
     final books = _books;
     if (books == null || books.isEmpty) {
-      return _buildEmpty(_localized(context, zh: '无', en: 'No books'));
+      return _buildEmpty(context.localizations().noBooks);
     }
     final children = <Widget>[];
     void addSection(String title, List<UserCenterBook> items) {
@@ -1426,11 +1422,11 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
 
     addSection(
-      _localized(context, zh: '翻译小说', en: 'Translated novels'),
+      context.localizations().translatedNovels,
       books.translated,
     );
     addSection(
-      _localized(context, zh: '原创小说', en: 'Original novels'),
+      context.localizations().originalNovels,
       books.original,
     );
     return ListView(
@@ -1479,7 +1475,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
             ? const Center(child: AppLoadingIndicator())
             : _buildError(
                 _error ??
-                    _localized(context, zh: '加载失败', en: 'Load failed'),
+                    context.localizations().easyRefreshFooterFailedText,
                 _loadProfile,
               );
       }
@@ -1509,7 +1505,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(_localized(context, zh: '个人主页', en: 'Profile')),
+        title: Text(context.localizations().profile),
         actions: [
           if (profile?.isSelf ?? false) ...[
             IconButton(
@@ -1523,7 +1519,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
               icon: const Icon(Icons.assignment_outlined),
             ),
             IconButton(
-              tooltip: _localized(context, zh: '个人设置', en: 'Profile settings'),
+              tooltip: context.localizations().profileSettings,
               onPressed: _openSettings,
               icon: const Icon(Icons.settings_outlined),
             ),
@@ -1536,7 +1532,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                 ? const Center(child: AppLoadingIndicator())
                 : _buildError(
                     _error ??
-                        _localized(context, zh: '加载失败', en: 'Load failed'),
+                        context.localizations().easyRefreshFooterFailedText,
                     _loadProfile,
                   ))
             : EasyRefresh(

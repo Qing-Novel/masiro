@@ -3,14 +3,21 @@ import 'dart:async';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/data/network/failure_mapper.dart';
 import 'package:masiro/data/network/ranking_parser.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/ranking_category.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
+import 'package:masiro/misc/home_quick_menu.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/ui/widgets/error_message.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 排行榜原生页面。
 class RankingScreen extends StatefulWidget {
@@ -99,6 +106,7 @@ class _RankingScreenState extends State<RankingScreen>
     }
     old?.dispose();
     final controller = TabController(
+      animationDuration: tabAnimationDuration(context),
       length: page.tabs.length,
       initialIndex: _tabIndex.clamp(0, page.tabs.length - 1),
       vsync: this,
@@ -119,14 +127,19 @@ class _RankingScreenState extends State<RankingScreen>
     final page = _page;
     final controller = _tabController;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.label)),
+      appBar: AppBar(title: Text(
+          siteFeatureLabel(
+            context.localizations(),
+            '${widget.category.name}Ranking',
+          ),
+        ),),
       body: SafeArea(
         top: false,
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: AppLoadingIndicator())
             : page == null || controller == null
                 ? _ErrorView(
-                    message: _error?.toString() ?? '排行榜加载失败',
+                    failure: toFailure(_error ?? StateError('empty')),
                     onRetry: () {
                       setState(() {
                         _loading = true;
@@ -201,10 +214,10 @@ class _RankingTabView extends StatelessWidget {
         onRefresh: onRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
+          children: [
             SizedBox(
               height: 280,
-              child: Center(child: Text('暂无排行数据')),
+              child: Center(child: Text(context.localizations().rankingEmpty)),
             ),
           ],
         ),
@@ -344,9 +357,9 @@ void _openTarget(BuildContext context, String href) {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.failure, required this.onRetry});
 
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
   @override
@@ -355,9 +368,8 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          OutlinedButton(onPressed: onRetry, child: const Text('重试')),
+          ErrorMessage(failure: failure),
+          OutlinedButton(onPressed: onRetry, child: Text(context.localizations().retry)),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -11,20 +12,25 @@ import 'package:masiro/data/repository/model/read_position.dart';
 import 'package:masiro/data/repository/model/reader_direction.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/debug_tools.dart';
+import 'package:masiro/misc/line_step.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/reader_paper.dart';
 import 'package:masiro/misc/render.dart';
+import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/tts/tts_content.dart';
 import 'package:masiro/ui/screens/reader/boundary_pull.dart';
 import 'package:masiro/ui/screens/reader/chapter_paginator.dart';
 import 'package:masiro/ui/screens/reader/corner_peel.dart';
-import 'package:masiro/ui/screens/reader/line_step_scroll.dart';
 import 'package:masiro/ui/screens/reader/page_edge_shadow.dart';
 import 'package:masiro/ui/screens/reader/reader_image_gesture.dart';
 import 'package:masiro/ui/screens/reader/ruby_text.dart';
+import 'package:masiro/ui/screens/reader/vertical_text.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
+
+/// 直排时给页面顶栏、底栏各留的高度。
+const double _verticalBarInset = 24;
 
 class ChapterContentHorizontal extends StatefulWidget {
   final ChapterContent content;
@@ -98,6 +104,13 @@ class ChapterContentHorizontal extends StatefulWidget {
   /// 翻页时要靠它把不透明背景对齐到整屏。
   final EdgeInsets pageSafeInsets;
 
+  /// 文字直排：列的顺序跟随 [direction]，分页时宽高互换。
+  final bool verticalWriting;
+
+  /// 正文之后的章末评论区：最后一页剩下的空白够就接在正文后面，
+  /// 不够才多出一页。多出的那页不计入页码和阅读位置。
+  final Widget? tailPage;
+
   const ChapterContentHorizontal({
     super.key,
     required this.content,
@@ -117,6 +130,8 @@ class ChapterContentHorizontal extends StatefulWidget {
     this.pageTopBar,
     this.pageBottomBarBuilder,
     this.pageSafeInsets = EdgeInsets.zero,
+    this.verticalWriting = false,
+    this.tailPage,
     this.openAtEnd = false,
     this.restoreToken = 0,
     this.showOriginalBlank = false,
@@ -145,6 +160,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
   double _lastLineHeight = 0;
   String? _lastFontFamily;
   EdgeInsets? _lastPadding;
+  bool _lastVertical = false;
   int _currentPage = 0;
   bool _switching = false;
 
@@ -301,8 +317,8 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     // 换字号后原地重排会在「非首页」时把第 1 页排坏（字超出/半页空白）。
     // 这里直接丢弃分页状态，等同「退出重进」的重新排版。
     // 以「调节前当前页的第一句话」为锚点，重排后让它仍落在新页上
-    final keep = _pages.isNotEmpty && _currentPage < _pages.length
-        ? _firstOfPage(_pages[_currentPage])
+    final keep = _pages.isNotEmpty
+        ? _firstOfPage(_pages[_contentPage])
         : _pendingAnchor;
     _pull.reset();
     setState(() {
@@ -365,6 +381,18 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
         oldWidget.ttsHighlightColor != widget.ttsHighlightColor) {
       _pageBodyCache.clear();
     }
+    // 在评论页上关闭评论区：回到正文最后一页。
+    if (widget.tailPage == null &&
+        _pages.isNotEmpty &&
+        _currentPage >= _pages.length) {
+      _currentPage = _pages.length - 1;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = _controller;
+        if (mounted && controller != null && controller.hasClients) {
+          controller.jumpToPage(_currentPage);
+        }
+      });
+    }
     // GlobalKey 会让 State 在章节切换时被复用：内容变了必须丢弃旧分页，
     // 否则会拿上一章的页片段去截取新章节的文本（RangeError / 灰块）。
     if (!identical(oldWidget.content, widget.content) ||
@@ -402,7 +430,34 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     super.dispose();
   }
 
-  int get _itemCount => _pages.length;
+  int get _itemCount =>
+      _pages.length + (widget.tailPage == null || _tailInline ? 0 : 1);
+
+  static const _tailGap = 12.0;
+
+  /// 正文可用的高度（直排时是宽度），分页时记下。
+  double _pageExtent = 0;
+
+  /// 最后一页正文之后剩下的空白。
+  double get _tailRoom =>
+      _pages.isEmpty ? 0 : _pageExtent - _pages.last.used - _tailGap;
+
+  /// 剩下的空白放得下标题和一两条评论时，评论区接在最后一页正文后面。
+  bool get _tailInline {
+    // 直排时评论在正文旁边，手机上只剩窄窄一条，要求低一些。
+    final minRoom = widget.verticalWriting ? 200 : 240;
+    if (widget.tailPage == null || _pages.isEmpty || _tailRoom < minRoom) {
+      return false;
+    }
+    final elements = widget.content.elements;
+    final index = _pages.last.anchor.elementIndex;
+    final first = index < elements.length ? elements[index] : null;
+    // 卷名页居中显示，后面不接评论。
+    return !(first is HeadingContent && first.ownPage);
+  }
+
+  /// 正文的最后一页；停在评论页时，阅读位置仍算在这里。
+  int get _contentPage => _currentPage.clamp(0, _pages.length - 1);
 
   /// 拖动进度条时跳到指定页（传入的是内容页下标，从 0 开始）。
   void seekToPage(int index) {
@@ -522,7 +577,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
   /// 取一页的第一行（页面锚点）：重排后用它保证页首那句话不变。
   /// 当前页的页首位置（方向切换时用这个当锚点，避免用到别处遗留的旧位置）。
   ReadPosition? currentPagePosition() {
-    if (_pages.isEmpty || _currentPage >= _pages.length) {
+    if (_pages.isEmpty) {
       return null;
     }
     // 没翻页且在「居中排版」页上：返回排版时用的锚点，
@@ -531,7 +586,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     if (center != null && _pageCenterAnchorIndex == _currentPage) {
       return center;
     }
-    return _firstOfPage(_pages[_currentPage]);
+    return _firstOfPage(_pages[_contentPage]);
   }
 
   ReadPosition _firstOfPage(ReaderPage page) {
@@ -659,6 +714,11 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
   }
 
   void _onPageChanged(int index) {
+    if (index == _pages.length && widget.tailPage != null) {
+      _currentPage = index;
+      widget.onPageSettled?.call(index, _pages.length);
+      return;
+    }
     if (index < 0 || index >= _pages.length) {
       return;
     }
@@ -771,7 +831,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     _edgePageTurn.value = edge;
     final base = (controller.page ?? 0).round();
     final target = base + (next ? 1 : -1);
-    if (target < 0 || target >= _pages.length) {
+    if (target < 0 || target >= _itemCount) {
       _keyTurnInFlight = false;
       _keyTurnToken++;
       _pull.startTap(
@@ -803,12 +863,22 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     );
   }
 
+  /// 点在左右翻页区时是否翻到下一页；中间区域返回 null。
+  ///
+  /// 从右往左读时下一页在左边，与滑动、方向键一致。
+  bool? _tapTurnsNext(double dx, double width) {
+    final ratio = dx / width;
+    if (ratio >= 0.3 && ratio <= 0.7) {
+      return null;
+    }
+    return (ratio > 0.7) != widget.direction.isRightToLeft;
+  }
+
   void _handleTap(Offset localPosition, double width) {
     _suppressStableAnchor = false;
     if (_switching) {
       return;
     }
-    final ratio = localPosition.dx / width;
     final hasSearchHighlight = widget.searchHighlightActive;
     if (hasSearchHighlight) {
       // 搜索高亮：点击正文先清高亮。左右翻页区继续翻页；中间/非翻页区
@@ -819,14 +889,10 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     if (controller == null) {
       return;
     }
-    if (ratio < 0.3) {
+    final next = _tapTurnsNext(localPosition.dx, width);
+    if (next != null) {
       widget.onUserBrowse?.call();
-      turnPage(false, edge: true);
-      return;
-    }
-    if (ratio > 0.7) {
-      widget.onUserBrowse?.call();
-      turnPage(true, edge: true);
+      turnPage(next, edge: true);
       return;
     }
     if (!hasSearchHighlight) {
@@ -840,11 +906,9 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     if (_switching || _lastWidth <= 0) {
       return;
     }
-    final ratio = localPosition.dx / _lastWidth;
-    if (ratio < 0.3) {
-      turnPage(false, edge: true);
-    } else if (ratio > 0.7) {
-      turnPage(true, edge: true);
+    final next = _tapTurnsNext(localPosition.dx, _lastWidth);
+    if (next != null) {
+      turnPage(next, edge: true);
     }
   }
 
@@ -922,18 +986,36 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
         );
         final effectiveFontSize = style.fontSize!;
         // 列宽取整：可用宽度裁到整数个汉字，零头左右平分 → 满行左右边界对齐。
-        final column = cjkColumn(style, size.width - padding.horizontal);
-        final contentWidth = column.width;
-        final paperPadding = EdgeInsets.only(
-          left: padding.left + column.inset,
-          right: padding.right + column.inset,
-          top: padding.top,
-          bottom: padding.bottom,
+        final vertical = widget.verticalWriting;
+        // 直排的列会顶到页面自带的顶栏/底栏，上下各让出一条。
+        final barTop =
+            vertical && widget.pageTopBar != null ? _verticalBarInset : 0.0;
+        final barBottom = vertical && widget.pageBottomBarBuilder != null
+            ? _verticalBarInset
+            : 0.0;
+        final column = cjkColumn(
+          style,
+          vertical
+              ? size.height - padding.vertical - barTop - barBottom
+              : size.width - padding.horizontal,
         );
+        final paperPadding = EdgeInsets.only(
+          left: padding.left + (vertical ? 0 : column.inset),
+          right: padding.right + (vertical ? 0 : column.inset),
+          top: padding.top + barTop + (vertical ? column.inset : 0),
+          bottom: padding.bottom + barBottom + (vertical ? column.inset : 0),
+        );
+        // 用实际渲染的宽度分页，不用取整得到的宽度，避免浮点误差。
+        // 直排时一「行」就是一列，长度是页面高度。
+        final contentWidth = vertical
+            ? size.height - paperPadding.vertical
+            : size.width - paperPadding.horizontal;
         // 首行上方的注音要画在文字上方：留一条等高的空隙（分页高度同步扣掉），
         // 否则第一行的注音会被 ClipRect 裁掉。
         final rubyInset = style.fontSize! * 0.7;
-        final contentHeight = size.height - padding.vertical - rubyInset;
+        final contentHeight = vertical
+            ? size.width - padding.horizontal - rubyInset
+            : size.height - padding.vertical - rubyInset - 28;
 
         if (_pages.isEmpty ||
             _lastSize != size ||
@@ -941,12 +1023,13 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
             _lastLineHeight != widget.lineHeight ||
             _lastFontFamily != activeReaderFontFamily ||
             _lastShowBlank != widget.showOriginalBlank ||
+            _lastVertical != vertical ||
             _lastPadding != padding) {
           // 旋转 / 换字号 / 切换空白开关：以「当前页第一行」为锚点重排，
           // 保证新页的第一句话跟旧页相同（羊皮纸阅读器的做法）。
           final layoutAnchor =
-              _pages.isNotEmpty && _currentPage < _pages.length
-                  ? _firstOfPage(_pages[_currentPage])
+              _pages.isNotEmpty
+                  ? _firstOfPage(_pages[_contentPage])
                   : null;
           // 用户没翻页时，旋转来回都用同一个锚点：
           // 否则竖→横把锚点换成「横屏那一页的首句」，再转回竖屏就漂到别的页。
@@ -967,11 +1050,14 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
           _lastLineHeight = widget.lineHeight;
           _lastFontFamily = activeReaderFontFamily;
           _lastPadding = padding;
+          _lastVertical = vertical;
+          _pageExtent = contentHeight;
           _pages = paginateChapter(
             elements: widget.content.elements,
             style: style,
             width: contentWidth,
-            height: contentHeight - 28,
+            locale: Localizations.maybeLocaleOf(context),
+            height: contentHeight,
             includeBlankText: widget.showOriginalBlank,
             alignToStart: false,
             centerOn: null,
@@ -993,10 +1079,14 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
 
         final rtl = widget.direction.isRightToLeft;
         final instant = _isInstant;
+        _pull.instant = instant;
         final pageView = PageView.builder(
           clipBehavior: Clip.none,
           controller: controller,
           reverse: rtl,
+          // 前后各多放一页，由 _PreparedPage 趁停下时排好；仿真翻页要截取
+          // 整页画面，不预先准备。
+          allowImplicitScrolling: !_isPeelMode,
           physics: _switching || instant
               ? const NeverScrollableScrollPhysics()
               : (_isPeelMode ? _peelPhysics : _boundaryPhysics),
@@ -1030,7 +1120,13 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
               rtl: rtl,
               pageTurn: widget.pageTurn,
               safeInsets: safe,
-              child: content,
+              child: isPeel
+                  ? content
+                  : _PreparedPage(
+                      controller: controller,
+                      index: index,
+                      child: content,
+                    ),
             );
           },
         );
@@ -1123,7 +1219,7 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
                         }
                         return CornerPeelOverlay(
                           controller: controller,
-                          pageCount: _pages.length,
+                          pageCount: _itemCount,
                           rtl: rtl,
                           size: size,
                           paperColor: ReaderPaper.load().surfaceColor(context),
@@ -1210,6 +1306,24 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     EdgeInsets paperPadding,
     double rubyInset,
   ) {
+    if (index >= _pages.length) {
+      // 四周至少留出这么多空白，点空白处仍可翻页；宽屏上不拉满。
+      const margin = 32.0;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          math.max(margin, paperPadding.left),
+          math.max(margin, paperPadding.top),
+          math.max(margin, paperPadding.right),
+          math.max(margin, paperPadding.bottom),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: widget.tailPage,
+          ),
+        ),
+      );
+    }
     if (!identical(_pageBodyCachePages, _pages) ||
         _pageBodyCacheStyle != style ||
         _pageBodyCachePadding != paperPadding ||
@@ -1227,13 +1341,60 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     }
     final body = Padding(
       padding: paperPadding,
-      child: _buildPage(_pages[index], style, rubyInset),
+      // 系统字体缩放已经算进 style。
+      child: MediaQuery.withNoTextScaling(
+        child: _buildPage(_pages[index], style, rubyInset),
+      ),
     );
     if (_pageBodyCache.length >= 8) {
       _pageBodyCache.remove(_pageBodyCache.keys.first);
     }
     _pageBodyCache[index] = body;
     return body;
+  }
+
+  /// 把章末评论区放进最后一页正文剩下的空白里：横排在正文下方，
+  /// 直排在最后一列旁边。
+  Widget _withInlineTail(Widget body, EdgeInsets padding, double rubyInset) {
+    final start = _pages.last.used + rubyInset + _tailGap;
+    final vertical = widget.verticalWriting;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        if (vertical)
+          Positioned(
+            left: _mirroredColumns ? padding.left + start : null,
+            right: _mirroredColumns ? null : padding.right + start,
+            top: padding.top,
+            bottom: padding.bottom,
+            // 宽屏上不拉得太宽。
+            width: math.min(480, _tailRoom),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 楼中楼至少要这么宽才排得下，更窄时整体缩小。
+                final width = math.max(280.0, constraints.maxWidth);
+                return FittedBox(
+                  child: SizedBox(
+                    width: width,
+                    height:
+                        constraints.maxHeight * width / constraints.maxWidth,
+                    child: widget.tailPage,
+                  ),
+                );
+              },
+            ),
+          )
+        else
+          Positioned(
+            left: padding.left,
+            right: padding.right,
+            top: padding.top + start,
+            height: _tailRoom,
+            child: widget.tailPage!,
+          ),
+      ],
+    );
   }
 
   /// 构建一页正文 + 顶/底栏（不含纸张背景）。
@@ -1245,8 +1406,13 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
     EdgeInsets safe, {
     bool includeFooter = true,
   }) {
-    final body = _cachedPageBody(index, style, paperPadding, rubyInset);
-    final showFooter = includeFooter && widget.pageBottomBarBuilder != null;
+    var body = _cachedPageBody(index, style, paperPadding, rubyInset);
+    if (index == _pages.length - 1 && _tailInline) {
+      body = _withInlineTail(body, paperPadding, rubyInset);
+    }
+    final showFooter = includeFooter &&
+        widget.pageBottomBarBuilder != null &&
+        index < _pages.length;
     return widget.pageTopBar == null && !showFooter
         ? body
         : Stack(
@@ -1338,38 +1504,81 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
             );
           }
         }
-        return ClipRect(
-          child: Padding(
-            padding: EdgeInsets.only(top: topInset),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final fragment in page.fragments)
-                  _buildText(fragment, style),
-              ],
-            ),
+        final mirrored = _mirroredColumns;
+        final first = widget.content.elements[page.anchor.elementIndex];
+        final titlePage = first is HeadingContent && first.ownPage;
+        final text = Padding(
+          // 镜像后注音画在行的另一侧，空隙也留到末尾。
+          padding: mirrored
+              ? EdgeInsets.only(bottom: topInset)
+              : EdgeInsets.only(top: topInset),
+          child: Column(
+            // 卷名页居中。
+            mainAxisAlignment: titlePage
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
+            crossAxisAlignment: titlePage
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              if (titlePage) const SizedBox(width: double.infinity),
+              for (final fragment in page.fragments)
+                _buildText(
+                  fragment,
+                  style,
+                  isLast: identical(fragment, page.fragments.last),
+                ),
+            ],
           ),
+        );
+        return ClipRect(
+          child: widget.verticalWriting
+              // 整页顺时针转 90°：行变成从右往左的列，汉字再由 VerticalText 转正。
+              // 单独成层：翻页动画的每一帧只移动图层，不重画几百个字。
+              ? RepaintBoundary(
+                  // 从左往右读时再左右镜像一次，列就从左往右排。
+                  child: Transform.flip(
+                    flipX: mirrored,
+                    child: RotatedBox(quarterTurns: 1, child: text),
+                  ),
+                )
+              : text,
         );
       },
     );
   }
 
-  Widget _buildText(PageFragment fragment, TextStyle style) {
+  /// 直排且从左往右读：列从左往右排。
+  bool get _mirroredColumns =>
+      widget.verticalWriting && !widget.direction.isRightToLeft;
+
+  Widget _buildText(
+    PageFragment fragment,
+    TextStyle style, {
+    required bool isLast,
+  }) {
     final element = widget.content.elements[fragment.elementIndex];
     // 标题块整段渲染（字号层级由 chapterHeadingStyle 决定）。
     if (element is HeadingContent) {
       final ttsRanges = widget.ttsHighlights?[fragment.elementIndex];
       final headingStyle = chapterHeadingStyle(style, element.level);
-      final heading = Text(
-        element.text,
+      final span = TextSpan(
+        // 与分页量高一致，也做简繁转换。
+        text: ZhConversion.convert(element.text),
         style: ttsRanges != null && ttsRanges.isNotEmpty
             ? headingStyle.copyWith(
                 backgroundColor: widget.ttsHighlightColor,
               )
             : headingStyle,
       );
+      final heading = widget.verticalWriting
+          ? VerticalText(span: span, mirrored: _mirroredColumns)
+          : Text.rich(span);
       return Padding(
-        padding: EdgeInsets.only(bottom: chapterHeadingGap(headingStyle)),
+        padding: EdgeInsets.only(
+          // 标题落在页尾时，间距留给下一页，不撑出本页。
+          bottom: isLast ? 0 : chapterHeadingGap(headingStyle),
+        ),
         child: widget.onTtsTapPosition == null
             ? heading
             : GestureDetector(
@@ -1396,7 +1605,173 @@ class ChapterContentHorizontalState extends State<ChapterContentHorizontal>
       ttsRanges: widget.ttsHighlights?[fragment.elementIndex],
       ttsHighlightColor: widget.ttsHighlightColor,
       onTtsTapPosition: widget.onTtsTapPosition,
+      vertical: widget.verticalWriting,
+      mirrored: _mirroredColumns,
     );
+  }
+}
+
+/// 前后页趁停下时先排好。
+///
+/// 排一页直排文字要几十毫秒，留到翻页动画的第一帧才做就会顿一下。
+/// 看不见时先占位，停下来以后再逐页放入；已经看得见就立刻放入。
+class _PreparedPage extends StatefulWidget {
+  final PageController controller;
+  final int index;
+  final Widget child;
+
+  const _PreparedPage({
+    required this.controller,
+    required this.index,
+    required this.child,
+  });
+
+  @override
+  State<_PreparedPage> createState() => _PreparedPageState();
+}
+
+class _PreparedPageState extends State<_PreparedPage> {
+  static const _idle = Duration(milliseconds: 120);
+
+  final _registrar = _PageSelectionRegistrar();
+  Widget? _shown;
+  Timer? _timer;
+
+  double get _distance {
+    final controller = widget.controller;
+    // 首次布局途中还没有滚动范围，此时只会用到初始页。
+    if (controller.positions.length != 1 ||
+        !controller.position.hasContentDimensions) {
+      return (controller.initialPage - widget.index).toDouble();
+    }
+    return (controller.page ?? controller.initialPage.toDouble()) -
+        widget.index;
+  }
+
+  bool get _visible => _distance.abs() < 0.999;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onScroll);
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(_PreparedPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onScroll);
+      widget.controller.addListener(_onScroll);
+    }
+    _refresh();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _registrar.parent = SelectionContainer.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.controller.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (_visible) {
+      _shown = widget.child;
+      _registrar.active = true;
+    }
+    _schedule();
+  }
+
+  void _onScroll() {
+    if (_visible && !identical(_shown, widget.child)) {
+      setState(() => _shown = widget.child);
+    }
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    if (_visible && _registrar.active) {
+      return;
+    }
+    // 先准备下一页，再准备上一页，不挤在同一帧。
+    _timer = Timer(_distance > 0 ? _idle * 2 : _idle, () {
+      _registrar.active = _visible;
+      if (!identical(_shown, widget.child)) {
+        setState(() => _shown = widget.child);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SelectionRegistrarScope(
+      registrar: _registrar,
+      child: _shown ?? const SizedBox.expand(),
+    );
+  }
+}
+
+/// 只把看得见的页交给外层的选区，否则「全选」会选到前后页的文字。
+class _PageSelectionRegistrar implements SelectionRegistrar {
+  final _selectables = <Selectable>{};
+  SelectionRegistrar? _parent;
+  var _active = false;
+
+  set parent(SelectionRegistrar? value) {
+    if (identical(value, _parent)) {
+      return;
+    }
+    _detach();
+    _parent = value;
+    _attach();
+  }
+
+  bool get active => _active;
+  set active(bool value) {
+    if (value == _active) {
+      return;
+    }
+    _detach();
+    _active = value;
+    _attach();
+  }
+
+  void _attach() {
+    if (_active) {
+      for (final selectable in _selectables) {
+        _parent?.add(selectable);
+      }
+    }
+  }
+
+  void _detach() {
+    if (_active) {
+      for (final selectable in _selectables) {
+        _parent?.remove(selectable);
+      }
+    }
+  }
+
+  @override
+  void add(Selectable selectable) {
+    _selectables.add(selectable);
+    if (_active) {
+      _parent?.add(selectable);
+    }
+  }
+
+  @override
+  void remove(Selectable selectable) {
+    if (_selectables.remove(selectable) && _active) {
+      _parent?.remove(selectable);
+    }
   }
 }
 
@@ -1408,7 +1783,7 @@ double _lastTurnDelta = -9;
 /// 注意：页面本身是透明的（背景由 ReaderBackground 统一绘制），
 /// 所以动画过程中两页会重叠成「字叠字」。因此翻页时给每页铺一层纸张色，
 /// 动画结束再恢复透明；不能用 BoxShadow，否则会在透明页上留下黑色阴影。
-class _TurnAnimatedPage extends StatelessWidget {
+class _TurnAnimatedPage extends StatefulWidget {
   final PageController controller;
   final int index;
   final double width;
@@ -1429,6 +1804,15 @@ class _TurnAnimatedPage extends StatelessWidget {
   });
 
   @override
+  State<_TurnAnimatedPage> createState() => _TurnAnimatedPageState();
+}
+
+class _TurnAnimatedPageState extends State<_TurnAnimatedPage> {
+  /// 翻页一开始外层结构就会变（加上位移、淡出等）。用固定的 key 让正文
+  /// 整块搬过去，否则旧页会被拆掉重排一次，和新页挤在同一帧里。
+  final _contentKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ReaderPageTurn>(
       valueListenable: readerPageTurnNotifier,
@@ -1437,6 +1821,8 @@ class _TurnAnimatedPage extends StatelessWidget {
   }
 
   Widget _buildWithMode(BuildContext context, ReaderPageTurn mode) {
+    final _TurnAnimatedPage(:controller, :index, :width, :rtl, :safeInsets) =
+        widget;
     return AnimatedBuilder(
       animation: controller,
       builder: (context, child) {
@@ -1567,7 +1953,7 @@ class _TurnAnimatedPage extends StatelessWidget {
             return content;
         }
       },
-      child: child,
+      child: KeyedSubtree(key: _contentKey, child: widget.child),
     );
   }
 }

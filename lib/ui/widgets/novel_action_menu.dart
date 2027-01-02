@@ -6,9 +6,11 @@ import 'package:masiro/data/repository/collection_store.dart';
 import 'package:masiro/data/repository/home_widget_service.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/haptic.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 小说卡片长按菜单：收藏 / 屏蔽。
 Future<void> showNovelActionMenu(
@@ -59,11 +61,11 @@ Future<void> showNovelActionMenu(
                       width: 24,
                       height: 24,
                       child: collection.isLoading
-                          ? const CircularProgressIndicator(strokeWidth: 2)
+                          ? const AppLoadingIndicator(strokeWidth: 2)
                           : const Icon(Icons.error_outline_rounded),
                     ),
                     title: Text(
-                      collection.isLoading ? '读取收藏状态…' : '读取收藏状态失败',
+                      collection.isLoading ? context.localizations().collectStatusLoading : context.localizations().collectStatusFailed,
                     ),
                     enabled: false,
                   )
@@ -74,14 +76,14 @@ Future<void> showNovelActionMenu(
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
                     ),
-                    title: Text(collected ? '取消收藏' : '收藏'),
+                    title: Text(collected ? context.localizations().uncollect : context.localizations().collect),
                     onTap: () => Navigator.of(
                       sheetContext,
                     ).pop(_NovelAction.favorite),
                   ),
                 ListTile(
                   leading: const Icon(Icons.block_rounded),
-                  title: const Text('屏蔽这本小说'),
+                  title: Text(context.localizations().blockThisNovel),
                   onTap: () => Navigator.of(sheetContext).pop(_NovelAction.block),
                 ),
               ],
@@ -101,7 +103,7 @@ Future<void> showNovelActionMenu(
       if (!context.mounted) {
         return;
       }
-      (ok ? (wasCollected ? '已取消收藏' : '已收藏') : '操作失败').toast();
+      (ok ? (wasCollected ? context.localizations().uncollected : context.localizations().collected) : context.localizations().actionFailed).toast();
     case _NovelAction.block:
       final ok = await NovelBlacklistStore.instance.block(
         novelId: novelId,
@@ -113,12 +115,12 @@ Future<void> showNovelActionMenu(
         return;
       }
       if (!ok) {
-        '屏蔽失败'.toast();
+        context.localizations().blockFailed.toast();
         return;
       }
       HomeWidgetService.instance.scheduleUpdate();
       await showUndoToast(
-        message: '已屏蔽《$title》',
+        message: context.localizations().blockedNovelDone(title),
         onUndo: () async {
           await NovelBlacklistStore.instance.unblock(novelId);
           HomeWidgetService.instance.scheduleUpdate();

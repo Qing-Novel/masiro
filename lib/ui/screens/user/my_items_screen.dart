@@ -7,6 +7,7 @@ import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/l10n/app_localizations.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
@@ -121,21 +122,21 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
     final result = await showDialog<(String, String)>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('小喇叭'),
+        title: Text(context.localizations().itemMegaphone),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: userIdController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: '用户 ID'),
+              decoration: InputDecoration(labelText: context.localizations().userId),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: noticeController,
               maxLines: 4,
               maxLength: 140,
-              decoration: const InputDecoration(labelText: '消息内容'),
+              decoration: InputDecoration(labelText: context.localizations().messageContent),
             ),
           ],
         ),
@@ -167,7 +168,7 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
     var notice = '';
     switch (item.type) {
       case 3:
-        name = await _promptText(title: '改名', label: '新名称') ?? '';
+        name = await _promptText(title: context.localizations().itemRename, label: context.localizations().itemNewName) ?? '';
         if (name.isEmpty || !mounted) {
           return;
         }
@@ -175,12 +176,12 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
       case 8:
       case 12:
       case 13:
-        objId = await _promptText(title: '诅咒对象用户ID', label: '用户 ID') ?? '';
+        objId = await _promptText(title: context.localizations().itemCurseTarget, label: context.localizations().userId) ?? '';
         if (objId.isEmpty || !mounted) {
           return;
         }
       case 11:
-        objId = await _promptText(title: '购买小说ID', label: '小说 ID') ?? '';
+        objId = await _promptText(title: context.localizations().itemBuyNovelId, label: context.localizations().novelIdLabel) ?? '';
         if (objId.isEmpty || !mounted) {
           return;
         }
@@ -192,7 +193,7 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
           return;
         }
       case 15:
-        objId = await _promptText(title: '神秘的礼物箱', label: '用户 ID') ?? '';
+        objId = await _promptText(title: context.localizations().itemMysteryBox, label: context.localizations().userId) ?? '';
         if (objId.isEmpty || !mounted) {
           return;
         }
@@ -245,7 +246,7 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('神秘的礼物箱'),
+          title: Text(context.localizations().itemMysteryBox),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 400),
             child: SingleChildScrollView(child: HtmlWidget(html)),
@@ -304,6 +305,7 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
     final localizations = context.localizations();
     final page = _page;
     return DefaultTabController(
+      animationDuration: tabAnimationDuration(context),
       length: page?.tabs.length ?? 1,
       child: Scaffold(
         appBar: AppBar(

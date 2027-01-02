@@ -4,6 +4,7 @@ import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/ui/screens/reader/bar_swipe.dart';
 import 'package:masiro/ui/screens/reader/reader_progress.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
 
 const Duration _duration = Duration(milliseconds: 300);
 const Curve _curve = Curves.easeOutCubic;
@@ -31,6 +32,9 @@ class BottomBar extends StatelessWidget {
   final int pageIndex;
   final int pageCount;
   final bool showProgress;
+
+  /// 从右往左翻页时，进度条也从右往左走。
+  final bool rightToLeft;
   final ValueChanged<int> onSeek;
   final VoidCallback onChapterListClicked;
 
@@ -58,6 +62,7 @@ class BottomBar extends StatelessWidget {
     required this.pageIndex,
     required this.pageCount,
     required this.showProgress,
+    this.rightToLeft = false,
     required this.onSeek,
     required this.onChapterListClicked,
   });
@@ -158,6 +163,7 @@ class BottomBar extends StatelessWidget {
                 child: _ProgressRow(
                   pageIndex: pageIndex,
                   pageCount: pageCount,
+                  rightToLeft: rightToLeft,
                   onSeek: onSeek,
                 ),
               ),
@@ -204,9 +210,11 @@ class BottomBar extends StatelessWidget {
 class _ProgressRow extends StatelessWidget {
   final int pageIndex;
   final int pageCount;
+  final bool rightToLeft;
   final ValueChanged<int> onSeek;
 
   const _ProgressRow({
+    required this.rightToLeft,
     required this.pageIndex,
     required this.pageCount,
     required this.onSeek,
@@ -219,14 +227,27 @@ class _ProgressRow extends StatelessWidget {
     final ratio = total <= 1 ? 0.0 : pageIndex / (total - 1);
 
     return Row(
+      textDirection: rightToLeft ? TextDirection.rtl : TextDirection.ltr,
       children: [
         const SizedBox(width: 16),
         Expanded(
-          child: ReaderProgressBar(
-            ratio: ratio,
-            dotCount: total.clamp(0, 48),
-            onChanged: (value) => onSeek((value * (total - 1)).round()),
-            onChangeEnd: (value) => onSeek((value * (total - 1)).round()),
+          child: KeyboardControl(
+            onAdjust: (forward) {
+              // forward 表示按的是向右的方向键。
+              final step = forward != rightToLeft ? 1 : -1;
+              onSeek((pageIndex + step).clamp(0, total - 1));
+              return true;
+            },
+            // 点击坐标会跟着镜像换算，进度条内部不用区分方向。
+            child: Transform.flip(
+              flipX: rightToLeft,
+              child: ReaderProgressBar(
+                ratio: ratio,
+                dotCount: total.clamp(0, 48),
+                onChanged: (value) => onSeek((value * (total - 1)).round()),
+                onChangeEnd: (value) => onSeek((value * (total - 1)).round()),
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -273,7 +294,7 @@ class _ChapterRow extends StatelessWidget {
         ),
         // 只有这个按钮会打开章节列表。
         IconButton(
-          tooltip: '章节列表',
+          tooltip: context.localizations().readerChapterList,
           visualDensity: VisualDensity.compact,
           iconSize: 22,
           onPressed: onChapterListClicked,

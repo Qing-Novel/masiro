@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/render.dart';
+import 'package:masiro/ui/screens/reader/vertical_text.dart';
 
 /// 阅读正文文字：自动把 http(s) URL 变成可点击链接，同时保留注音。
 class LinkedRubyText extends StatefulWidget {
@@ -31,10 +33,33 @@ class LinkedRubyText extends StatefulWidget {
     this.ttsRanges,
     this.ttsHighlightColor,
     this.onTtsTapPosition,
+    this.vertical = false,
+    this.mirrored = false,
   });
+
+  /// 指针是否按在链接上。
+  static bool ownsPointer(int pointer) =>
+      _LinkTapRecognizer._pointer == pointer;
+
+  /// 直排：外层已经转了 90°，这里把汉字转正。
+  final bool vertical;
+
+  /// 见 [VerticalText.mirrored]。
+  final bool mirrored;
 
   @override
   State<LinkedRubyText> createState() => _LinkedRubyTextState();
+}
+
+/// 记下落在链接上的指针，阅读页据此不把它当成翻页或呼出顶栏的点击。
+class _LinkTapRecognizer extends TapGestureRecognizer {
+  static int? _pointer;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _pointer = event.pointer;
+    super.addAllowedPointer(event);
+  }
 }
 
 class _LinkedRubyTextState extends State<LinkedRubyText> {
@@ -42,7 +67,7 @@ class _LinkedRubyTextState extends State<LinkedRubyText> {
 
   TapGestureRecognizer _recognizerFor(String url) {
     return _recognizers.putIfAbsent(url, () {
-      final recognizer = TapGestureRecognizer();
+      final recognizer = _LinkTapRecognizer();
       recognizer.onTap = () => openMasiroContentLink(context, url);
       return recognizer;
     });
@@ -58,8 +83,7 @@ class _LinkedRubyTextState extends State<LinkedRubyText> {
 
   @override
   Widget build(BuildContext context) {
-    final content = RubyText(
-      span: chapterTextSpan(
+    final span = chapterTextSpan(
         widget.element,
         widget.style,
         start: widget.start,
@@ -70,15 +94,24 @@ class _LinkedRubyTextState extends State<LinkedRubyText> {
         searchHighlightColor: widget.searchHighlightColor,
         ttsRanges: widget.ttsRanges,
         ttsHighlightColor: widget.ttsHighlightColor,
-      ),
-      rubies: rubyRunsFor(
-        widget.element,
-        start: widget.start,
-        end: widget.end,
-      ),
-      noteStyle: rubyNoteStyle(widget.style),
-      baseFontSize: widget.style.fontSize ?? 16,
     );
+    final rubies = rubyRunsFor(
+      widget.element,
+      start: widget.start,
+      end: widget.end,
+    );
+    final content = widget.vertical
+        ? VerticalText(
+            span: span,
+            rubies: rubies,
+            mirrored: widget.mirrored,
+          )
+        : RubyText(
+            span: span,
+            rubies: rubies,
+            noteStyle: rubyNoteStyle(widget.style),
+            baseFontSize: widget.style.fontSize ?? 16,
+          );
     final onTap = widget.onTtsTapPosition;
     if (onTap == null) return content;
     return LayoutBuilder(
@@ -200,6 +233,7 @@ class _RubyPainter extends CustomPainter {
     )..layout(maxWidth: maxWidth);
     final metrics = layout.computeLineMetrics();
     if (metrics.isEmpty) {
+      layout.dispose();
       return;
     }
     // 用「行首字符」定位注音属于哪一行：鸿蒙上 getBoxesForSelection 的
@@ -243,7 +277,9 @@ class _RubyPainter extends CustomPainter {
       // 标注底边放在基线往上 0.98em：与文字顶留出一点空隙。
       final dy = baseline - baseFontSize * 0.98 - note.height;
       note.paint(canvas, Offset(dx, dy));
+      note.dispose();
     }
+    layout.dispose();
   }
 
   TextPainter _layoutNote(String text, TextStyle style) {
@@ -267,5 +303,11 @@ class _RubyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RubyPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _RubyPainter oldDelegate) =>
+      oldDelegate.span != span ||
+      !listEquals(oldDelegate.rubies, rubies) ||
+      oldDelegate.noteStyle != noteStyle ||
+      oldDelegate.width != width ||
+      oldDelegate.baseFontSize != baseFontSize ||
+      oldDelegate.textScaler != textScaler;
 }

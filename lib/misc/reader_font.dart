@@ -10,6 +10,7 @@ import 'package:masiro/data/repository/app_configuration_repository.dart';
 import 'package:masiro/data/repository/model/reader_direction.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -143,13 +144,18 @@ double effectiveReaderFontSize(BuildContext context, int storedSize) {
 }
 
 /// 阅读正文样式：上下滚动与左右翻页共用，保证两种模式排版一致。
+///
+/// 系统字体缩放直接算进字号：分页量高用的 TextPainter 不会自动缩放，
+/// 渲染时再放大就会比量出来的高，文字超出页面。
+/// 因此正文要放在 [MediaQuery.withNoTextScaling] 里渲染。
 TextStyle readerTextStyle(
   BuildContext context, {
   required int fontSize,
   double lineHeight = readerDefaultLineHeight,
 }) {
   return DefaultTextStyle.of(context).style.copyWith(
-        fontSize: effectiveReaderFontSize(context, fontSize),
+        fontSize: MediaQuery.textScalerOf(context)
+            .scale(effectiveReaderFontSize(context, fontSize)),
         height: lineHeight,
         fontFamily: activeReaderFontFamily,
       );
@@ -267,8 +273,8 @@ Future<({Uint8List bytes, String name})?> pickFontFile() async {
     }
   }
   final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(label: '字体', extensions: ['ttf', 'otf']),
+    acceptedTypeGroups: [
+      XTypeGroup(label: currentLocalizations().readerFont, extensions: const ['ttf', 'otf']),
     ],
   );
   if (file == null) {

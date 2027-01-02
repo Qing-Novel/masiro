@@ -19,22 +19,13 @@ import 'package:masiro/misc/failure_message.dart';
 import 'package:masiro/misc/image_cache.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/masiro_link_target.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/time_ago.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
-
-bool _isChinese(BuildContext context) =>
-    Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 /// 消息中心：小说更新 / 系统消息 / 回复。
 class NoticeCenterScreen extends StatefulWidget {
@@ -74,6 +65,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
+      animationDuration: tabAnimationDuration(context),
       length: _tabs.length,
       vsync: this,
       initialIndex: _tabs.indexOf(widget.initialTab),
@@ -628,7 +620,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
         'url': uri.toString(),
         'title': item.title.isNotEmpty
             ? item.title
-            : _localized(context, zh: '消息', en: 'Message'),
+            : context.localizations().messageField,
       },
     );
   }
@@ -772,7 +764,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
         RoutePath.webView,
         extra: {
           'url': uri.toString(),
-          'title': _localized(context, zh: '消息', en: 'Message'),
+          'title': context.localizations().messageField,
         },
       );
       return;
@@ -793,10 +785,10 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
   String _tabLabel(NoticeTab tab) {
     return switch (tab) {
       NoticeTab.novelUpdate =>
-        _localized(context, zh: '小说更新', en: 'Novel updates'),
+        context.localizations().noticePushNovelUpdate,
       NoticeTab.system =>
-        _localized(context, zh: '系统消息', en: 'System notices'),
-      NoticeTab.reply => _localized(context, zh: '回复', en: 'Replies'),
+        context.localizations().systemNotices,
+      NoticeTab.reply => context.localizations().noticePushReply,
     };
   }
 
@@ -860,8 +852,8 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
         ? data.items.where((item) => !item.isRead).toList(growable: false)
         : data.items;
     final emptyText = _onlyUnread
-        ? _localized(context, zh: '没有未读消息', en: 'No unread messages')
-        : _localized(context, zh: '暂无消息', en: 'No messages');
+        ? context.localizations().noUnreadMessages
+        : context.localizations().noMessages;
     return EasyRefresh(
       controller: _controllerFor(tab),
       header: classicHeader(context),
@@ -913,11 +905,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
                   padding: const EdgeInsets.all(18),
                   child: Center(
                     child: Text(
-                      _localized(
-                        context,
-                        zh: '没有更多了',
-                        en: 'No more messages',
-                      ),
+                      context.localizations().noMoreMessages,
                     ),
                   ),
                 );
@@ -1097,7 +1085,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
         data.items[index] = data.items[index].copyWith(isRead: true);
       }
     });
-    _localized(context, zh: '已全部标为已读', en: 'Marked all as read').toast();
+    context.localizations().markedAllAsRead.toast();
   }
 
   Widget _buildError(String message, VoidCallback onRetry) {
@@ -1111,7 +1099,7 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onRetry,
-              child: Text(_localized(context, zh: '重试', en: 'Retry')),
+              child: Text(context.localizations().webDavRetry),
             ),
           ],
         ),
@@ -1127,18 +1115,18 @@ class _NoticeCenterScreenState extends State<NoticeCenterScreen>
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(_localized(context, zh: '消息', en: 'Messages')),
+        title: Text(context.localizations().messages),
         actions: [
           if (_tabController.index == 0 && _hasUnreadNovelUpdates)
             IconButton(
-              tooltip: _localized(context, zh: '全部已读', en: 'Mark all read'),
+              tooltip: context.localizations().markAllRead,
               onPressed: _markAllNovelRead,
               icon: const Icon(Icons.done_all_rounded),
             ),
           IconButton(
             tooltip: _onlyUnread
-                ? _localized(context, zh: '显示全部', en: 'Show all')
-                : _localized(context, zh: '只看未读', en: 'Unread only'),
+                ? context.localizations().showAll
+                : context.localizations().unreadOnly,
             onPressed: () {
               setState(() => _onlyUnread = !_onlyUnread);
               if (_onlyUnread) {

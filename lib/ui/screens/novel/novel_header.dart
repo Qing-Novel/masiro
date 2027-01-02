@@ -1,18 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masiro/bloc/global/app_theme_cubit.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:masiro/data/network/failure_mapper.dart';
+import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
+import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/approximate_count.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/context.dart';
-import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/failure_message.dart';
+import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/linkified_text.dart';
 
 class NovelHeader extends StatefulWidget {
+  final int novelId;
   final NovelDetailHeader header;
 
   /// 上次读到的章节名，为空时不显示。
@@ -23,6 +33,7 @@ class NovelHeader extends StatefulWidget {
 
   const NovelHeader({
     super.key,
+    required this.novelId,
     required this.header,
     this.lastReadChapterTitle,
     this.onCoverBackground = false,
@@ -34,6 +45,9 @@ class NovelHeader extends StatefulWidget {
 
 class _NovelHeaderState extends State<NovelHeader> {
   final GlobalKey _infoKey = GlobalKey();
+
+  /// 显示详细数字；默认只显示大概（如「281万」）。
+  bool _exactNumbers = false;
 
   /// 右侧信息块的实际高度：宽屏时让封面按比例长到同样高。
   double? _infoHeight;
@@ -54,53 +68,60 @@ class _NovelHeaderState extends State<NovelHeader> {
     });
   }
 
-  Widget _metaLine(
-    BuildContext context, {
-    required String label,
-    required List<String> values,
-    required bool centered,
-    required String titlePrefix,
-    String? author,
-    bool translator = false,
-    required TextStyle? textStyle,
-    required Color linkColor,
-  }) {
-    final cleanValues = values.where((value) => value.trim().isNotEmpty).toList();
-    if (cleanValues.isEmpty) {
-      return Text(
-        '$label: -',
-        style: textStyle,
-        textAlign: centered ? TextAlign.center : TextAlign.start,
-      );
-    }
-    return Wrap(
-      alignment: centered ? WrapAlignment.center : WrapAlignment.start,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('$label: ', style: textStyle),
-        for (var i = 0; i < cleanValues.length; i++) ...[
-          if (i > 0) Text(', ', style: textStyle),
-          InkWell(
-            onTap: () {
-              final targetTitle = '$titlePrefix: ${cleanValues[i]}';
-              final query = <String, String>{'title': targetTitle};
-              if (translator) {
-                query['translator'] = cleanValues[i];
-              } else if (author != null) {
-                query['author'] = cleanValues[i];
-              }
-              context.push(
-                Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),
-              );
-            },
-            child: Text(
-              cleanValues[i],
-              style: textStyle?.copyWith(color: linkColor),
-            ),
-          ),
-        ],
-      ],
+  /// 点作者、译者：列出这个人的作品。按站点的原名查，标题才跟随简繁设置。
+  void _openPersonNovels(String name, {required bool translator}) {
+    final localizations = context.localizations();
+    final label = translator ? localizations.translator : localizations.author;
+    context.push(
+      Uri(
+        path: RoutePath.novelIndex,
+        queryParameters: {
+          'title': '$label: ${ZhConversion.convert(name)}',
+          translator ? 'translator' : 'author': name,
+        },
+      ).toString(),
     );
+  }
+
+  bool _findingUser = false;
+
+  /// 长按作者、译者：进用户主页。站点多半只给名字，要先按名字找到用户。
+  Future<void> _openUserPage(String name, String url) async {
+    if (_findingUser) {
+      return;
+    }
+    final location = url.isEmpty
+        ? null
+        : masiroLinkTargetFromUrl(absoluteMasiroUrl(url))?.location;
+    if (location != null && location.startsWith('${RoutePath.userCenter}?')) {
+      unawaited(context.push(location));
+      return;
+    }
+    _findingUser = true;
+    final int? userId;
+    try {
+      userId = await getIt<MasiroRepository>()
+          .findUserIdByName(name, novelId: widget.novelId);
+    } catch (error) {
+      // 资历没查到就不能确定是本人，不打开。
+      if (mounted) {
+        toFailure(error).localizedMessage(context.localizations()).toast();
+      }
+      return;
+    } finally {
+      _findingUser = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (userId == null) {
+      context
+          .localizations()
+          .userPageNotFound(ZhConversion.convert(name))
+          .toast();
+      return;
+    }
+    unawaited(context.push('${RoutePath.userCenter}?user_id=$userId'));
   }
 
   @override
@@ -116,147 +137,271 @@ class _NovelHeaderState extends State<NovelHeader> {
             displayColor: Colors.white,
           )
         : baseTextTheme;
-    final linkColor = widget.onCoverBackground
-        ? ColorScheme.fromSeed(
-            seedColor: Color(context.read<AppThemeCubit>().state.themeColor),
-            brightness: Brightness.dark,
-          ).primary
-        : Theme.of(context).colorScheme.primary;
     const coverWidth = 160.0;
-    final cover = GestureDetector(
-      onTap: () => context.push(
+    final cover = KeyboardControl(
+      onActivate: () => context.push(
         RoutePath.imageViewer,
         extra: {'url': header.coverImg.toUrl()},
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: CachedImage(
-          url: header.coverImg.toUrl(),
-          fit: BoxFit.cover,
+      child: GestureDetector(
+        onTap: () => context.push(
+          RoutePath.imageViewer,
+          extra: {'url': header.coverImg.toUrl()},
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: CachedImage(
+            url: header.coverImg.toUrl(),
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );
+    // 站点只给原创作品标类型，翻译作品从译者判断。
+    final type = switch (header.type) {
+      '原创' || '原創' => localizations.novelTypeOriginal,
+      '' when header.translators.isNotEmpty => localizations.novelTypeTranslated,
+      final other => zh(other),
+    };
+    final muted = widget.onCoverBackground
+        ? Colors.white70
+        : context.colorScheme().onSurfaceVariant;
     Widget buildInfo({required bool centered}) {
+      final textAlign = centered ? TextAlign.center : TextAlign.start;
+      final wrapAlign = centered ? WrapAlignment.center : WrapAlignment.start;
+      final badges = [
+        if (type.isNotEmpty) type,
+        if (header.status.isNotEmpty) zh(header.status),
+      ];
+      final stats = [
+        (localizations.novelStatComments, header.comments),
+        (localizations.novelStatLikes, header.likes),
+        (localizations.novelStatCollections, header.collections),
+        (localizations.novelStatViews, header.views),
+      ].where((stat) => stat.$2 != null).toList();
+      // 点一下看作品，长按进用户主页。
+      Widget personLink(
+        String name,
+        String url, {
+        required bool translator,
+      }) {
+        final color = widget.onCoverBackground
+            ? Colors.white
+            : context.colorScheme().primary;
+        return InkWell(
+          onTap: () => _openPersonNovels(name, translator: translator),
+          onLongPress: () => unawaited(_openUserPage(name, url)),
+          child: Text(
+            zh(name),
+            textAlign: textAlign,
+            style: textTheme.bodyMedium?.copyWith(
+              color: color,
+              decoration: TextDecoration.underline,
+              decorationColor: color,
+            ),
+          ),
+        );
+      }
+
       final meta = Column(
         crossAxisAlignment:
             centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        spacing: 8,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              zh(header.title),
-              style: textTheme.titleLarge,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
+          Text(
+            zh(header.title),
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+            textAlign: textAlign,
+          ),
+          if (badges.isNotEmpty)
+            Wrap(
+              alignment: wrapAlign,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final badge in badges)
+                  _Badge(badge, onCoverBackground: widget.onCoverBackground),
+              ],
+            ),
+          Wrap(
+            alignment: wrapAlign,
+            children: [
+              Text(
+                '${localizations.author}  ',
+                style: textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+              if (header.author.isEmpty)
+                Text('-', style: textTheme.bodyMedium)
+              else
+                personLink(
+                  header.author,
+                  header.authorUrl,
+                  translator: false,
+                ),
+            ],
+          ),
+          if (header.translators.isNotEmpty)
+            Wrap(
+              alignment: wrapAlign,
+              children: [
+                Text(
+                  '${localizations.translator}  ',
+                  style: textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+                for (final (index, name) in header.translators.indexed) ...[
+                  if (index > 0) Text('、', style: textTheme.bodyMedium),
+                  personLink(
+                    name,
+                    header.translatorUrls.elementAtOrNull(index) ?? '',
+                    translator: true,
+                  ),
+                ],
+              ],
+            ),
+          if (header.tags.isNotEmpty)
+            Wrap(
+              alignment: wrapAlign,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final tag in header.tags)
+                  ActionChip(
+                    label: Text(zh(tag)),
+                    onPressed: () => context.push(
+                      RoutePath.search,
+                      extra: {'tagName': tag},
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                    labelStyle: baseTextTheme.bodySmall,
+                  ),
+              ],
+            ),
+        ],
+      );
+
+      final source = header.originalBook.isNotEmpty
+          ? header.originalBook
+          : header.originalInfo ?? '';
+      final locale = Localizations.localeOf(context);
+      String format(int? value) => value == null
+          ? '-'
+          : _exactNumbers
+              ? NumberFormat.decimalPattern().format(value)
+              : approximateCount(value, locale);
+      // 点一下在大概数字和详细数字之间切换。
+      Widget toggle({required Widget child}) => InkWell(
+            onTap: () => setState(() => _exactNumbers = !_exactNumbers),
+            child: child,
+          );
+      Widget value(String text) => Text(text, style: textTheme.bodyMedium);
+      final rows = <(String, Widget)>[
+        if ((header.updateTitle ?? '').isNotEmpty)
+          (
+            localizations.novelUpdated,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                value(zh(header.updateTitle!)),
+                if ((header.updateTime ?? '').isNotEmpty)
+                  Text(
+                    _withoutSeconds(header.updateTime!),
+                    style: textTheme.bodySmall?.copyWith(color: muted),
+                  ),
+              ],
             ),
           ),
-          _metaLine(
-            context,
-            label: localizations.author,
-            values: <String>[zh(header.author)],
-            centered: centered,
-            titlePrefix: localizations.author,
-            author: zh(header.author),
-            textStyle: textTheme.bodyLarge,
-            linkColor: linkColor,
-          ),
-          _metaLine(
-            context,
-            label: localizations.translator,
-            values: header.translators.map(zh).toList(),
-            centered: centered,
-            titlePrefix: localizations.translator,
-            translator: true,
-            textStyle: textTheme.bodyLarge,
-            linkColor: linkColor,
-          ),
-          Text(
-            '${localizations.status}: ${zh(header.status)}',
-            style: textTheme.bodyLarge,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
-          ),
-          if (header.tags.isNotEmpty)
-            Padding(
-              // 上下留白一致，避免标签块上下间距不一样
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Wrap(
-                alignment:
-                    centered ? WrapAlignment.center : WrapAlignment.start,
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final tag in header.tags)
-                    ActionChip(
-                      label: Text(zh(tag)),
-                      onPressed: () => context.push(
-                        RoutePath.search,
-                        extra: {'tagName': tag},
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      labelStyle: baseTextTheme.bodySmall,
-                    ),
-                ],
+        if (header.words != null || header.chapterCount != null)
+          (
+            localizations.novelLength,
+            toggle(
+              child: value(
+                localizations.novelLengthValue(
+                  format(header.words),
+                  format(header.chapterCount),
+                ),
               ),
             ),
-        ],
-      );
-      final details = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (header.updateTitle != null)
-            Text(
-              '更新: ${header.updateTitle}'
-              '${header.updateTime == null ? '' : ' ${header.updateTime}'}',
-              style: textTheme.bodyLarge,
-            ),
-          if (header.comments != null ||
-              header.likes != null ||
-              header.collections != null ||
-              header.views != null)
-            Text(
-              '热度: '
-              '${header.comments ?? '-'}评论 '
-              '${header.likes ?? '-'}点赞 '
-              '${header.collections ?? '-'}收藏 '
-              '${header.views ?? '-'}阅读',
-              style: textTheme.bodyLarge,
-            ),
-          if (header.words != null || header.chapterCount != null)
-            Text(
-              '字数: ${header.words ?? '-'}字'
-              '共 ${header.chapterCount ?? '-'}话',
-              style: textTheme.bodyLarge,
-            ),
-          if ((header.originalInfo ?? '').isNotEmpty)
+          ),
+        if (source.isNotEmpty)
+          (
+            localizations.novelSource,
             LinkifiedText(
-              zh(header.originalInfo!),
-              style: textTheme.bodyLarge,
+              zh(source),
+              style: textTheme.bodyMedium,
               linkColor: widget.onCoverBackground ? Colors.white : null,
             ),
-          if (lastReadChapterTitle != null)
-            Text(
-              '${localizations.continueReading}: $lastReadChapterTitle',
-              style: textTheme.bodyLarge,
-            ),
-          if (isDesktop)
-            Text(
-              '${localizations.originalBook}: ${header.originalBook}',
-              style: textTheme.bodyLarge,
-            ),
-        ],
-      );
+          ),
+        if (lastReadChapterTitle != null)
+          (localizations.continueReading, value(lastReadChapterTitle)),
+      ];
+
       return SelectionArea(
         key: _infoKey,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 14,
           children: [
-            if (centered)
-              SizedBox(width: double.infinity, child: meta)
-            else
-              meta,
-            // 只有封面下方的标题/作者/翻译/状态/tag 居中，下面的信息保持左对齐。
-            details,
+            // 书名到标签在封面下方时居中，数据和说明保持左对齐。
+            SizedBox(width: double.infinity, child: meta),
+            if (stats.isNotEmpty)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: toggle(
+                  child: Row(
+                  children: [
+                    for (final (label, count) in stats)
+                      Expanded(
+                        child: Column(
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                format(count),
+                                style: textTheme.titleMedium,
+                              ),
+                            ),
+                            Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  textTheme.bodySmall?.copyWith(color: muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                ),
+              ),
+            if (rows.isNotEmpty)
+              Table(
+                columnWidths: const {
+                  0: IntrinsicColumnWidth(),
+                  1: FlexColumnWidth(),
+                },
+                children: [
+                  for (final (label, content) in rows)
+                    TableRow(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16, bottom: 6),
+                          child: Text(
+                            label,
+                            style:
+                                textTheme.bodyMedium?.copyWith(color: muted),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: content,
+                        ),
+                      ],
+                    ),
+                ],
+              ),
           ],
         ),
       );
@@ -306,6 +451,40 @@ class _NovelHeaderState extends State<NovelHeader> {
           ],
         );
       },
+    );
+  }
+}
+
+/// 「2026-11-09 12:17:56」→「2026-11-09 12:17」；其它格式原样返回。
+String _withoutSeconds(String time) =>
+    time.replaceFirstMapped(RegExp(r'(\d{1,2}:\d{2}):\d{2}$'), (m) => m[1]!);
+
+/// 类型、状态的小标签。
+class _Badge extends StatelessWidget {
+  const _Badge(this.text, {required this.onCoverBackground});
+
+  final String text;
+  final bool onCoverBackground;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: onCoverBackground ? Colors.white24 : scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          text,
+          style: context.textTheme().labelMedium?.copyWith(
+                color: onCoverBackground
+                    ? Colors.white
+                    : scheme.onSecondaryContainer,
+              ),
+        ),
+      ),
     );
   }
 }

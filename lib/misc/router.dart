@@ -11,15 +11,18 @@ import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/auth_expired.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/hds_shell_bars_observer.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_paper.dart';
+import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/screens/about/about_screen.dart';
 import 'package:masiro/ui/screens/about/changelog_screen.dart';
 import 'package:masiro/ui/screens/about/usage_guide_screen.dart';
 import 'package:masiro/ui/screens/announcement/announcement_detail_screen.dart';
 import 'package:masiro/ui/screens/announcement/announcement_list_screen.dart';
+import 'package:masiro/ui/screens/cloudflare/cloudflare_verify_screen.dart';
 import 'package:masiro/ui/screens/comments/comments_screen.dart';
 import 'package:masiro/ui/screens/downloads/download_manager_screen.dart';
 import 'package:masiro/ui/screens/downloads/downloaded_novel_screen.dart';
@@ -77,6 +80,7 @@ class RoutePath {
   static const String favorites = '/favorites';
   static const String more = '/more';
   static const String webView = '/web-view';
+  static const String cloudflareVerify = '/cloudflare-verify';
   static const String favoritesSearch = '/favorites-search';
   static const String downloads = '/downloads';
   static const String downloadedNovel = '/downloads/novel';
@@ -217,6 +221,7 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
                         initialTtsPageIndex: params['ttsPageIndex'] as int?,
                         initialTtsPosition: params['ttsPosition'] as ReadPosition?,
                         resumeTts: params['ttsResume'] == true,
+                        openedFromNovel: params['fromNovel'] == true,
                       ),
                     ],
                   ),
@@ -266,7 +271,7 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
       builder: (context, state) {
         final query = state.uri.queryParameters;
         return NovelIndexScreen(
-          title: query['title'] ?? '作品索引',
+          title: query['title'] ?? currentLocalizations().novelIndex,
           author: query['author'],
           translator: query['translator'],
         );
@@ -283,6 +288,7 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
           initialKeyword: params['keyword'] as String? ?? '',
           initialFilter:
               params['filter'] as NovelFilter? ?? NovelFilter.none,
+          filterOptions: params['filterOptions'] as NovelFilterOptions?,
         );
       },
     ),
@@ -335,7 +341,10 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
     GoRoute(
       path: RoutePath.settings,
       builder: (context, state) {
-        return const SettingsScreen();
+        final extra = state.extra;
+        return SettingsScreen(
+          showReduceMotion: extra is Map && extra['showReduceMotion'] == true,
+        );
       },
     ),
     GoRoute(
@@ -541,6 +550,18 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
         final params = state.extra as Map? ?? const {};
         return FavoritesSearchScreen(
           keyword: params['keyword'] as String? ?? '',
+          filter: params['filter'] as NovelFilter? ?? NovelFilter.none,
+          filterOptions: params['filterOptions'] as NovelFilterOptions?,
+        );
+      },
+    ),
+    GoRoute(
+      path: RoutePath.cloudflareVerify,
+      builder: (context, state) {
+        final params = state.extra as Map? ?? const {};
+        return CloudflareVerifyScreen(
+          url: params['url'] as String? ?? MasiroUrl.adminUrl,
+          staleClearance: params['staleClearance'] as String?,
         );
       },
     ),

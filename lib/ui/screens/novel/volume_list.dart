@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/model/volume.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/ui/widgets/manual_tooltip.dart';
+import 'package:masiro/ui/widgets/volume_list_toolbar.dart';
 
 class VolumeList extends StatefulWidget {
   final List<Volume> volumes;
@@ -146,42 +148,19 @@ class _VolumeListState extends State<VolumeList> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = context.localizations();
     final allExpanded = _allExpanded;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (panels.isNotEmpty)
-          SizedBox(
-            height: 48,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: allExpanded
-                        ? localizations.chapterCollapseAll
-                        : localizations.chapterExpandAll,
-                    onPressed: allExpanded ? _collapseAll : _expandAll,
-                    icon: Icon(
-                      allExpanded
-                          ? Icons.unfold_less_rounded
-                          : Icons.unfold_more_rounded,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: widget.reversed
-                        ? localizations.chapterRestoreOrder
-                        : localizations.chapterReverseOrder,
-                    onPressed: widget.onToggleOrder,
-                    icon: const Icon(Icons.swap_vert_rounded),
-                  ),
-                ],
-              ),
-            ),
+          VolumeListToolbar(
+            allExpanded: allExpanded,
+            onToggleAll: allExpanded ? _collapseAll : _expandAll,
+            reversed: widget.reversed,
+            onToggleOrder: widget.onToggleOrder,
           ),
         ExpansionPanelList(
+          animationDuration: motionDuration(context, kThemeAnimationDuration),
           expansionCallback: (int index, bool isExpanded) {
             _setExpanded(index, isExpanded);
           },

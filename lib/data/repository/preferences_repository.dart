@@ -150,8 +150,10 @@ class PreferencesRepository {
       showOriginalBlank: showOriginalBlank,
       firstLineIndent: firstLineIndent,
       showChapterActions: showChapterActions,
+      showEndComments: showEndComments,
       allowTextSelection: allowTextSelection,
       pageTurn: ReaderPageTurn.fromName(readerPageTurn),
+      verticalWriting: readerVerticalWriting,
     );
   }
 
@@ -190,6 +192,9 @@ class PreferencesRepository {
     if (next.pageTurn != previous.pageTurn) {
       await setReaderPageTurn(next.pageTurn.name);
     }
+    if (next.verticalWriting != previous.verticalWriting) {
+      await setReaderVerticalWriting(next.verticalWriting);
+    }
     if (next.autoNextChapter != previous.autoNextChapter) {
       await setAutoNextChapter(next.autoNextChapter);
     }
@@ -205,6 +210,9 @@ class PreferencesRepository {
     if (next.showChapterActions != previous.showChapterActions) {
       await setShowChapterActions(next.showChapterActions);
     }
+    if (next.showEndComments != previous.showEndComments) {
+      await setShowEndComments(next.showEndComments);
+    }
     if (next.allowTextSelection != previous.allowTextSelection) {
       await setAllowTextSelection(next.allowTextSelection);
     }
@@ -212,8 +220,8 @@ class PreferencesRepository {
 
   static const _autoDownloadReadKey = 'reader_auto_download_read';
 
-  /// 打开章节时自动存成离线章节：默认关闭。
-  bool get autoDownloadRead => _prefs.getBool(_autoDownloadReadKey) ?? false;
+  /// 打开章节时自动存成离线章节：默认开启。
+  bool get autoDownloadRead => _prefs.getBool(_autoDownloadReadKey) ?? true;
 
   Future<void> setAutoDownloadRead(bool value) async {
     await _setBool(_autoDownloadReadKey, value);
@@ -285,6 +293,16 @@ class PreferencesRepository {
 
   Future<void> setReaderFontScaleMigrated(bool value) async {
     await _setBool(_readerFontScaleMigratedKey, value);
+  }
+
+  static const _verticalWritingKey = 'reader_vertical_writing';
+
+  /// 左右翻页时文字直排：默认关闭。
+  bool get readerVerticalWriting =>
+      _prefs.getBool(_verticalWritingKey) ?? false;
+
+  Future<void> setReaderVerticalWriting(bool value) async {
+    await _setBool(_verticalWritingKey, value);
   }
 
   static const _pageTurnKey = 'reader_page_turn';
@@ -577,6 +595,16 @@ class PreferencesRepository {
     await _setBool(_updatePopupDontRemindKey, value);
   }
 
+  static const _systemLibraryDontRemindKey = 'system_library_dont_remind';
+
+  /// 启动时不再提醒缺少系统库；设备本地。
+  bool get systemLibraryDontRemind =>
+      _prefs.getBool(_systemLibraryDontRemindKey) ?? false;
+
+  Future<void> setSystemLibraryDontRemind(bool value) async {
+    await _setBool(_systemLibraryDontRemindKey, value);
+  }
+
   static const _settingsSectionCollapsedPrefix =
       'settings_section_collapsed_v1_';
 
@@ -601,6 +629,7 @@ class PreferencesRepository {
 
   static const _favoritesSortKey = 'favorites_sort';
   static const _favoritesFilterKey = 'favorites_filter';
+  static const _favoritesViewKey = 'favorites_view';
 
   /// 小说收藏的排序方式：默认按阅读记录。
   FavoritesSort get favoritesSort =>
@@ -615,6 +644,13 @@ class PreferencesRepository {
 
   Future<void> setFavoritesFilter(FavoritesFilter value) async {
     await _setString(_favoritesFilterKey, value.name);
+  }
+
+  FavoritesView get favoritesView =>
+      FavoritesView.fromName(_prefs.getString(_favoritesViewKey));
+
+  Future<void> setFavoritesView(FavoritesView value) async {
+    await _setString(_favoritesViewKey, value.name);
   }
 
   static const _hideR17Key = 'hide_r17';
@@ -637,6 +673,15 @@ class PreferencesRepository {
 
   Future<void> setShowChapterActions(bool value) async {
     await _setBool(_showChapterActionsKey, value);
+  }
+
+  static const _showEndCommentsKey = 'reader_end_comments';
+
+  /// 每章最后显示评论区，默认开启。
+  bool get showEndComments => _prefs.getBool(_showEndCommentsKey) ?? true;
+
+  Future<void> setShowEndComments(bool value) async {
+    await _setBool(_showEndCommentsKey, value);
   }
 
   /// 长按文字复制，默认关闭。
@@ -806,6 +851,9 @@ class PreferencesRepository {
 
   /// 无动画模式：关闭页面转场、翻页、工具栏滑入等动画（默认关闭）。
   bool get reduceMotion => _prefs.getBool(_reduceMotionKey) ?? false;
+
+  /// 是否已经有明确的无动画设置（用户改过，或墨水屏自动开启过）。
+  bool get hasReduceMotionPreference => _prefs.containsKey(_reduceMotionKey);
 
   Future<void> setReduceMotion(bool value) async {
     await _prefs.setBool(_reduceMotionKey, value);

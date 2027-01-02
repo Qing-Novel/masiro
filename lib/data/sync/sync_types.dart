@@ -117,6 +117,8 @@ const Set<String> deviceLocalPreferenceKeys = <String>{
   'last_auto_sign_in',
   'home_tab_index',
   'reader_font_scale_v1_migrated',
+  // 墨水屏会自动打开无动画模式：不同步给手机，也不被手机的值覆盖。
+  'reduce_motion',
   'notice_push_app_foreground',
   'notice_background_keepalive',
   'desktop_autostart',
@@ -125,6 +127,7 @@ const Set<String> deviceLocalPreferenceKeys = <String>{
   'reader_eink_page_flash',
   'update_popup_last_version',
   'update_popup_dont_remind',
+  'system_library_dont_remind',
 };
 
 /// 消息历史是设备本地缓存，跟原站 localStorage 一样不随 WebDAV 跨设备同步。
@@ -186,6 +189,7 @@ const Set<String> localBackupExcludedPreferenceKeys = <String>{
   'reader_eink_page_flash',
   'update_popup_last_version',
   'update_popup_dont_remind',
+  'system_library_dont_remind',
 };
 
 const List<String> localBackupExcludedPreferencePrefixes = <String>[

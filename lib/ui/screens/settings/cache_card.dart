@@ -14,7 +14,7 @@ class CacheCard extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.cleaning_services_rounded),
         title: Text(localizations.cacheClean),
-        subtitle: const Text('查看各类缓存占用，按需清理'),
+        subtitle: Text(context.localizations().cacheCardHint),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => context.push(RoutePath.cacheClean),
       ),

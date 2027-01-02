@@ -14,9 +14,10 @@ import 'package:masiro/data/network/response/profile_response.dart';
 import 'package:masiro/data/network/response/recent_updates_response.dart';
 import 'package:masiro/data/network/response/user_center_response.dart';
 import 'package:masiro/di/get_it.dart';
-import 'package:masiro/misc/constant.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/forum_comment_read.dart';
 import 'package:masiro/misc/forum_like.dart';
+import 'package:masiro/misc/site_user_agent.dart';
 import 'package:masiro/misc/url.dart';
 
 class MasiroApi {
@@ -264,8 +265,8 @@ class MasiroApi {
     return fetchPlain(
       'https://masiro.me/admin?_=$cacheBust',
       forceRefresh: true,
-      headers: const {
-        'User-Agent': mobileChromeUserAgent,
+      headers: {
+        'User-Agent': siteMobileUserAgent,
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,'
             'image/avif,image/webp,*/*;q=0.8',
@@ -325,7 +326,12 @@ class MasiroApi {
         'collection': collection,
         if (keyword != null && keyword.isNotEmpty) 'keyword': keyword,
       },
-      options: Options(headers: {'Referer': MasiroUrl.collectionUrl}),
+      // 收藏有自己的本地缓存；断网时不能拿 HTTP 旧响应当作刷新成功。
+      options: Options(
+        headers: {'Referer': MasiroUrl.collectionUrl},
+        extra: const CacheOptions(policy: CachePolicy.refresh, store: null)
+            .toExtra(),
+      ),
     );
     return PagedNovelResponse.fromJson(response.data);
   }
@@ -650,7 +656,7 @@ class MasiroApi {
           return (ok: true, url: url, msg: null);
         }
         final msg = decoded['msg']?.toString();
-        return (ok: false, url: null, msg: msg ?? '上传失败');
+        return (ok: false, url: null, msg: msg ?? currentLocalizations().uploadFailed);
       }
       return (ok: false, url: null, msg: raw.isEmpty ? null : raw.substring(0, 120));
     } catch (error) {
@@ -730,7 +736,7 @@ class MasiroApi {
         return (ok: code == 1 || code == '1', msg: decoded['msg']?.toString());
       }
       if (raw.contains('登录')) {
-        return (ok: false, msg: '未登录或登录已失效');
+        return (ok: false, msg: currentLocalizations().notLoggedIn);
       }
       return (ok: false, msg: raw.isEmpty ? null : raw.substring(0, 120));
     } catch (error) {
@@ -1560,7 +1566,7 @@ class MasiroApi {
         return (ok: code == 1 || code == '1', msg: decoded['msg']?.toString());
       }
       if (raw.contains('登录')) {
-        return (ok: false, msg: '未登录或登录已失效');
+        return (ok: false, msg: currentLocalizations().notLoggedIn);
       }
       return (ok: false, msg: raw.isEmpty ? null : raw.substring(0, 120));
     } catch (error) {
@@ -1798,17 +1804,17 @@ class MasiroApi {
           return (ok: true, remainingPoint: remaining, msg: null);
         }
         final messages = <String, String>{
-          '2': '字数太多',
-          '3': '权限不足',
-          '4': '余额不足',
-          '5': '数额太大',
-          '6': '超过每日上限',
-          '7': '未知错误',
+          '2': currentLocalizations().ratingTooLong,
+          '3': currentLocalizations().ratingNoPermission,
+          '4': currentLocalizations().ratingNoBalance,
+          '5': currentLocalizations().ratingTooLarge,
+          '6': currentLocalizations().ratingDailyLimit,
+          '7': currentLocalizations().ratingUnknown,
         };
         return (
           ok: false,
           remainingPoint: null,
-          msg: messages['$innerCode'] ?? '评分失败',
+          msg: messages['$innerCode'] ?? currentLocalizations().ratingFailed,
         );
       }
       return (ok: false, remainingPoint: null, msg: body?.toString());

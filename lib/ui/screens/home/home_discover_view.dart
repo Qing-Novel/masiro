@@ -18,11 +18,14 @@ import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/home_quick_menu.dart';
 import 'package:masiro/misc/home_tab_notifier.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/sign_in_notifier.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 String _resolveBannerUrl(String raw) {
   final value = raw.trim();
@@ -135,7 +138,8 @@ class _HomeDiscoverViewState extends State<HomeDiscoverView> {
       case HomeQuickMenuActionType.discover:
         final controller = widget.controller;
         if (controller != null && controller.hasClients) {
-          await controller.animateTo(
+          await controller.animateOrJumpTo(
+            context,
             0,
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOut,
@@ -280,7 +284,7 @@ class _HomeDiscoverViewState extends State<HomeDiscoverView> {
       children: [
         for (final action in selected)
           _QuickMenuChip(
-            label: action.label,
+            label: siteFeatureLabel(context.localizations(), action.id),
             onTap: () => _runQuickAction(context, action),
           ),
       ],
@@ -481,12 +485,14 @@ class _DiscoverLandscapeRefreshState
   }
 
   void _animatePull(double target) {
+    _pullController.stop();
+    if (reduceMotionOf(context)) {
+      setState(() => _pullOffset = target);
+      return;
+    }
     _pullFrom = _pullOffset;
     _pullTo = target;
-    _pullController
-      ..stop()
-      ..reset()
-      ..forward();
+    _pullController.forward(from: 0);
   }
 
   Future<void> _startPageRefresh() async {
@@ -534,7 +540,7 @@ class _DiscoverLandscapeRefreshState
       icon = const SizedBox(
         width: 20,
         height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2.4),
+        child: AppLoadingIndicator(strokeWidth: 2.4),
       );
     } else if (_showRefreshResult) {
       title = _refreshFailed
@@ -550,7 +556,7 @@ class _DiscoverLandscapeRefreshState
           : localizations.easyRefreshDragText;
       icon = AnimatedRotation(
         turns: armed ? 0.5 : 0,
-        duration: const Duration(milliseconds: 200),
+        duration: motionDuration(context, const Duration(milliseconds: 200)),
         curve: Curves.easeOut,
         child: const Icon(Icons.arrow_downward_rounded, size: 24),
       );
@@ -723,12 +729,20 @@ class _BannerCarouselState extends State<_BannerCarousel> {
         return;
       }
       final next = (_current + 1) % widget.banners.length;
-      _pageController.animateToPage(
-        next,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOut,
-      );
+      _showBanner(next);
     });
+  }
+
+  void _showBanner(int index) {
+    if (reduceMotionOf(context)) {
+      _pageController.jumpToPage(index);
+      return;
+    }
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -738,8 +752,36 @@ class _BannerCarouselState extends State<_BannerCarousel> {
     super.dispose();
   }
 
+  VoidCallback? _openerFor(HomeBanner banner) {
+    final url = _resolveBannerUrl(banner.url);
+    return url.isEmpty
+        ? null
+        : () => unawaited(openMasiroContentLink(context, url));
+  }
+
+  /// 方向键切换上一张/下一张；到头后返回 false，让焦点离开轮播图。
+  bool _turnBanner(bool forward) {
+    final target = _current + (forward ? 1 : -1);
+    if (target < 0 || target >= widget.banners.length) {
+      return false;
+    }
+    _showBanner(target);
+    _startAutoPlay();
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    return KeyboardControl(
+      onActivate: _current < widget.banners.length
+          ? _openerFor(widget.banners[_current])
+          : null,
+      onAdjust: _turnBanner,
+      child: _buildCarousel(context),
+    );
+  }
+
+  Widget _buildCarousel(BuildContext context) {
     return ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
@@ -752,14 +794,7 @@ class _BannerCarouselState extends State<_BannerCarousel> {
               itemBuilder: (context, index) {
                 final banner = widget.banners[index];
                 return GestureDetector(
-                  onTap: _resolveBannerUrl(banner.url).isEmpty
-                      ? null
-                      : () async {
-                          await openMasiroContentLink(
-                            context,
-                            _resolveBannerUrl(banner.url),
-                          );
-                        },
+                  onTap: _openerFor(banner),
                   child: CachedImage(
                     url: banner.imageUrl,
                     width: double.infinity,
@@ -864,7 +899,7 @@ class _QuickMenuPickerState extends State<_QuickMenuPicker> {
                   final action = homeQuickMenuActions[index];
                   return CheckboxListTile(
                     value: _selected.contains(action.id),
-                    title: Text(action.label),
+                    title: Text(siteFeatureLabel(context.localizations(), action.id)),
                     onChanged: (value) {
                       setState(() {
                         if (value ?? false) {

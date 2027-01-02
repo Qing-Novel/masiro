@@ -129,18 +129,14 @@ class _TtsOverlayCardState extends State<TtsOverlayCard>
 
   @override
   Widget build(BuildContext context) {
-    final zh = Localizations.localeOf(context).languageCode.startsWith('zh');
+    final l = context.localizations();
     return Card(
       clipBehavior: Clip.hardEdge,
       child: SwitchListTile(
         value: _enabled,
         secondary: const Icon(Icons.picture_in_picture_alt_rounded),
-        title: Text(zh ? '系统悬浮控制条' : 'System TTS overlay'),
-        subtitle: Text(
-          zh
-              ? '在系统桌面显示听书控制条；默认关闭。开启时需要授予悬浮窗权限。'
-              : 'Show TTS controls over the system desktop. Off by default; requires overlay permission.',
-        ),
+        title: Text(l.ttsOverlayTitle),
+        subtitle: Text(l.ttsOverlayHint),
         onChanged: _loading ? null : _toggle,
       ),
     );

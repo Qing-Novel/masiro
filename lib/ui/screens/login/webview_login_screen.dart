@@ -11,17 +11,8 @@ import 'package:masiro/misc/router.dart';
 import 'package:masiro/ui/screens/login/login_browser.dart';
 import 'package:masiro/ui/screens/login/login_import.dart';
 import 'package:masiro/ui/screens/login/webdav_login_button.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
-
-bool _isChinese(BuildContext context) =>
-    Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 /// 旧版纯 WebView 登录：整页显示站点登录页，用户确认完成登录后点右上角
 /// 对勾保存 Cookie。保留原生表单作为默认入口，这个页面作为备用入口。
@@ -73,11 +64,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error = _localized(
-            context,
-            zh: '登录页加载失败，请重试',
-            en: 'Could not load the login page. Please try again.',
-          );
+          _error = context.localizations().loginPageFailed;
         });
       }
     } finally {
@@ -119,11 +106,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
       }
       if (cookies.isEmpty) {
         setState(() {
-          _error = _localized(
-            context,
-            zh: '没有读取到登录 Cookie，请先完成登录',
-            en: 'No login cookies were found. Please finish signing in first.',
-          );
+          _error = context.localizations().loginNoCookies;
         });
         return;
       }
@@ -143,11 +126,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = _localized(
-            context,
-            zh: '保存登录状态失败，请重试',
-            en: 'Could not save your login. Please try again.',
-          );
+          _error = context.localizations().loginSaveFailed;
         });
       }
     } finally {
@@ -176,11 +155,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
         title: Text(localizations.login),
         actions: [
           IconButton(
-            tooltip: _localized(
-              context,
-              zh: '返回登录',
-              en: 'Back to login',
-            ),
+            tooltip: context.localizations().backToLogin,
             enableFeedback: true,
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () {
@@ -198,11 +173,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
             onPressed: () => importBackupOnLogin(context),
           ),
           IconButton(
-            tooltip: _localized(
-              context,
-              zh: '保存登录状态',
-              en: 'Save login',
-            ),
+            tooltip: context.localizations().saveLogin,
             icon: _saving
                 ? const SizedBox(
                     width: 20,
@@ -217,7 +188,8 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (browser != null) browser.buildView(context),
+          if (browser != null)
+            KeyboardPassthrough(child: browser.buildView(context)),
           if (_loading)
             const ColoredBox(
               color: Colors.white,

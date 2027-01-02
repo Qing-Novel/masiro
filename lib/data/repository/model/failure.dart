@@ -17,6 +17,9 @@ enum FailureType {
   /// 403：没有访问权限。
   forbidden,
 
+  /// 被 Cloudflare 拦截，需要用户在网页里完成安全验证。
+  cloudflareChallenge,
+
   /// 404：内容不存在或已被删除。
   notFound,
 
@@ -35,18 +38,21 @@ enum FailureType {
 /// 实现 [Exception] 以支持 `throw Failure(...)`；同时它也是 Bloc 错误状态
 /// 里的字段类型，[type] 便于 `switch` 穷尽匹配。
 class Failure extends Equatable implements Exception {
-  const Failure(this.type, {this.statusCode, this.cause});
+  const Failure(this.type, {this.statusCode, this.siteMessage, this.cause});
 
   final FailureType type;
 
   /// HTTP 状态码，仅在由响应状态判定时存在。
   final int? statusCode;
 
+  /// 站点错误页自己写的说明，例如维护页的「还剩 2 分钟就好啦」。
+  final String? siteMessage;
+
   /// 原始异常，只用于日志与排查，不参与相等性比较。
   final Object? cause;
 
   @override
-  List<Object?> get props => [type, statusCode];
+  List<Object?> get props => [type, statusCode, siteMessage];
 
   @override
   String toString() {

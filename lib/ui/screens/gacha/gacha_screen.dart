@@ -4,15 +4,24 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/data/network/failure_mapper.dart';
 import 'package:masiro/data/network/gacha_parser.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/shop_kind.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/easy_refresh.dart';
+import 'package:masiro/misc/home_quick_menu.dart';
+import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/error_message.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 蛋池页面（四个蛋池标签）。
 class GachaScreen extends StatefulWidget {
@@ -86,6 +95,7 @@ class _GachaScreenState extends State<GachaScreen>
     }
     old?.dispose();
     final controller = TabController(
+      animationDuration: tabAnimationDuration(context),
       length: page.tabs.length,
       initialIndex: _tabIndex.clamp(0, page.tabs.length - 1),
       vsync: this,
@@ -102,20 +112,20 @@ class _GachaScreenState extends State<GachaScreen>
     if (_drawing) {
       return;
     }
-    final message = '确定要花费${button.num * 10}金币${_drawLabel(button)}抽吗？';
+    final message = context.localizations().gachaConfirm(button.num * 10, _drawLabel(button));
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('扭蛋'),
+        title: Text(context.localizations().siteGacha),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.localizations().cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('确定'),
+            child: Text(context.localizations().ok),
           ),
         ],
       ),
@@ -135,14 +145,14 @@ class _GachaScreenState extends State<GachaScreen>
         return;
       }
       if (result.code != 1) {
-        await _showMessage(result.message.isEmpty ? '扭蛋失败' : result.message);
+        await _showMessage(result.message.isEmpty ? context.localizations().gachaFailed : result.message);
         return;
       }
       await _showHtmlResult(result.html, money: result.money);
       await _load();
     } catch (error) {
       if (mounted) {
-        await _showMessage('扭蛋失败，请稍后重试');
+        await _showMessage(context.localizations().gachaFailedRetry);
       }
     } finally {
       if (mounted) {
@@ -156,21 +166,21 @@ class _GachaScreenState extends State<GachaScreen>
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('扭蛋结果'),
+        title: Text(context.localizations().gachaResult),
         content: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.65,
           ),
           child: SingleChildScrollView(
             child: content.trim().isEmpty
-                ? const Text('抽取完成')
+                ? Text(context.localizations().gachaDone)
                 : HtmlWidget(content),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('返回'),
+            child: Text(context.localizations().back),
           ),
         ],
       ),
@@ -181,12 +191,12 @@ class _GachaScreenState extends State<GachaScreen>
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('提示'),
+        title: Text(context.localizations().notice),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('知道了'),
+            child: Text(context.localizations().gotIt),
           ),
         ],
       ),
@@ -198,14 +208,14 @@ class _GachaScreenState extends State<GachaScreen>
     final page = _page;
     final controller = _tabController;
     return Scaffold(
-      appBar: AppBar(title: const Text('蛋池')),
+      appBar: AppBar(title: Text(context.localizations().gachaPool)),
       body: SafeArea(
         top: false,
         child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : page == null || controller == null
               ? _RetryView(
-                  message: _error?.toString() ?? '蛋池加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -264,10 +274,10 @@ class _GachaTabView extends StatelessWidget {
       child: tab.pools.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
+              children: [
                 SizedBox(
                   height: 280,
-                  child: Center(child: Text('暂无蛋池')),
+                  child: Center(child: Text(context.localizations().gachaNoPool)),
                 ),
               ],
             )
@@ -362,9 +372,9 @@ String _drawLabel(GachaDrawButton button) {
     return clean;
   }
   return switch (button.num) {
-    10 => '十连',
-    100 => '百连',
-    _ => '单抽',
+    10 => currentLocalizations().gachaDrawTen,
+    100 => currentLocalizations().gachaDrawHundred,
+    _ => currentLocalizations().gachaDrawOne,
   };
 }
 
@@ -384,7 +394,7 @@ class GachaRecordsScreen extends HtmlRecordsScreen {
   Future<HtmlRecordsData> loadRecords() async {
     final page = await getIt<MasiroRepository>().getGachaRecords();
     return HtmlRecordsData(
-      title: '近期扭蛋记录',
+      title: currentLocalizations().gachaRecentRecords,
       html: page.contentHtml,
     );
   }
@@ -398,7 +408,7 @@ class WishingRecordsScreen extends HtmlRecordsScreen {
   Future<HtmlRecordsData> loadRecords() async {
     final page = await getIt<MasiroRepository>().getWishingRecords();
     return HtmlRecordsData(
-      title: '近期祈愿记录',
+      title: currentLocalizations().wishingRecentRecords,
       html: _withFortuneLabels(page.contentHtml),
     );
   }
@@ -460,16 +470,16 @@ class _HtmlRecordsScreenState extends State<HtmlRecordsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget is WishingRecordsScreen ? '祈愿记录' : '扭蛋记录',
+          widget is WishingRecordsScreen ? context.localizations().wishingRecords : context.localizations().gachaRecords,
         ),
       ),
       body: SafeArea(
         top: false,
         child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : data == null
               ? _RetryView(
-                  message: _error?.toString() ?? '记录加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -491,9 +501,9 @@ class _HtmlRecordsScreenState extends State<HtmlRecordsScreen> {
                       ),
                       const SizedBox(height: 8),
                       if (empty)
-                        const SizedBox(
+                        SizedBox(
                           height: 220,
-                          child: Center(child: Text('暂无记录')),
+                          child: Center(child: Text(context.localizations().noRecords)),
                         )
                       else
                         Card(
@@ -559,27 +569,27 @@ class _WishingScreenState extends State<WishingScreen> {
     final cost = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('投钱参拜'),
+        title: Text(context.localizations().wishingOffer),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           maxLength: 2,
-          decoration: const InputDecoration(
-            labelText: '投币数量（0-10）',
-            helperText: '默认不投，最多 10 枚',
+          decoration: InputDecoration(
+            labelText: context.localizations().wishingCoinCount,
+            helperText: context.localizations().wishingCoinHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('取消'),
+            child: Text(context.localizations().cancel),
           ),
           TextButton(
             onPressed: () {
               final value = int.tryParse(controller.text.trim());
               Navigator.of(context).pop(value);
             },
-            child: const Text('确定'),
+            child: Text(context.localizations().ok),
           ),
         ],
       ),
@@ -588,7 +598,7 @@ class _WishingScreenState extends State<WishingScreen> {
       return;
     }
     if (cost < 0 || cost > 10) {
-      await _message('投币金额必须在 0-10 之间');
+      await _message(context.localizations().wishingCoinInvalid);
       return;
     }
     setState(() => _wishing = true);
@@ -601,13 +611,13 @@ class _WishingScreenState extends State<WishingScreen> {
         return;
       }
       if (result.code != 1) {
-        await _message(result.message.isEmpty ? '祈愿失败' : result.message);
+        await _message(result.message.isEmpty ? context.localizations().wishingFailed : result.message);
         return;
       }
       await _showResult(result);
     } catch (_) {
       if (mounted) {
-        await _message('祈愿失败，请稍后重试');
+        await _message(context.localizations().wishingFailedRetry);
       }
     } finally {
       if (mounted) {
@@ -621,7 +631,7 @@ class _WishingScreenState extends State<WishingScreen> {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('祈愿结果'),
+        title: Text(context.localizations().wishingResult),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -638,7 +648,7 @@ class _WishingScreenState extends State<WishingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('返回'),
+            child: Text(context.localizations().back),
           ),
         ],
       ),
@@ -649,12 +659,12 @@ class _WishingScreenState extends State<WishingScreen> {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('提示'),
+        title: Text(context.localizations().notice),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('知道了'),
+            child: Text(context.localizations().gotIt),
           ),
         ],
       ),
@@ -665,14 +675,14 @@ class _WishingScreenState extends State<WishingScreen> {
   Widget build(BuildContext context) {
     final page = _page;
     return Scaffold(
-      appBar: AppBar(title: const Text('祈愿池')),
+      appBar: AppBar(title: Text(context.localizations().wishingPool)),
       body: SafeArea(
         top: false,
         child: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : page == null
               ? _RetryView(
-                  message: _error?.toString() ?? '祈愿池加载失败',
+                  failure: toFailure(_error ?? StateError('empty')),
                   onRetry: () {
                     setState(() {
                       _loading = true;
@@ -721,7 +731,7 @@ class _WishingScreenState extends State<WishingScreen> {
                               const SizedBox(height: 20),
                               FilledButton.tonal(
                                 onPressed: _wishing ? null : _wish,
-                                child: const Text('祈愿'),
+                                child: Text(context.localizations().wishing),
                               ),
                             ],
                           ),
@@ -747,12 +757,12 @@ String _fortuneLabel(String raw) {
   const moJi = {6, 14, 31, 36, 41, 65};
   const moXiaoJi = {19, 40, 56};
   const xiaoJi = {2, 48, 60, 81};
-  if (daJi.contains(id)) return '大吉';
-  if (ji.contains(id)) return '吉';
-  if (moJi.contains(id)) return '末吉';
-  if (xiaoJi.contains(id)) return '小吉';
-  if (moXiaoJi.contains(id)) return '末小吉';
-  return '凶';
+  if (daJi.contains(id)) return currentLocalizations().fortuneGreatBlessing;
+  if (ji.contains(id)) return currentLocalizations().fortuneBlessing;
+  if (moJi.contains(id)) return currentLocalizations().fortuneFutureBlessing;
+  if (xiaoJi.contains(id)) return currentLocalizations().fortuneSmallBlessing;
+  if (moXiaoJi.contains(id)) return currentLocalizations().fortuneFutureSmallBlessing;
+  return currentLocalizations().fortuneCurse;
 }
 
 String _withFortuneLabels(String html) {
@@ -891,18 +901,18 @@ class _ShopScreenState extends State<ShopScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('购买'),
+        title: Text(context.localizations().buy),
         content: Text(
-          '确定购买“${item.name}”吗？\n数量:${item.quantity}  价格:${item.priceText}',
+          context.localizations().buyConfirm(item.name, item.priceText, item.quantity),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.localizations().cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('确定'),
+            child: Text(context.localizations().ok),
           ),
         ],
       ),
@@ -922,14 +932,14 @@ class _ShopScreenState extends State<ShopScreen> {
         return;
       }
       if (result.code != 1) {
-        await _message(result.message.isEmpty ? '购买失败' : result.message);
+        await _message(result.message.isEmpty ? context.localizations().buyFailed : result.message);
       } else {
-        (result.message.isEmpty ? '购买成功' : result.message).toast();
+        (result.message.isEmpty ? context.localizations().buySuccess : result.message).toast();
         await _load(reset: true);
       }
     } catch (_) {
       if (mounted) {
-        await _message('购买失败，请稍后重试');
+        await _message(context.localizations().buyFailedRetry);
       }
     } finally {
       if (mounted) {
@@ -942,12 +952,12 @@ class _ShopScreenState extends State<ShopScreen> {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('提示'),
+        title: Text(context.localizations().notice),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('知道了'),
+            child: Text(context.localizations().gotIt),
           ),
         ],
       ),
@@ -957,14 +967,19 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.kind.label)),
+      appBar: AppBar(title: Text(
+          siteFeatureLabel(
+            context.localizations(),
+            '${widget.kind.name}Shop',
+          ),
+        ),),
       body: SafeArea(
         top: false,
         child: _loading && _items.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : _error != null && _items.isEmpty
               ? _RetryView(
-                  message: _error.toString(),
+                  failure: toFailure(_error!),
                   onRetry: () => unawaited(_load(reset: true)),
                 )
               : EasyRefresh(
@@ -984,9 +999,9 @@ class _ShopScreenState extends State<ShopScreen> {
                           onBuy: () => _buy(item),
                         ),
                       if (_items.isEmpty)
-                        const SizedBox(
+                        SizedBox(
                           height: 240,
-                          child: Center(child: Text('没有找到商品')),
+                          child: Center(child: Text(context.localizations().shopEmpty)),
                         ),
                       if (_hasMore)
                         Padding(
@@ -995,7 +1010,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             onPressed: _loadingMore
                                 ? null
                                 : () => unawaited(_load(reset: false)),
-                            child: Text(_loadingMore ? '加载中...' : '加载更多'),
+                            child: Text(_loadingMore ? context.localizations().easyRefreshFooterReadyText : context.localizations().loadMore),
                           ),
                         ),
                     ],
@@ -1015,11 +1030,11 @@ class _ShopScreenState extends State<ShopScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('余额:$_balance', style: theme.textTheme.bodyMedium),
+            Text(context.localizations().shopBalance(_balance), style: theme.textTheme.bodyMedium),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('排序'),
+                Text(context.localizations().sortBy),
                 const SizedBox(width: 8),
                 DropdownButton<String>(
                   value: _orders.any((item) => item.value == order)
@@ -1048,9 +1063,9 @@ class _ShopScreenState extends State<ShopScreen> {
                     controller: _keywordController,
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => unawaited(_search()),
-                    decoration: const InputDecoration(
-                      hintText: '道具名',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: context.localizations().shopItemName,
+                      prefixIcon: const Icon(Icons.search),
                       isDense: true,
                     ),
                   ),
@@ -1058,7 +1073,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 const SizedBox(width: 8),
                 OutlinedButton(
                   onPressed: () => unawaited(_search()),
-                  child: const Text('搜索'),
+                  child: Text(context.localizations().search),
                 ),
               ],
             ),
@@ -1110,18 +1125,24 @@ class _ShopItemCard extends StatelessWidget {
             ),
             if (item.imageUrl.isNotEmpty) ...[
               const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () => context.push(
+              KeyboardControl(
+                onActivate: () => context.push(
                   RoutePath.imageViewer,
                   extra: {'url': item.imageUrl.toUrl()},
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: CachedImage(
-                      url: item.imageUrl.toUrl(),
-                      fit: BoxFit.cover,
+                child: GestureDetector(
+                  onTap: () => context.push(
+                    RoutePath.imageViewer,
+                    extra: {'url': item.imageUrl.toUrl()},
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: CachedImage(
+                        url: item.imageUrl.toUrl(),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
@@ -1134,7 +1155,7 @@ class _ShopItemCard extends StatelessWidget {
             if (item.memo.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                '卖方留言:${item.memo}',
+                context.localizations().shopMemo(item.memo),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -1143,13 +1164,13 @@ class _ShopItemCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '数量:${item.quantity}  价格:${item.priceText}',
+                    context.localizations().shopItemInfo(item.priceText, item.quantity),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
                 FilledButton.tonal(
                   onPressed: item.canBuy && !buying ? onBuy : null,
-                  child: const Text('购买'),
+                  child: Text(context.localizations().buy),
                 ),
               ],
             ),
@@ -1161,9 +1182,9 @@ class _ShopItemCard extends StatelessWidget {
 }
 
 class _RetryView extends StatelessWidget {
-  const _RetryView({required this.message, required this.onRetry});
+  const _RetryView({required this.failure, required this.onRetry});
 
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
   @override
@@ -1172,11 +1193,8 @@ class _RetryView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(message, textAlign: TextAlign.center),
-          ),
-          OutlinedButton(onPressed: onRetry, child: const Text('重试')),
+          ErrorMessage(failure: failure),
+          OutlinedButton(onPressed: onRetry, child: Text(context.localizations().retry)),
         ],
       ),
     );

@@ -16,7 +16,9 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.content.pm.verify.domain.DomainVerificationManager
 import android.content.pm.verify.domain.DomainVerificationUserState
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -25,6 +27,9 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
+import android.webkit.MimeTypeMap
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import com.ryanheise.audioservice.AudioServiceActivity
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
@@ -61,6 +66,8 @@ class MainActivity : AudioServiceActivity() {
 
     private var pendingResult: MethodChannel.Result? = null
     private var pendingBytes: ByteArray? = null
+    private var pendingImageResult: MethodChannel.Result? = null
+    private var pendingImageExtensions: List<String> = emptyList()
     private var pendingBatteryOptimizationPrompt = false
     private var pendingInstallPath: String? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -335,6 +342,16 @@ class MainActivity : AudioServiceActivity() {
                 }
                 return@setMethodCallHandler
             }
+            if (call.method == "openTtsSettings") {
+                try {
+                    startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                } catch (_: Exception) {
+                    // 有的系统没有单独的文字转语音页面。
+                    startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                }
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method != "cancelNotification") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -514,6 +531,9 @@ class MainActivity : AudioServiceActivity() {
                         }
                         saveWithPicker(name, bytes, mimeType, result)
                     }
+                    "pickImage" -> {
+                        pickImage(call.argument<List<String>>("extensions") ?: emptyList(), result)
+                    }
                     "appLinksEnabled" -> {
                         result.success(appLinksEnabled())
                     }
@@ -554,6 +574,26 @@ class MainActivity : AudioServiceActivity() {
                     "stopBackgroundDownload" -> {
                         stopService(Intent(this, DownloadForegroundService::class.java))
                         result.success(true)
+                    }
+                    "deviceIdentity" -> {
+                        // 只在本机用来识别墨水屏设备，不上传。
+                        result.success(
+                            mapOf(
+                                "manufacturer" to Build.MANUFACTURER,
+                                "brand" to Build.BRAND,
+                                "model" to Build.MODEL,
+                            )
+                        )
+                    }
+                    "webViewUserAgent" -> {
+                        result.success(
+                            try {
+                                android.webkit.WebSettings.getDefaultUserAgent(this)
+                            } catch (_: Exception) {
+                                // 系统 WebView 缺失或正在更新时保留 Dart 侧的 UA。
+                                null
+                            }
+                        )
                     }
                     "androidAbi" -> {
                         result.success(Build.SUPPORTED_ABIS.firstOrNull())
@@ -938,10 +978,107 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    /**
+     * 打开系统照片选择器。旧系统没有时，PickVisualMedia 会自动改用
+     * Google Play 服务的版本或文件选择器；都不需要存储权限。
+     */
+    private fun pickImage(extensions: List<String>, result: MethodChannel.Result) {
+        if (pendingImageResult != null) {
+            result.error("BUSY", "another image pick is in progress", null)
+            return
+        }
+        pendingImageResult = result
+        pendingImageExtensions = extensions
+        try {
+            val request = PickVisualMediaRequest.Builder()
+                .setMediaType(PickVisualMedia.ImageOnly)
+                .build()
+            @Suppress("DEPRECATION")
+            startActivityForResult(
+                PickVisualMedia().createIntent(this, request),
+                REQUEST_PICK_IMAGE,
+            )
+        } catch (e: Exception) {
+            pendingImageResult = null
+            result.error("NO_PICKER", e.message, null)
+        }
+    }
+
+    private fun onImagePicked(data: Intent?) {
+        val result = pendingImageResult ?: return
+        pendingImageResult = null
+        val uri = data?.data ?: data?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        if (uri == null) {
+            result.success(null)
+            return
+        }
+        val extensions = pendingImageExtensions
+        // 云端照片要先下载，不能在主线程读取。
+        Thread {
+            try {
+                val path = copyPickedImage(uri, extensions).path
+                mainHandler.post { result.success(path) }
+            } catch (e: Exception) {
+                mainHandler.post { result.error("READ_FAILED", e.message, null) }
+            }
+        }.start()
+    }
+
+    /** 复制到缓存目录；不在 [extensions] 里的格式（如 HEIC）转成 JPEG / PNG。 */
+    private fun copyPickedImage(uri: Uri, extensions: List<String>): File {
+        val dir = File(cacheDir, "picked_images")
+        // 上一次选的图已经用完。
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val extension =
+            MimeTypeMap.getSingleton().getExtensionFromMimeType(contentResolver.getType(uri))
+                ?: "jpg"
+        val name = "image_${System.currentTimeMillis()}"
+        val copy = File(dir, "$name.$extension")
+        (contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Cannot open picked image")).use { input ->
+            copy.outputStream().use { input.copyTo(it) }
+        }
+        if (extension in extensions) {
+            return copy
+        }
+        // 解不开就交出原图，由后续步骤报告格式问题。
+        val bitmap = decodeImage(copy) ?: return copy
+        val alpha = bitmap.hasAlpha()
+        val converted = File(dir, if (alpha) "$name.png" else "$name.jpg")
+        converted.outputStream().use {
+            bitmap.compress(
+                if (alpha) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,
+                92,
+                it,
+            )
+        }
+        return converted
+    }
+
+    private fun decodeImage(file: File): Bitmap? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // ImageDecoder 会按 EXIF 摆正方向。
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        } else {
+            BitmapFactory.decodeFile(file.path)
+        }
+    } catch (e: Exception) {
+        null
+    } catch (e: OutOfMemoryError) {
+        null
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_PICK_IMAGE) {
+            onImagePicked(if (resultCode == Activity.RESULT_OK) data else null)
+            return
+        }
         if (requestCode != REQUEST_SAVE) {
             return
         }
@@ -969,6 +1106,7 @@ class MainActivity : AudioServiceActivity() {
         @Volatile
         var isForeground: Boolean = false
         private const val REQUEST_SAVE = 4711
+        private const val REQUEST_PICK_IMAGE = 4712
     }
 
     /**

@@ -1,4 +1,5 @@
 import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/router.dart';
 
 /// 站内链接对应的原生路由。
@@ -34,7 +35,7 @@ MasiroLinkTarget? masiroLinkTargetFromUrl(String raw) {
     return const MasiroLinkTarget(RoutePath.home);
   }
   // 短链：/fN 论坛、/pN 帖子（/cN 章节由调用方反查作品后打开）。
-  final short = RegExp(r'^/([fp])(\d+)$').firstMatch(path);
+  final short = RegExp(r'^(?:/shareLinks)?/([fp])(\d+)$').firstMatch(path);
   if (short != null) {
     final id = int.tryParse(short.group(2)!);
     if (id == null || id <= 0) {
@@ -61,8 +62,8 @@ MasiroLinkTarget? masiroLinkTargetFromUrl(String raw) {
     query.putIfAbsent(
       'title',
       () => author != null
-          ? '作者: $author'
-          : '翻译: ${translator ?? ''}',
+          ? '${currentLocalizations().author}: $author'
+          : '${currentLocalizations().translator}: ${translator ?? ''}',
     );
     return MasiroLinkTarget(
       Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),

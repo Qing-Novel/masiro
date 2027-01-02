@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,7 @@ import 'package:masiro/data/repository/draft_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/image_file_picker.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
@@ -268,9 +268,9 @@ class _ForumPostEditorScreenState extends State<ForumPostEditorScreen> {
                   children: [
                     Row(
                       children: [
-                        for (final (index, label) in const [
-                          (0, '贴吧'),
-                          (1, '新浪'),
+                        for (final (index, label) in [
+                          (0, context.localizations().emojiTabTieba),
+                          (1, context.localizations().emojiTabSina),
                           (2, 'emoji'),
                         ])
                           Expanded(
@@ -447,12 +447,14 @@ class _ForumPostEditorScreenState extends State<ForumPostEditorScreen> {
     return text.substring(selection.start, selection.end);
   }
 
-  void _wrap(String before, String after, {String placeholder = '文字'}) {
+  void _wrap(String before, String after, {String? placeholder}) {
     final controller = _contentController;
     final text = controller.text;
     final selection = controller.selection;
     final selected = _selectionText;
-    final inner = selected.isEmpty ? placeholder : selected;
+    final inner = selected.isNotEmpty
+        ? selected
+        : placeholder ?? context.localizations().placeholderText;
     final inserted = '$before$inner$after';
     if (selection.isValid) {
       final next = text.replaceRange(selection.start, selection.end, inserted);
@@ -615,13 +617,8 @@ class _ForumPostEditorScreenState extends State<ForumPostEditorScreen> {
 
   Future<void> _uploadImage() async {
     final localizations = context.localizations();
-    final file = await openFile(
-      acceptedTypeGroups: const [
-        XTypeGroup(
-          label: 'images',
-          extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'],
-        ),
-      ],
+    final file = await pickImageFile(
+      extensions: const ['png', 'jpg', 'jpeg', 'gif', 'webp'],
     );
     if (file == null || !mounted) {
       return;

@@ -300,6 +300,30 @@ abstract class AppLocalizations {
   /// **'没有访问权限'**
   String get errorForbidden;
 
+  /// No description provided for @errorCloudflareChallenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'站点要求安全验证，请完成验证后重试'**
+  String get errorCloudflareChallenge;
+
+  /// No description provided for @cloudflareVerifyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'安全验证'**
+  String get cloudflareVerifyTitle;
+
+  /// No description provided for @cloudflareVerifyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请完成下方的 Cloudflare 验证，通过后会自动返回'**
+  String get cloudflareVerifyHint;
+
+  /// No description provided for @cloudflareNoticeBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'站点要求安全验证，消息检查已暂停。请打开应用并完成验证'**
+  String get cloudflareNoticeBody;
+
   /// No description provided for @errorNotFound.
   ///
   /// In zh, this message translates to:
@@ -311,6 +335,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'服务器出错了，请稍后重试'**
   String get errorServer;
+
+  /// No description provided for @errorMaintenance.
+  ///
+  /// In zh, this message translates to:
+  /// **'真白白舔毛中，还剩 {minutes} 分钟就好啦'**
+  String errorMaintenance(int minutes);
+
+  /// No description provided for @errorWithStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'{message}（HTTP {code}）'**
+  String errorWithStatus(int code, String message);
 
   /// No description provided for @errorParse.
   ///
@@ -1445,6 +1481,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无动画模式'**
   String get reduceMotion;
+
+  /// No description provided for @einkNoticeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启无动画模式'**
+  String get einkNoticeTitle;
+
+  /// No description provided for @einkNoticeBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测到当前设备是电子书阅读器，已自动开启「无动画模式」。'**
+  String get einkNoticeBody;
 
   /// No description provided for @reduceMotionDescription.
   ///
@@ -4218,6 +4266,12 @@ abstract class AppLocalizations {
   /// **'间距'**
   String get readerSpacing;
 
+  /// No description provided for @readerPageTurnReduceMotionOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往无动画设置'**
+  String get readerPageTurnReduceMotionOpen;
+
   /// No description provided for @readerPageTurnReduceMotionHint.
   ///
   /// In zh, this message translates to:
@@ -4337,14 +4391,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'数据与维护'**
   String get settingsGroupData;
-
-  /// In zh, this message translates to:
-  /// **'开机自动启动'**
-  String get desktopAutostart;
-
-  /// In zh, this message translates to:
-  /// **'登录系统后自动打开真白萌。'**
-  String get desktopAutostartHint;
 
   /// No description provided for @readerOther.
   ///
@@ -4579,6 +4625,2826 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无法打开下载的文件，请手动选择打开方式'**
   String get updateOpenFailed;
+
+  /// No description provided for @copyText.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get copyText;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get selectAll;
+
+  /// No description provided for @searchInChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'文内搜索'**
+  String get searchInChapter;
+
+  /// No description provided for @searchWeb.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络搜索'**
+  String get searchWeb;
+
+  /// No description provided for @searchInChapterHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入关键词搜索本章'**
+  String get searchInChapterHint;
+
+  /// No description provided for @searchInChapterEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到匹配内容'**
+  String get searchInChapterEmpty;
+
+  /// No description provided for @boundaryNextChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一章'**
+  String get boundaryNextChapter;
+
+  /// No description provided for @boundaryPreviousChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一章'**
+  String get boundaryPreviousChapter;
+
+  /// No description provided for @boundaryEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入'**
+  String get boundaryEnter;
+
+  /// No description provided for @boundaryReleaseEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'松开进入'**
+  String get boundaryReleaseEnter;
+
+  /// No description provided for @boundaryPullLeftEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'左拉进入'**
+  String get boundaryPullLeftEnter;
+
+  /// No description provided for @boundaryPullRightEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'右拉进入'**
+  String get boundaryPullRightEnter;
+
+  /// No description provided for @boundaryPullUpEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'上拉进入'**
+  String get boundaryPullUpEnter;
+
+  /// No description provided for @boundaryPullDownEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'下拉进入'**
+  String get boundaryPullDownEnter;
+
+  /// No description provided for @boundaryPullLeftStay.
+  ///
+  /// In zh, this message translates to:
+  /// **'左拉维持'**
+  String get boundaryPullLeftStay;
+
+  /// No description provided for @boundaryPullRightStay.
+  ///
+  /// In zh, this message translates to:
+  /// **'右拉维持'**
+  String get boundaryPullRightStay;
+
+  /// No description provided for @boundaryPullUpStay.
+  ///
+  /// In zh, this message translates to:
+  /// **'上拉维持'**
+  String get boundaryPullUpStay;
+
+  /// No description provided for @boundaryPullDownStay.
+  ///
+  /// In zh, this message translates to:
+  /// **'下拉维持'**
+  String get boundaryPullDownStay;
+
+  /// No description provided for @boundaryInThisChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本章'**
+  String get boundaryInThisChapter;
+
+  /// No description provided for @boundaryAboutToSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'即将切换'**
+  String get boundaryAboutToSwitch;
+
+  /// No description provided for @boundarySwitching.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在切换'**
+  String get boundarySwitching;
+
+  /// No description provided for @favoritesView.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示方式'**
+  String get favoritesView;
+
+  /// No description provided for @favoritesViewCard.
+  ///
+  /// In zh, this message translates to:
+  /// **'卡片'**
+  String get favoritesViewCard;
+
+  /// No description provided for @favoritesViewList.
+  ///
+  /// In zh, this message translates to:
+  /// **'列表'**
+  String get favoritesViewList;
+
+  /// No description provided for @favoritesViewGrid.
+  ///
+  /// In zh, this message translates to:
+  /// **'封面网格'**
+  String get favoritesViewGrid;
+
+  /// No description provided for @selectionCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count}'**
+  String selectionCount(String count);
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消全选'**
+  String get clearSelection;
+
+  /// No description provided for @uncollectSelectedConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 项移出收藏？'**
+  String uncollectSelectedConfirm(String count);
+
+  /// No description provided for @uncollectSelectedPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'{failed} 项取消收藏失败，已保留选中'**
+  String uncollectSelectedPartial(String failed);
+
+  /// No description provided for @novelTypeOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原创'**
+  String get novelTypeOriginal;
+
+  /// No description provided for @novelTypeTranslated.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻译'**
+  String get novelTypeTranslated;
+
+  /// No description provided for @novelUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新'**
+  String get novelUpdated;
+
+  /// No description provided for @novelStatComments.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论'**
+  String get novelStatComments;
+
+  /// No description provided for @novelStatLikes.
+  ///
+  /// In zh, this message translates to:
+  /// **'点赞'**
+  String get novelStatLikes;
+
+  /// No description provided for @novelStatCollections.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get novelStatCollections;
+
+  /// No description provided for @novelStatViews.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读'**
+  String get novelStatViews;
+
+  /// No description provided for @novelSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'原作'**
+  String get novelSource;
+
+  /// No description provided for @novelStatusOngoing.
+  ///
+  /// In zh, this message translates to:
+  /// **'连载中'**
+  String get novelStatusOngoing;
+
+  /// No description provided for @novelStatusCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完结'**
+  String get novelStatusCompleted;
+
+  /// No description provided for @novelOrderCollections.
+  ///
+  /// In zh, this message translates to:
+  /// **'按收藏数'**
+  String get novelOrderCollections;
+
+  /// No description provided for @novelOrderWords.
+  ///
+  /// In zh, this message translates to:
+  /// **'按字数'**
+  String get novelOrderWords;
+
+  /// No description provided for @novelLength.
+  ///
+  /// In zh, this message translates to:
+  /// **'字数'**
+  String get novelLength;
+
+  /// No description provided for @novelLengthValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'{words} 字 · 共 {chapters} 话'**
+  String novelLengthValue(String words, String chapters);
+
+  /// No description provided for @readerWritingMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字方向'**
+  String get readerWritingMode;
+
+  /// No description provided for @readerWritingModeHorizontal.
+  ///
+  /// In zh, this message translates to:
+  /// **'横排'**
+  String get readerWritingModeHorizontal;
+
+  /// No description provided for @readerWritingModeVertical.
+  ///
+  /// In zh, this message translates to:
+  /// **'竖排'**
+  String get readerWritingModeVertical;
+
+  /// No description provided for @readerDirectionVerticalWritingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'竖排时只能左右翻页，列的顺序与翻页方向一致'**
+  String get readerDirectionVerticalWritingHint;
+
+  /// No description provided for @systemLibraryMissingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少系统组件'**
+  String get systemLibraryMissingTitle;
+
+  /// No description provided for @systemLibraryMpv.
+  ///
+  /// In zh, this message translates to:
+  /// **'• libmpv：朗读（TTS）无法播放声音。'**
+  String get systemLibraryMpv;
+
+  /// No description provided for @systemLibraryEspeak.
+  ///
+  /// In zh, this message translates to:
+  /// **'• espeak-ng：朗读的「系统引擎」不可用，在线语音不受影响。'**
+  String get systemLibraryEspeak;
+
+  /// No description provided for @systemLibraryXdgOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'• xdg-open：无法自动打开下载好的更新文件。'**
+  String get systemLibraryXdgOpen;
+
+  /// No description provided for @systemLibraryOthersFine.
+  ///
+  /// In zh, this message translates to:
+  /// **'其它功能不受影响。'**
+  String get systemLibraryOthersFine;
+
+  /// No description provided for @systemLibraryInstallHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在终端执行以下命令，然后重新启动应用：'**
+  String get systemLibraryInstallHint;
+
+  /// No description provided for @systemLibraryInstallGeneric.
+  ///
+  /// In zh, this message translates to:
+  /// **'请用系统的软件包管理器安装以上组件，然后重新启动应用。'**
+  String get systemLibraryInstallGeneric;
+
+  /// No description provided for @systemLibraryShowInstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看安装方法'**
+  String get systemLibraryShowInstall;
+
+  /// No description provided for @novelDetailCachedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示的是 {time} 保存的内容'**
+  String novelDetailCachedAt(String time);
+
+  /// No description provided for @readerExitTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读'**
+  String get readerExitTitle;
+
+  /// No description provided for @readerExitMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'要退出阅读模式吗？阅读进度会自动保存。'**
+  String get readerExitMessage;
+
+  /// No description provided for @readerOpenNovelDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'小说详情'**
+  String get readerOpenNovelDetail;
+
+  /// No description provided for @readerLiked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已点赞'**
+  String get readerLiked;
+
+  /// No description provided for @readerUnliked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消点赞'**
+  String get readerUnliked;
+
+  /// No description provided for @readerReward.
+  ///
+  /// In zh, this message translates to:
+  /// **'打赏'**
+  String get readerReward;
+
+  /// No description provided for @siteRanking.
+  ///
+  /// In zh, this message translates to:
+  /// **'排行榜'**
+  String get siteRanking;
+
+  /// No description provided for @siteGacha.
+  ///
+  /// In zh, this message translates to:
+  /// **'扭蛋'**
+  String get siteGacha;
+
+  /// No description provided for @giveawayTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'总金币'**
+  String get giveawayTotal;
+
+  /// No description provided for @giveawayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'发放数量'**
+  String get giveawayCount;
+
+  /// No description provided for @giveawayEach.
+  ///
+  /// In zh, this message translates to:
+  /// **'每份'**
+  String get giveawayEach;
+
+  /// No description provided for @giveawayRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'获得率'**
+  String get giveawayRate;
+
+  /// No description provided for @giveawayRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩余数量'**
+  String get giveawayRemaining;
+
+  /// No description provided for @giveawayWon.
+  ///
+  /// In zh, this message translates to:
+  /// **'获得 {amount}'**
+  String giveawayWon(String amount);
+
+  /// No description provided for @readerMoreComments.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多评论'**
+  String get readerMoreComments;
+
+  /// No description provided for @readerShowEndComments.
+  ///
+  /// In zh, this message translates to:
+  /// **'章末评论区'**
+  String get readerShowEndComments;
+
+  /// No description provided for @readerShowEndCommentsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在每章最后显示评论'**
+  String get readerShowEndCommentsHint;
+
+  /// No description provided for @readerEndCommentsClosed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭，可在阅读设置中重新打开'**
+  String get readerEndCommentsClosed;
+
+  /// No description provided for @desktopAutostart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开机自动启动'**
+  String get desktopAutostart;
+
+  /// No description provided for @desktopAutostartHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录系统后自动打开真白萌。'**
+  String get desktopAutostartHint;
+
+  /// No description provided for @userPageNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到「{name}」的用户主页'**
+  String userPageNotFound(String name);
+
+  /// No description provided for @novelReadCache.
+  ///
+  /// In zh, this message translates to:
+  /// **'读过自动保存的章节'**
+  String get novelReadCache;
+
+  /// No description provided for @downloadedNovels.
+  ///
+  /// In zh, this message translates to:
+  /// **'已下载的小说'**
+  String get downloadedNovels;
+
+  /// No description provided for @downloadedNovelsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动下载的不算缓存，只能在下载管理里删除'**
+  String get downloadedNovelsHint;
+
+  /// No description provided for @manage.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理'**
+  String get manage;
+
+  /// No description provided for @trayStartTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始朗读'**
+  String get trayStartTts;
+
+  /// No description provided for @trayResumeTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续播放'**
+  String get trayResumeTts;
+
+  /// No description provided for @trayPauseTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停播放'**
+  String get trayPauseTts;
+
+  /// No description provided for @ttsNothingToResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可继续播放的听书'**
+  String get ttsNothingToResume;
+
+  /// No description provided for @ttsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书与 TTS'**
+  String get ttsTitle;
+
+  /// No description provided for @ttsCardSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音来源、语速、音色与自定义语音'**
+  String get ttsCardSubtitle;
+
+  /// No description provided for @ttsSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音来源'**
+  String get ttsSource;
+
+  /// No description provided for @ttsSourceOnline.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线自然音'**
+  String get ttsSourceOnline;
+
+  /// No description provided for @ttsSourceSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统引擎'**
+  String get ttsSourceSystem;
+
+  /// No description provided for @ttsSourceCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get ttsSourceCustom;
+
+  /// No description provided for @ttsSourceOnlineHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'免密钥在线自然音，中日韩自动切换音色。正文会发送到在线语音服务；没有网络时会失败。'**
+  String get ttsSourceOnlineHint;
+
+  /// No description provided for @ttsSourceSystemHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用本机系统 TTS，正文不发送到在线语音服务；需要设备安装对应语音包。'**
+  String get ttsSourceSystemHint;
+
+  /// No description provided for @ttsSourceCustomHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用你填写的 SSML 语音服务。服务地址、音色、密钥等信息会随 WebDAV 和完整备份同步。'**
+  String get ttsSourceCustomHint;
+
+  /// No description provided for @ttsKeepPlaying.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页后继续播放'**
+  String get ttsKeepPlaying;
+
+  /// No description provided for @ttsKeepPlayingOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页后继续听书，悬浮条隐藏，可用系统媒体通知控制。'**
+  String get ttsKeepPlayingOn;
+
+  /// No description provided for @ttsKeepPlayingOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页时停止听书。'**
+  String get ttsKeepPlayingOff;
+
+  /// No description provided for @ttsRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读语速'**
+  String get ttsRate;
+
+  /// No description provided for @ttsOnlineVoices.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音色'**
+  String get ttsOnlineVoices;
+
+  /// No description provided for @ttsOnlineVoicesHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行对应正文语言；默认会按语言自动选择。'**
+  String get ttsOnlineVoicesHint;
+
+  /// No description provided for @ttsEngine.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音引擎'**
+  String get ttsEngine;
+
+  /// No description provided for @ttsNoVoiceList.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有读取到系统语音列表，将使用系统默认语音。'**
+  String get ttsNoVoiceList;
+
+  /// No description provided for @ttsVoiceAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get ttsVoiceAuto;
+
+  /// No description provided for @ttsVoiceFemale.
+  ///
+  /// In zh, this message translates to:
+  /// **'女声'**
+  String get ttsVoiceFemale;
+
+  /// No description provided for @ttsVoiceMale.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声'**
+  String get ttsVoiceMale;
+
+  /// No description provided for @ttsLangChinese.
+  ///
+  /// In zh, this message translates to:
+  /// **'中文'**
+  String get ttsLangChinese;
+
+  /// No description provided for @ttsLangJapanese.
+  ///
+  /// In zh, this message translates to:
+  /// **'日文'**
+  String get ttsLangJapanese;
+
+  /// No description provided for @ttsLangKorean.
+  ///
+  /// In zh, this message translates to:
+  /// **'韩文'**
+  String get ttsLangKorean;
+
+  /// No description provided for @ttsLangOther.
+  ///
+  /// In zh, this message translates to:
+  /// **'英文 / 其他'**
+  String get ttsLangOther;
+
+  /// No description provided for @ttsCustomTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 SSML 语音'**
+  String get ttsCustomTitle;
+
+  /// No description provided for @ttsCustomHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'以下所有字段（包括服务地址、密钥、音色）都会保存在本机设置中，并进入 WebDAV 同步和完整备份。'**
+  String get ttsCustomHint;
+
+  /// No description provided for @ttsCustomEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务地址（HTTPS）'**
+  String get ttsCustomEndpoint;
+
+  /// No description provided for @ttsCustomVoiceId.
+  ///
+  /// In zh, this message translates to:
+  /// **'音色 ID'**
+  String get ttsCustomVoiceId;
+
+  /// No description provided for @ttsCustomLocale.
+  ///
+  /// In zh, this message translates to:
+  /// **'语言 / Locale'**
+  String get ttsCustomLocale;
+
+  /// No description provided for @ttsCustomName.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名称'**
+  String get ttsCustomName;
+
+  /// No description provided for @ttsCustomAuth.
+  ///
+  /// In zh, this message translates to:
+  /// **'认证方式'**
+  String get ttsCustomAuth;
+
+  /// No description provided for @ttsCustomAuthNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'无认证'**
+  String get ttsCustomAuthNone;
+
+  /// No description provided for @ttsCustomAuthAzure.
+  ///
+  /// In zh, this message translates to:
+  /// **'Azure 语音密钥（Ocp-Apim-Subscription-Key）'**
+  String get ttsCustomAuthAzure;
+
+  /// No description provided for @ttsCustomKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'访问密钥'**
+  String get ttsCustomKey;
+
+  /// No description provided for @ttsCustomFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频格式'**
+  String get ttsCustomFormat;
+
+  /// No description provided for @ttsCustomReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前状态：已配置，可从当前章节开始朗读'**
+  String get ttsCustomReady;
+
+  /// No description provided for @ttsCustomIncomplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前状态：未配置完成'**
+  String get ttsCustomIncomplete;
+
+  /// No description provided for @ttsLoadingVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载语音…'**
+  String get ttsLoadingVoice;
+
+  /// No description provided for @ttsOverlayTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统悬浮控制条'**
+  String get ttsOverlayTitle;
+
+  /// No description provided for @ttsOverlayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在系统桌面显示听书控制条；默认关闭。开启时需要授予悬浮窗权限。'**
+  String get ttsOverlayHint;
+
+  /// No description provided for @ttsPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get ttsPlay;
+
+  /// No description provided for @ttsPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get ttsPause;
+
+  /// No description provided for @ttsStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止'**
+  String get ttsStop;
+
+  /// No description provided for @ttsStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始听书'**
+  String get ttsStart;
+
+  /// No description provided for @ttsStopReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止听书'**
+  String get ttsStopReading;
+
+  /// No description provided for @ttsLongPressHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'长按进入听书设置'**
+  String get ttsLongPressHint;
+
+  /// No description provided for @ttsSlower.
+  ///
+  /// In zh, this message translates to:
+  /// **'减速'**
+  String get ttsSlower;
+
+  /// No description provided for @ttsFaster.
+  ///
+  /// In zh, this message translates to:
+  /// **'加速'**
+  String get ttsFaster;
+
+  /// No description provided for @ttsPreviousSegment.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一段'**
+  String get ttsPreviousSegment;
+
+  /// No description provided for @ttsNextSegment.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一段'**
+  String get ttsNextSegment;
+
+  /// No description provided for @ttsPlaying.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放中'**
+  String get ttsPlaying;
+
+  /// No description provided for @ttsPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'已暂停'**
+  String get ttsPaused;
+
+  /// No description provided for @ttsDefaultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'真白萌听书'**
+  String get ttsDefaultTitle;
+
+  /// No description provided for @ttsChannelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书语音播放控制'**
+  String get ttsChannelHint;
+
+  /// No description provided for @ttsChapterUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前章节暂不可朗读'**
+  String get ttsChapterUnavailable;
+
+  /// No description provided for @ttsNoText.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前章节没有可朗读内容'**
+  String get ttsNoText;
+
+  /// No description provided for @ttsUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台暂不支持听书'**
+  String get ttsUnsupported;
+
+  /// No description provided for @ttsVoiceMissingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少语音包'**
+  String get ttsVoiceMissingTitle;
+
+  /// No description provided for @ttsVoiceMissingBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统没有安装「{languages}」语音包，朗读可能没有声音或念错。'**
+  String ttsVoiceMissingBody(Object languages);
+
+  /// No description provided for @ttsVoiceMissingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统的文字转语音设置里安装语音包，或在听书设置里改用在线自然音。'**
+  String get ttsVoiceMissingHint;
+
+  /// No description provided for @ttsVoiceMissingContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'仍然朗读'**
+  String get ttsVoiceMissingContinue;
+
+  /// No description provided for @ttsVoiceMissingOpenSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音设置'**
+  String get ttsVoiceMissingOpenSystem;
+
+  /// No description provided for @ttsVoiceMissingOpenApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书设置'**
+  String get ttsVoiceMissingOpenApp;
+
+  /// No description provided for @ttsErrorNoText.
+  ///
+  /// In zh, this message translates to:
+  /// **'这一段没有可朗读的文本'**
+  String get ttsErrorNoText;
+
+  /// No description provided for @ttsErrorOnlineData.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线语音返回了无效的数据'**
+  String get ttsErrorOnlineData;
+
+  /// No description provided for @ttsErrorOnlineLoad.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线语音加载失败'**
+  String get ttsErrorOnlineLoad;
+
+  /// No description provided for @ttsErrorTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'单段语音超过缓存上限'**
+  String get ttsErrorTooLong;
+
+  /// No description provided for @ttsErrorOnlineCut.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音源没有读完这一段，请检查网络后重试'**
+  String get ttsErrorOnlineCut;
+
+  /// No description provided for @ttsErrorOnlineConnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音源连接失败，请检查网络后重试'**
+  String get ttsErrorOnlineConnect;
+
+  /// No description provided for @ttsErrorSystemNoAudio.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音合成没有生成有效的音频文件'**
+  String get ttsErrorSystemNoAudio;
+
+  /// No description provided for @ttsErrorSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音合成失败：{detail}'**
+  String ttsErrorSystem(Object detail);
+
+  /// No description provided for @ttsErrorNeedEspeak.
+  ///
+  /// In zh, this message translates to:
+  /// **'Linux 系统语音合成需要安装 espeak-ng 或 espeak'**
+  String get ttsErrorNeedEspeak;
+
+  /// No description provided for @ttsErrorCustomHttps.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 地址必须是 HTTPS 地址'**
+  String get ttsErrorCustomHttps;
+
+  /// No description provided for @ttsErrorCustomVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 需要填写音色和语言'**
+  String get ttsErrorCustomVoice;
+
+  /// No description provided for @ttsErrorCustomKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 需要填写访问密钥'**
+  String get ttsErrorCustomKey;
+
+  /// No description provided for @ttsErrorCustomHttp.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务返回 HTTP {code}'**
+  String ttsErrorCustomHttp(Object code);
+
+  /// No description provided for @ttsErrorCustomNoAudio.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务没有返回音频'**
+  String get ttsErrorCustomNoAudio;
+
+  /// No description provided for @ttsErrorCustomTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务请求超时'**
+  String get ttsErrorCustomTimeout;
+
+  /// No description provided for @ttsErrorCustomFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务请求失败：{detail}'**
+  String ttsErrorCustomFailed(Object detail);
+
+  /// No description provided for @ttsErrorCustomSetup.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先配置自定义 TTS 的服务地址、音色和语言'**
+  String get ttsErrorCustomSetup;
+
+  /// No description provided for @closeWindowTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭真白萌'**
+  String get closeWindowTitle;
+
+  /// No description provided for @closeWindowMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择关闭窗口时的操作。'**
+  String get closeWindowMessage;
+
+  /// No description provided for @closeWindowRemember.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住我的选择'**
+  String get closeWindowRemember;
+
+  /// No description provided for @closeWindowMinimize.
+  ///
+  /// In zh, this message translates to:
+  /// **'最小化到托盘'**
+  String get closeWindowMinimize;
+
+  /// No description provided for @closeWindowExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出程序'**
+  String get closeWindowExit;
+
+  /// No description provided for @closeBehaviorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭窗口行为'**
+  String get closeBehaviorTitle;
+
+  /// No description provided for @closeBehaviorAsk.
+  ///
+  /// In zh, this message translates to:
+  /// **'每次关闭窗口时询问'**
+  String get closeBehaviorAsk;
+
+  /// No description provided for @closeBehaviorMinimize.
+  ///
+  /// In zh, this message translates to:
+  /// **'已记住：最小化到托盘'**
+  String get closeBehaviorMinimize;
+
+  /// No description provided for @closeBehaviorExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'已记住：退出程序'**
+  String get closeBehaviorExit;
+
+  /// No description provided for @closeBehaviorResetDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复为每次关闭都询问'**
+  String get closeBehaviorResetDone;
+
+  /// No description provided for @desktopSyncTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步'**
+  String get desktopSyncTitle;
+
+  /// No description provided for @desktopSyncing.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中'**
+  String get desktopSyncing;
+
+  /// No description provided for @desktopSyncUploading.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中：上传'**
+  String get desktopSyncUploading;
+
+  /// No description provided for @desktopSyncDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中：下载'**
+  String get desktopSyncDownloading;
+
+  /// No description provided for @desktopDownloadTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线下载'**
+  String get desktopDownloadTitle;
+
+  /// No description provided for @undo.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销'**
+  String get undo;
+
+  /// No description provided for @readerChapterList.
+  ///
+  /// In zh, this message translates to:
+  /// **'章节列表'**
+  String get readerChapterList;
+
+  /// No description provided for @readerSearchInChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'文内搜索'**
+  String get readerSearchInChapter;
+
+  /// No description provided for @readerCreatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建 {time}'**
+  String readerCreatedAt(Object time);
+
+  /// No description provided for @readerUpdatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新 {time}'**
+  String readerUpdatedAt(Object time);
+
+  /// No description provided for @readerLikeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'点赞失败，请检查登录状态或网络'**
+  String get readerLikeFailed;
+
+  /// No description provided for @readerLinkCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制链接：{link}'**
+  String readerLinkCopied(Object link);
+
+  /// No description provided for @rewardAmountInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入大于 0 的整数金额'**
+  String get rewardAmountInvalid;
+
+  /// No description provided for @usageGuide.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用说明'**
+  String get usageGuide;
+
+  /// No description provided for @changelog.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新日志'**
+  String get changelog;
+
+  /// No description provided for @downloadsActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载'**
+  String get downloadsActive;
+
+  /// No description provided for @downloadsNoActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无正在下载的小说'**
+  String get downloadsNoActive;
+
+  /// No description provided for @downloadsNoFinished.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有已下载的小说'**
+  String get downloadsNoFinished;
+
+  /// No description provided for @downloadStatusRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载中'**
+  String get downloadStatusRunning;
+
+  /// No description provided for @downloadStatusFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败'**
+  String get downloadStatusFailed;
+
+  /// No description provided for @downloadFailedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败，可点「继续」重试'**
+  String get downloadFailedHint;
+
+  /// No description provided for @resume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续'**
+  String get resume;
+
+  /// No description provided for @view.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看'**
+  String get view;
+
+  /// No description provided for @downloadDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除下载'**
+  String get downloadDelete;
+
+  /// No description provided for @downloadNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到下载记录'**
+  String get downloadNotFound;
+
+  /// No description provided for @downloadNoChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有下载章节'**
+  String get downloadNoChapters;
+
+  /// No description provided for @downloadTextAndImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字+图'**
+  String get downloadTextAndImages;
+
+  /// No description provided for @downloadTextOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅文字'**
+  String get downloadTextOnly;
+
+  /// No description provided for @downloadNotDownloaded.
+  ///
+  /// In zh, this message translates to:
+  /// **'未下载'**
+  String get downloadNotDownloaded;
+
+  /// No description provided for @placeholderText.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字'**
+  String get placeholderText;
+
+  /// No description provided for @emojiTabTieba.
+  ///
+  /// In zh, this message translates to:
+  /// **'贴吧'**
+  String get emojiTabTieba;
+
+  /// No description provided for @emojiTabSina.
+  ///
+  /// In zh, this message translates to:
+  /// **'新浪'**
+  String get emojiTabSina;
+
+  /// No description provided for @ok.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get ok;
+
+  /// No description provided for @gachaFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'扭蛋失败'**
+  String get gachaFailed;
+
+  /// No description provided for @gachaFailedRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'扭蛋失败，请稍后重试'**
+  String get gachaFailedRetry;
+
+  /// No description provided for @gachaResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'扭蛋结果'**
+  String get gachaResult;
+
+  /// No description provided for @gachaDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'抽取完成'**
+  String get gachaDone;
+
+  /// No description provided for @back.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回'**
+  String get back;
+
+  /// No description provided for @notice.
+  ///
+  /// In zh, this message translates to:
+  /// **'提示'**
+  String get notice;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In zh, this message translates to:
+  /// **'知道了'**
+  String get gotIt;
+
+  /// No description provided for @gachaPool.
+  ///
+  /// In zh, this message translates to:
+  /// **'蛋池'**
+  String get gachaPool;
+
+  /// No description provided for @gachaNoPool.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无蛋池'**
+  String get gachaNoPool;
+
+  /// No description provided for @gachaDrawTen.
+  ///
+  /// In zh, this message translates to:
+  /// **'十连'**
+  String get gachaDrawTen;
+
+  /// No description provided for @gachaDrawHundred.
+  ///
+  /// In zh, this message translates to:
+  /// **'百连'**
+  String get gachaDrawHundred;
+
+  /// No description provided for @gachaDrawOne.
+  ///
+  /// In zh, this message translates to:
+  /// **'单抽'**
+  String get gachaDrawOne;
+
+  /// No description provided for @gachaRecentRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'近期扭蛋记录'**
+  String get gachaRecentRecords;
+
+  /// No description provided for @wishingRecentRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'近期祈愿记录'**
+  String get wishingRecentRecords;
+
+  /// No description provided for @wishingRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿记录'**
+  String get wishingRecords;
+
+  /// No description provided for @gachaRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'扭蛋记录'**
+  String get gachaRecords;
+
+  /// No description provided for @wishingOffer.
+  ///
+  /// In zh, this message translates to:
+  /// **'投钱参拜'**
+  String get wishingOffer;
+
+  /// No description provided for @wishingCoinCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'投币数量（0-10）'**
+  String get wishingCoinCount;
+
+  /// No description provided for @wishingCoinHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认不投，最多 10 枚'**
+  String get wishingCoinHint;
+
+  /// No description provided for @wishingCoinInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'投币金额必须在 0-10 之间'**
+  String get wishingCoinInvalid;
+
+  /// No description provided for @wishingFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿失败'**
+  String get wishingFailed;
+
+  /// No description provided for @wishingFailedRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿失败，请稍后重试'**
+  String get wishingFailedRetry;
+
+  /// No description provided for @wishingResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿结果'**
+  String get wishingResult;
+
+  /// No description provided for @wishingPool.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿池'**
+  String get wishingPool;
+
+  /// No description provided for @wishing.
+  ///
+  /// In zh, this message translates to:
+  /// **'祈愿'**
+  String get wishing;
+
+  /// No description provided for @fortuneGreatBlessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'大吉'**
+  String get fortuneGreatBlessing;
+
+  /// No description provided for @fortuneBlessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'吉'**
+  String get fortuneBlessing;
+
+  /// No description provided for @fortuneFutureBlessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'末吉'**
+  String get fortuneFutureBlessing;
+
+  /// No description provided for @fortuneSmallBlessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'小吉'**
+  String get fortuneSmallBlessing;
+
+  /// No description provided for @fortuneFutureSmallBlessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'末小吉'**
+  String get fortuneFutureSmallBlessing;
+
+  /// No description provided for @fortuneCurse.
+  ///
+  /// In zh, this message translates to:
+  /// **'凶'**
+  String get fortuneCurse;
+
+  /// No description provided for @buy.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买'**
+  String get buy;
+
+  /// No description provided for @buyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买失败'**
+  String get buyFailed;
+
+  /// No description provided for @buySuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买成功'**
+  String get buySuccess;
+
+  /// No description provided for @buyFailedRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买失败，请稍后重试'**
+  String get buyFailedRetry;
+
+  /// No description provided for @shopEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到商品'**
+  String get shopEmpty;
+
+  /// No description provided for @shopItemName.
+  ///
+  /// In zh, this message translates to:
+  /// **'道具名'**
+  String get shopItemName;
+
+  /// No description provided for @historyPlayRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放记录'**
+  String get historyPlayRecords;
+
+  /// No description provided for @historyNoPlayRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无播放记录'**
+  String get historyNoPlayRecords;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人设置'**
+  String get profileSettings;
+
+  /// No description provided for @siteFeatures.
+  ///
+  /// In zh, this message translates to:
+  /// **'站点功能'**
+  String get siteFeatures;
+
+  /// No description provided for @downloadChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载章节'**
+  String get downloadChapters;
+
+  /// No description provided for @downloadContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载内容：'**
+  String get downloadContent;
+
+  /// No description provided for @downloadNoneAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可下载的章节'**
+  String get downloadNoneAvailable;
+
+  /// No description provided for @downloadStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始下载'**
+  String get downloadStart;
+
+  /// No description provided for @blocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已屏蔽'**
+  String get blocked;
+
+  /// No description provided for @blockedThisNovel.
+  ///
+  /// In zh, this message translates to:
+  /// **'这本小说已被屏蔽'**
+  String get blockedThisNovel;
+
+  /// No description provided for @blockedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消屏蔽后可重新查看。'**
+  String get blockedHint;
+
+  /// No description provided for @unblock.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消屏蔽'**
+  String get unblock;
+
+  /// No description provided for @downloadAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已加入下载'**
+  String get downloadAdded;
+
+  /// No description provided for @downloadAlreadyDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'这些章节已经下载'**
+  String get downloadAlreadyDone;
+
+  /// No description provided for @downloadAddFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入下载失败'**
+  String get downloadAddFailed;
+
+  /// No description provided for @rankingEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无排行数据'**
+  String get rankingEmpty;
+
+  /// No description provided for @rewardTaxFormula.
+  ///
+  /// In zh, this message translates to:
+  /// **'1 + 1% × 本金'**
+  String get rewardTaxFormula;
+
+  /// No description provided for @blockList.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽列表'**
+  String get blockList;
+
+  /// No description provided for @done.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get done;
+
+  /// No description provided for @blockListEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有屏蔽任何小说'**
+  String get blockListEmpty;
+
+  /// No description provided for @unknownAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知作者'**
+  String get unknownAuthor;
+
+  /// No description provided for @cacheCardHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看各类缓存占用，按需清理'**
+  String get cacheCardHint;
+
+  /// No description provided for @cacheDatabase.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据库（书架/进度）'**
+  String get cacheDatabase;
+
+  /// No description provided for @cacheNotClearable.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可清理'**
+  String get cacheNotClearable;
+
+  /// No description provided for @uiFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'界面字体'**
+  String get uiFont;
+
+  /// No description provided for @uiFontUseReader.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用阅读自定义字体'**
+  String get uiFontUseReader;
+
+  /// No description provided for @uiFontImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入的界面字体'**
+  String get uiFontImported;
+
+  /// No description provided for @uiFontNoReaderFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'（还没有导入阅读字体）'**
+  String get uiFontNoReaderFont;
+
+  /// No description provided for @uiFontImport.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入界面字体文件（.ttf / .otf）'**
+  String get uiFontImport;
+
+  /// No description provided for @uiFontRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除已导入的界面字体'**
+  String get uiFontRemove;
+
+  /// No description provided for @itemMegaphone.
+  ///
+  /// In zh, this message translates to:
+  /// **'小喇叭'**
+  String get itemMegaphone;
+
+  /// No description provided for @userId.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户 ID'**
+  String get userId;
+
+  /// No description provided for @messageContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息内容'**
+  String get messageContent;
+
+  /// No description provided for @itemRename.
+  ///
+  /// In zh, this message translates to:
+  /// **'改名'**
+  String get itemRename;
+
+  /// No description provided for @itemNewName.
+  ///
+  /// In zh, this message translates to:
+  /// **'新名称'**
+  String get itemNewName;
+
+  /// No description provided for @itemCurseTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'诅咒对象用户ID'**
+  String get itemCurseTarget;
+
+  /// No description provided for @itemBuyNovelId.
+  ///
+  /// In zh, this message translates to:
+  /// **'购买小说ID'**
+  String get itemBuyNovelId;
+
+  /// No description provided for @novelIdLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'小说 ID'**
+  String get novelIdLabel;
+
+  /// No description provided for @itemMysteryBox.
+  ///
+  /// In zh, this message translates to:
+  /// **'神秘的礼物箱'**
+  String get itemMysteryBox;
+
+  /// No description provided for @webBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'后退'**
+  String get webBack;
+
+  /// No description provided for @webForward.
+  ///
+  /// In zh, this message translates to:
+  /// **'前进'**
+  String get webForward;
+
+  /// No description provided for @webOpenInBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览器打开'**
+  String get webOpenInBrowser;
+
+  /// No description provided for @forumStatusLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取论坛状态…'**
+  String get forumStatusLoading;
+
+  /// No description provided for @forumInfoFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载论坛信息失败'**
+  String get forumInfoFailed;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败'**
+  String get actionFailed;
+
+  /// No description provided for @collected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收藏'**
+  String get collected;
+
+  /// No description provided for @uncollected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消收藏'**
+  String get uncollected;
+
+  /// No description provided for @collectStatusLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取收藏状态…'**
+  String get collectStatusLoading;
+
+  /// No description provided for @collectStatusFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取收藏状态失败'**
+  String get collectStatusFailed;
+
+  /// No description provided for @blockThisNovel.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽这本小说'**
+  String get blockThisNovel;
+
+  /// No description provided for @blockFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽失败'**
+  String get blockFailed;
+
+  /// No description provided for @noUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无更新'**
+  String get noUpdates;
+
+  /// No description provided for @allNovels.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部小说'**
+  String get allNovels;
+
+  /// No description provided for @lightNovels.
+  ///
+  /// In zh, this message translates to:
+  /// **'日轻'**
+  String get lightNovels;
+
+  /// No description provided for @rankingNovel.
+  ///
+  /// In zh, this message translates to:
+  /// **'小说排行'**
+  String get rankingNovel;
+
+  /// No description provided for @rankingForum.
+  ///
+  /// In zh, this message translates to:
+  /// **'论坛排行'**
+  String get rankingForum;
+
+  /// No description provided for @rankingTranslator.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻译排行'**
+  String get rankingTranslator;
+
+  /// No description provided for @rankingAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者排行'**
+  String get rankingAuthor;
+
+  /// No description provided for @rankingIdol.
+  ///
+  /// In zh, this message translates to:
+  /// **'爱抖露榜'**
+  String get rankingIdol;
+
+  /// No description provided for @rankingTycoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'土豪榜'**
+  String get rankingTycoon;
+
+  /// No description provided for @rankingNegative.
+  ///
+  /// In zh, this message translates to:
+  /// **'负豪榜'**
+  String get rankingNegative;
+
+  /// No description provided for @rankingBattle.
+  ///
+  /// In zh, this message translates to:
+  /// **'战斗榜'**
+  String get rankingBattle;
+
+  /// No description provided for @shopItems.
+  ///
+  /// In zh, this message translates to:
+  /// **'道具商城'**
+  String get shopItems;
+
+  /// No description provided for @shopStyles.
+  ///
+  /// In zh, this message translates to:
+  /// **'样式商城'**
+  String get shopStyles;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'刚刚'**
+  String get timeJustNow;
+
+  /// No description provided for @timeYesterday.
+  ///
+  /// In zh, this message translates to:
+  /// **'昨天'**
+  String get timeYesterday;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传失败'**
+  String get uploadFailed;
+
+  /// No description provided for @notLoggedIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'未登录或登录已失效'**
+  String get notLoggedIn;
+
+  /// No description provided for @ratingTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'字数太多'**
+  String get ratingTooLong;
+
+  /// No description provided for @ratingNoPermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'权限不足'**
+  String get ratingNoPermission;
+
+  /// No description provided for @ratingNoBalance.
+  ///
+  /// In zh, this message translates to:
+  /// **'余额不足'**
+  String get ratingNoBalance;
+
+  /// No description provided for @ratingTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'数额太大'**
+  String get ratingTooLarge;
+
+  /// No description provided for @ratingDailyLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'超过每日上限'**
+  String get ratingDailyLimit;
+
+  /// No description provided for @ratingUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知错误'**
+  String get ratingUnknown;
+
+  /// No description provided for @filterOrderCollections.
+  ///
+  /// In zh, this message translates to:
+  /// **'按收藏数排序'**
+  String get filterOrderCollections;
+
+  /// No description provided for @filterOrderWords.
+  ///
+  /// In zh, this message translates to:
+  /// **'按字数排序'**
+  String get filterOrderWords;
+
+  /// No description provided for @filterOrderUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'按更新时间排序'**
+  String get filterOrderUpdated;
+
+  /// No description provided for @tokenLikeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法获取点赞 token，请重新打开页面'**
+  String get tokenLikeFailed;
+
+  /// No description provided for @tokenCommentFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法获取评论 token，请重新打开页面'**
+  String get tokenCommentFailed;
+
+  /// No description provided for @tokenUploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法获取上传 token'**
+  String get tokenUploadFailed;
+
+  /// No description provided for @avatarNotSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像未保存，请重试'**
+  String get avatarNotSaved;
+
+  /// No description provided for @avatarSaveUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像保存结果确认失败，请重试'**
+  String get avatarSaveUnconfirmed;
+
+  /// No description provided for @backupInvalidFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份格式不正确'**
+  String get backupInvalidFormat;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'口令错误或数据损坏'**
+  String get backupWrongPassword;
+
+  /// No description provided for @novelIndex.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品索引'**
+  String get novelIndex;
+
+  /// No description provided for @updateInstallRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统没有接受安装请求'**
+  String get updateInstallRejected;
+
+  /// No description provided for @updateNoApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统没有可打开该文件的应用'**
+  String get updateNoApp;
+
+  /// No description provided for @updateOpenUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台不支持打开文件'**
+  String get updateOpenUnsupported;
+
+  /// No description provided for @loginDiagnostics.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录诊断日志'**
+  String get loginDiagnostics;
+
+  /// No description provided for @copyAndClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制并关闭'**
+  String get copyAndClose;
+
+  /// No description provided for @cacheBackgroundImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'背景图片'**
+  String get cacheBackgroundImages;
+
+  /// No description provided for @cacheFonts.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体缓存'**
+  String get cacheFonts;
+
+  /// No description provided for @downloadProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已下载 {done}/{total} 章'**
+  String downloadProgress(Object done, Object total);
+
+  /// No description provided for @downloadCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前：{title}'**
+  String downloadCurrent(Object title);
+
+  /// No description provided for @downloadDeleteConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定删除《{title}》及其已下载的章节和图片吗？'**
+  String downloadDeleteConfirm(Object title);
+
+  /// No description provided for @chapterFallback.
+  ///
+  /// In zh, this message translates to:
+  /// **'章节 {id}'**
+  String chapterFallback(Object id);
+
+  /// No description provided for @gachaConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要花费{coins}金币{draw}抽吗？'**
+  String gachaConfirm(Object coins, Object draw);
+
+  /// No description provided for @buyConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定购买“{name}”吗？\n数量:{quantity}  价格:{price}'**
+  String buyConfirm(Object name, Object price, Object quantity);
+
+  /// No description provided for @shopBalance.
+  ///
+  /// In zh, this message translates to:
+  /// **'余额:{balance}'**
+  String shopBalance(Object balance);
+
+  /// No description provided for @shopMemo.
+  ///
+  /// In zh, this message translates to:
+  /// **'卖方留言:{memo}'**
+  String shopMemo(Object memo);
+
+  /// No description provided for @shopItemInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'数量:{quantity}  价格:{price}'**
+  String shopItemInfo(Object price, Object quantity);
+
+  /// No description provided for @downloadSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {selected}/{total} 章'**
+  String downloadSelected(Object selected, Object total);
+
+  /// No description provided for @blockedNovelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'《{title}》已被屏蔽'**
+  String blockedNovelTitle(Object title);
+
+  /// No description provided for @blockListCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已屏蔽 {count} 本小说'**
+  String blockListCount(Object count);
+
+  /// No description provided for @unblockedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消屏蔽 {count} 本小说'**
+  String unblockedCount(Object count);
+
+  /// No description provided for @unblockCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消屏蔽（{count}）'**
+  String unblockCount(Object count);
+
+  /// No description provided for @blockedNovelDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已屏蔽《{title}》'**
+  String blockedNovelDone(Object title);
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}分钟前'**
+  String timeMinutesAgo(Object count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}小时前'**
+  String timeHoursAgo(Object count);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}天前'**
+  String timeDaysAgo(Object count);
+
+  /// No description provided for @timeMonthsAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}个月前'**
+  String timeMonthsAgo(Object count);
+
+  /// No description provided for @timeYearsAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}年前'**
+  String timeYearsAgo(Object count);
+
+  /// No description provided for @downloadNotificationOne.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载《{title}》'**
+  String downloadNotificationOne(Object title);
+
+  /// No description provided for @downloadNotificationMany.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载 {count} 本小说'**
+  String downloadNotificationMany(Object count);
+
+  /// No description provided for @historyUntitledAnnouncement.
+  ///
+  /// In zh, this message translates to:
+  /// **'公告 {id}'**
+  String historyUntitledAnnouncement(Object id);
+
+  /// No description provided for @historyUntitledForum.
+  ///
+  /// In zh, this message translates to:
+  /// **'论坛 {id}'**
+  String historyUntitledForum(Object id);
+
+  /// No description provided for @historyUntitledPost.
+  ///
+  /// In zh, this message translates to:
+  /// **'帖子 {id}'**
+  String historyUntitledPost(Object id);
+
+  /// No description provided for @autostartWriteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法写入 Windows 启动项：{detail}'**
+  String autostartWriteFailed(Object detail);
+
+  /// No description provided for @waitSeconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒'**
+  String waitSeconds(Object seconds);
+
+  /// No description provided for @paidCost.
+  ///
+  /// In zh, this message translates to:
+  /// **'付费 {cost}'**
+  String paidCost(Object cost);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{days}天'**
+  String daysCount(Object days);
+
+  /// No description provided for @profile.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人主页'**
+  String get profile;
+
+  /// No description provided for @postsLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载失败'**
+  String get postsLoadFailed;
+
+  /// No description provided for @followed.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注成功！'**
+  String get followed;
+
+  /// No description provided for @unfollowed.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消关注成功!'**
+  String get unfollowed;
+
+  /// No description provided for @userActionFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败，请重试'**
+  String get userActionFailed;
+
+  /// No description provided for @tipSent.
+  ///
+  /// In zh, this message translates to:
+  /// **'打赏成功！'**
+  String get tipSent;
+
+  /// No description provided for @tipFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'打赏失败，请重试'**
+  String get tipFailed;
+
+  /// No description provided for @badges.
+  ///
+  /// In zh, this message translates to:
+  /// **'徽章'**
+  String get badges;
+
+  /// No description provided for @posts.
+  ///
+  /// In zh, this message translates to:
+  /// **'帖子'**
+  String get posts;
+
+  /// No description provided for @profileFollowing.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注'**
+  String get profileFollowing;
+
+  /// No description provided for @profileBooks.
+  ///
+  /// In zh, this message translates to:
+  /// **'资历'**
+  String get profileBooks;
+
+  /// No description provided for @noBadges.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get noBadges;
+
+  /// No description provided for @exp.
+  ///
+  /// In zh, this message translates to:
+  /// **'经验值'**
+  String get exp;
+
+  /// No description provided for @profileDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'资历'**
+  String get profileDays;
+
+  /// No description provided for @tip.
+  ///
+  /// In zh, this message translates to:
+  /// **'打钱'**
+  String get tip;
+
+  /// No description provided for @unfollow.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消关注'**
+  String get unfollow;
+
+  /// No description provided for @followUser.
+  ///
+  /// In zh, this message translates to:
+  /// **'+关注'**
+  String get followUser;
+
+  /// No description provided for @noPosts.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get noPosts;
+
+  /// No description provided for @noMorePosts.
+  ///
+  /// In zh, this message translates to:
+  /// **'已经没有更多了'**
+  String get noMorePosts;
+
+  /// No description provided for @tapToLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击加载更多'**
+  String get tapToLoadMore;
+
+  /// No description provided for @noUsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get noUsers;
+
+  /// No description provided for @noBooks.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get noBooks;
+
+  /// No description provided for @translatedNovels.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻译小说'**
+  String get translatedNovels;
+
+  /// No description provided for @originalNovels.
+  ///
+  /// In zh, this message translates to:
+  /// **'原创小说'**
+  String get originalNovels;
+
+  /// No description provided for @imageUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取这张图片'**
+  String get imageUnreadable;
+
+  /// No description provided for @cropFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'裁剪失败，请重试'**
+  String get cropFailed;
+
+  /// No description provided for @cropAvatar.
+  ///
+  /// In zh, this message translates to:
+  /// **'裁剪头像'**
+  String get cropAvatar;
+
+  /// No description provided for @cropDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get cropDone;
+
+  /// No description provided for @cropHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动图片调整位置，双指或滚轮缩放，圆内为头像范围'**
+  String get cropHint;
+
+  /// No description provided for @avatarUploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像上传失败，请重试'**
+  String get avatarUploadFailed;
+
+  /// No description provided for @avatarSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像保存失败，请重试'**
+  String get avatarSaveFailed;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名和名称由站点控制，App 目前只能修改头像。'**
+  String get profileNameHint;
+
+  /// No description provided for @changeAvatar.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换头像'**
+  String get changeAvatar;
+
+  /// No description provided for @name.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get name;
+
+  /// No description provided for @saving.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存中…'**
+  String get saving;
+
+  /// No description provided for @avatarPickFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'先选择并裁剪新头像，再点击提交。'**
+  String get avatarPickFirst;
+
+  /// No description provided for @messageField.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息'**
+  String get messageField;
+
+  /// No description provided for @systemNotices.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统消息'**
+  String get systemNotices;
+
+  /// No description provided for @noUnreadMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有未读消息'**
+  String get noUnreadMessages;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无消息'**
+  String get noMessages;
+
+  /// No description provided for @noMoreMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有更多了'**
+  String get noMoreMessages;
+
+  /// No description provided for @markedAllAsRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'已全部标为已读'**
+  String get markedAllAsRead;
+
+  /// No description provided for @messages.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息'**
+  String get messages;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已读'**
+  String get markAllRead;
+
+  /// No description provided for @showAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示全部'**
+  String get showAll;
+
+  /// No description provided for @unreadOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'只看未读'**
+  String get unreadOnly;
+
+  /// No description provided for @briefLinkNoWebView.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前版本未内置 WebView，无法使用应用内打开链接，请下载内置 WebView 的版本。'**
+  String get briefLinkNoWebView;
+
+  /// No description provided for @includeFontsInBackup.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份包含字体（阅读字体 / 界面字体）'**
+  String get includeFontsInBackup;
+
+  /// No description provided for @backupFontsOmitted.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后备份里不含字体文件'**
+  String get backupFontsOmitted;
+
+  /// No description provided for @accent.
+  ///
+  /// In zh, this message translates to:
+  /// **'强调色'**
+  String get accent;
+
+  /// No description provided for @customColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义颜色'**
+  String get customColor;
+
+  /// No description provided for @restartToApply.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改后重启应用生效'**
+  String get restartToApply;
+
+  /// No description provided for @hdsNavTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸿蒙沉浸光感导航栏'**
+  String get hdsNavTitle;
+
+  /// No description provided for @hdsNavHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用鸿蒙原生悬浮页签栏与沉浸光感\n需鸿蒙 6.1.0 以上（API 23+），修改后重启应用生效'**
+  String get hdsNavHint;
+
+  /// No description provided for @loginPageFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录页加载失败，请重试'**
+  String get loginPageFailed;
+
+  /// No description provided for @loginNoCookies.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有读取到登录 Cookie，请先完成登录'**
+  String get loginNoCookies;
+
+  /// No description provided for @loginSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存登录状态失败，请重试'**
+  String get loginSaveFailed;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回登录'**
+  String get backToLogin;
+
+  /// No description provided for @saveLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存登录状态'**
+  String get saveLogin;
+
+  /// No description provided for @loginFieldsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入账号和密码'**
+  String get loginFieldsEmpty;
+
+  /// No description provided for @loginFormMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到登录表单，请重试'**
+  String get loginFormMissing;
+
+  /// No description provided for @loginInitFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录环境初始化失败，请重试'**
+  String get loginInitFailed;
+
+  /// No description provided for @register.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册'**
+  String get register;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置密码'**
+  String get resetPassword;
+
+  /// No description provided for @networkErrorPleaseTryAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络错误，稍后重试!'**
+  String get networkErrorPleaseTryAgain;
+
+  /// No description provided for @enterYourEmail.
+  ///
+  /// In zh, this message translates to:
+  /// **'请填写邮箱！'**
+  String get enterYourEmail;
+
+  /// No description provided for @invalidEmailAddress.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱格式不正确！'**
+  String get invalidEmailAddress;
+
+  /// No description provided for @verificationTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络验证超时，请重试'**
+  String get verificationTimeout;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮件发送成功!'**
+  String get codeSent;
+
+  /// No description provided for @couldNotSendTheCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮件发送失败!'**
+  String get couldNotSendTheCode;
+
+  /// No description provided for @enterYourAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号不能为空!'**
+  String get enterYourAccount;
+
+  /// No description provided for @fillInAllFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'请填写完整注册信息'**
+  String get fillInAllFields;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'两次输入的密码不一致'**
+  String get passwordMismatch;
+
+  /// No description provided for @registered.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册成功!'**
+  String get registered;
+
+  /// No description provided for @registrationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统错误,注册失败!'**
+  String get registrationFailed;
+
+  /// No description provided for @fillInAllResetFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'请填写完整重置信息'**
+  String get fillInAllResetFields;
+
+  /// No description provided for @passwordReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码重置成功!'**
+  String get passwordReset;
+
+  /// No description provided for @passwordResetFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统错误,密码重置失败!'**
+  String get passwordResetFailed;
+
+  /// No description provided for @loginTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录超时，请重试'**
+  String get loginTimeout;
+
+  /// No description provided for @loginCookiesMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录成功但未读取到登录 Cookie，请重试'**
+  String get loginCookiesMissing;
+
+  /// No description provided for @activationCodeOptional.
+  ///
+  /// In zh, this message translates to:
+  /// **'激活码（可选）'**
+  String get activationCodeOptional;
+
+  /// No description provided for @rememberMe.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住登录'**
+  String get rememberMe;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密码'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密码'**
+  String get hidePassword;
+
+  /// No description provided for @nickname.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称'**
+  String get nickname;
+
+  /// No description provided for @email.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱'**
+  String get email;
+
+  /// No description provided for @activationCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'激活码'**
+  String get activationCode;
+
+  /// No description provided for @getActivationCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取激活码'**
+  String get getActivationCode;
+
+  /// No description provided for @repeatPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'请重复输入密码'**
+  String get repeatPassword;
+
+  /// No description provided for @account.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号'**
+  String get account;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码'**
+  String get verificationCode;
+
+  /// No description provided for @getVerificationCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取验证码'**
+  String get getVerificationCode;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'新密码'**
+  String get newPassword;
+
+  /// No description provided for @signUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册'**
+  String get signUp;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'忘记密码 ?'**
+  String get forgotPassword;
+
+  /// No description provided for @goToSignUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'去注册'**
+  String get goToSignUp;
+
+  /// No description provided for @goToLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'去登录'**
+  String get goToLogin;
+
+  /// No description provided for @verificationReloadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新验证页失败，请重试'**
+  String get verificationReloadFailed;
+
+  /// No description provided for @cloudflareVerification.
+  ///
+  /// In zh, this message translates to:
+  /// **'Cloudflare 安全验证'**
+  String get cloudflareVerification;
+
+  /// No description provided for @reloadVerification.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新验证'**
+  String get reloadVerification;
+
+  /// No description provided for @webviewLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯 WebView 登录'**
+  String get webviewLogin;
+
+  /// No description provided for @noNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'（无说明）'**
+  String get noNotes;
+
+  /// No description provided for @failedToLoadChangelog.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取更新日志失败，请检查网络'**
+  String get failedToLoadChangelog;
+
+  /// No description provided for @noChangelogYet.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无更新日志'**
+  String get noChangelogYet;
 }
 
 class _AppLocalizationsDelegate

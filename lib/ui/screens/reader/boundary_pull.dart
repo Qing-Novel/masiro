@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 章节边界拉动所处的阶段。
 enum BoundaryPullPhase {
@@ -55,6 +56,9 @@ class ChapterBoundaryPull extends ChangeNotifier {
 
   final AnimationController _animation;
 
+  /// 无动画模式：拖动时页面不动，松手后直接切章或留在原处，没有回弹。
+  bool instant = false;
+
   double _raw = 0;
 
   /// 当前页面让出的距离（像素），所有布局都只用这个值。
@@ -76,7 +80,7 @@ class ChapterBoundaryPull extends ChangeNotifier {
   bool get ready =>
       phase == BoundaryPullPhase.committed ||
       phase == BoundaryPullPhase.tap ||
-      (phase == BoundaryPullPhase.dragging && travel >= readyTravel);
+      (phase == BoundaryPullPhase.dragging && damp(_raw) >= readyTravel);
 
   bool get isTap => phase == BoundaryPullPhase.tap;
 
@@ -126,7 +130,7 @@ class ChapterBoundaryPull extends ChangeNotifier {
           return next ? offset - before : offset + before;
         }
       }
-      travel = damp(_raw);
+      travel = instant ? 0 : damp(_raw);
       notifyListeners();
       return 0;
     }
@@ -145,7 +149,7 @@ class ChapterBoundaryPull extends ChangeNotifier {
       return offset;
     }
     _raw = offset.abs();
-    travel = damp(_raw);
+    travel = instant ? 0 : damp(_raw);
     phase = BoundaryPullPhase.dragging;
     notifyListeners();
     return 0;
@@ -156,13 +160,23 @@ class ChapterBoundaryPull extends ChangeNotifier {
     if (_disposed || phase != BoundaryPullPhase.dragging) {
       return;
     }
-    if (travel >= readyTravel && canSwitch) {
+    if (damp(_raw) >= readyTravel && canSwitch) {
+      if (instant) {
+        travel = tapTravel;
+      }
       phase = BoundaryPullPhase.committed;
       notifyListeners();
       onCommitted(next);
       return;
     }
     final invalid = !canSwitch;
+    if (instant) {
+      reset();
+      if (invalid) {
+        onInvalid(next);
+      }
+      return;
+    }
     _animateTo(
       0,
       newPhase: BoundaryPullPhase.canceling,
@@ -385,7 +399,12 @@ class ChapterBoundaryHint extends StatelessWidget {
         ),
       );
     }
-    final destination = next ? '下一章' : '上一章';
+    final l = context.localizations();
+    final destination =
+        next ? l.boundaryNextChapter : l.boundaryPreviousChapter;
+    // 英文词与词之间要空格，中文不用。
+    final gap =
+        Localizations.localeOf(context).languageCode == 'zh' ? '' : ' ';
 
     // 左右模式：右拉/左拉方向受 RTL 影响；上下模式只有上拉/下拉。
     // 下拉刷新式箭头：未到阈值时指向“手指拉的方向”，到阈值后翻成反方向
@@ -398,31 +417,31 @@ class ChapterBoundaryHint extends StatelessWidget {
     String subtitleAction;
     String subtitleTail = '';
     if (phase == BoundaryPullPhase.tap) {
-      action = '进入';
-      subtitleAction = '即将切换';
+      action = l.boundaryEnter;
+      subtitleAction = l.boundaryAboutToSwitch;
     } else if (phase == BoundaryPullPhase.committed) {
-      action = '进入';
-      subtitleAction = '正在切换';
+      action = l.boundaryEnter;
+      subtitleAction = l.boundarySwitching;
     } else {
       if (ready) {
-        action = '松开进入';
+        action = l.boundaryReleaseEnter;
       } else {
         action = horizontal
-            ? (pullLeft ? '左拉进入' : '右拉进入')
-            : (next ? '上拉进入' : '下拉进入');
+            ? (pullLeft ? l.boundaryPullLeftEnter : l.boundaryPullRightEnter)
+            : (next ? l.boundaryPullUpEnter : l.boundaryPullDownEnter);
       }
       subtitleAction = horizontal
-          ? (pullLeft ? '右拉维持' : '左拉维持')
-          : (next ? '下拉维持' : '上拉维持');
-      subtitleTail = '在本章';
+          ? (pullLeft ? l.boundaryPullRightStay : l.boundaryPullLeftStay)
+          : (next ? l.boundaryPullDownStay : l.boundaryPullUpStay);
+      subtitleTail = l.boundaryInThisChapter;
     }
 
-    final title = horizontal ? action : '$action$destination';
+    final title = horizontal ? action : '$action$gap$destination';
     final subtitle = horizontal
         ? subtitleAction
         : (subtitleTail.isEmpty
             ? subtitleAction
-            : '$subtitleAction$subtitleTail');
+            : '$subtitleAction$gap$subtitleTail');
 
     final titleStyle = theme.textTheme.titleSmall?.copyWith(
       fontSize: horizontal ? 14 : 15,
@@ -445,21 +464,28 @@ class ChapterBoundaryHint extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            horizontal
-                ? (arrowBack
-                    ? Icons.arrow_back_rounded
-                    : Icons.arrow_forward_rounded)
-                : (next
-                    ? (ready
-                        ? Icons.arrow_downward_rounded
-                        : Icons.arrow_upward_rounded)
-                    : (ready
-                        ? Icons.arrow_upward_rounded
-                        : Icons.arrow_downward_rounded)),
-            size: 22,
-            color: color,
-          ),
+          // 已经触发切章：箭头换成加载指示，表示新章节正在读取。
+          if (phase == BoundaryPullPhase.committed)
+            SizedBox.square(
+              dimension: 22,
+              child: AppLoadingIndicator(strokeWidth: 2.4, color: color),
+            )
+          else
+            Icon(
+              horizontal
+                  ? (arrowBack
+                      ? Icons.arrow_back_rounded
+                      : Icons.arrow_forward_rounded)
+                  : (next
+                      ? (ready
+                          ? Icons.arrow_downward_rounded
+                          : Icons.arrow_upward_rounded)
+                      : (ready
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded)),
+              size: 22,
+              color: color,
+            ),
           const SizedBox(height: 4),
           for (final line in titleLines)
             Text(

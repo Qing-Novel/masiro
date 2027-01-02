@@ -21,13 +21,17 @@ class PageFragment {
 class ReaderPage {
   final List<PageFragment> fragments;
 
-  const ReaderPage(this.fragments);
+  /// 文字（含间距）占用的高度；图片独占整页，为无穷大。
+  /// 章末评论区据此判断剩下的空白够不够放。
+  final double used;
+
+  const ReaderPage(this.fragments, {this.used = double.infinity});
 
   PageFragment get anchor => fragments.first;
 }
 
-/// 排版单元：一行文字、一张图片、或标题后的固定间距。
-enum _BlockKind { text, image, gap }
+/// 排版单元：一行文字、一张图片、标题后的固定间距，或强制换页。
+enum _BlockKind { text, image, gap, pageBreak }
 
 class _Block {
   final _BlockKind kind;
@@ -65,6 +69,7 @@ List<ReaderPage> paginateChapter({
   bool includeBlankText = false,
   ({int elementIndex, int charIndex})? centerOn,
   bool alignToStart = false,
+  Locale? locale,
 }) {
   if (width <= 0 || height <= 0) {
     return const [];
@@ -74,6 +79,7 @@ List<ReaderPage> paginateChapter({
     style: style,
     width: width,
     includeBlankText: includeBlankText,
+    locale: locale,
   );
   if (blocks.isEmpty) {
     return const [];
@@ -104,7 +110,8 @@ List<ReaderPage> paginateChapter({
   var used = alignToStart ? height : 0.0;
   while (!alignToStart && startIndex > 0 && used < height / 2) {
     final previous = blocks[startIndex - 1];
-    if (previous.kind == _BlockKind.image) {
+    if (previous.kind == _BlockKind.image ||
+        previous.kind == _BlockKind.pageBreak) {
       break;
     }
     used += previous.height;
@@ -121,6 +128,7 @@ List<_Block> _buildBlocks({
   required TextStyle style,
   required double width,
   required bool includeBlankText,
+  required Locale? locale,
 }) {
   final blocks = <_Block>[];
   final blankNearImage = includeBlankText
@@ -141,14 +149,32 @@ List<_Block> _buildBlocks({
           ),
         );
       case HeadingContent():
-        _addTextBlocks(blocks, index, element, style, width);
+        if (element.text.isEmpty) {
+          continue;
+        }
+        _addHeadingBlock(blocks, index, element, style, width, locale);
+        if (element.ownPage) {
+          blocks.add(
+            const _Block(
+              kind: _BlockKind.pageBreak,
+              elementIndex: -1,
+              start: 0,
+              end: 0,
+              height: 0,
+            ),
+          );
+          continue;
+        }
         blocks.add(
           _Block(
             kind: _BlockKind.gap,
             elementIndex: -1,
             start: 0,
             end: 0,
-            height: chapterHeadingGap(style),
+            // 与渲染一致：间距按标题字号算。
+            height: chapterHeadingGap(
+              chapterHeadingStyle(style, element.level),
+            ),
           ),
         );
       case TextContent():
@@ -156,7 +182,7 @@ List<_Block> _buildBlocks({
             (!includeBlankText || blankNearImage.contains(index))) {
           continue;
         }
-        _addTextBlocks(blocks, index, element, style, width);
+        _addTextBlocks(blocks, index, element, style, width, locale);
     }
   }
   return blocks;
@@ -202,6 +228,35 @@ Set<int> _blankTextAdjacentToImage(List<ChapterContentElement> elements) {
   return result;
 }
 
+/// 标题整段作为一块：渲染时也是整段输出，拆到两页会重复显示并超出页面。
+void _addHeadingBlock(
+  List<_Block> blocks,
+  int index,
+  HeadingContent element,
+  TextStyle style,
+  double width,
+  Locale? locale,
+) {
+  if (element.text.isEmpty) {
+    return;
+  }
+  final painter = TextPainter(
+    text: chapterTextSpan(element, style),
+    textDirection: TextDirection.ltr,
+    locale: locale,
+  )..layout(maxWidth: width);
+  blocks.add(
+    _Block(
+      kind: _BlockKind.text,
+      elementIndex: index,
+      start: 0,
+      end: element.text.length,
+      height: painter.height,
+    ),
+  );
+  painter.dispose();
+}
+
 /// 把一个文字元素按行拆成块。
 void _addTextBlocks(
   List<_Block> blocks,
@@ -209,6 +264,7 @@ void _addTextBlocks(
   ChapterContentElement element,
   TextStyle style,
   double width,
+  Locale? locale,
 ) {
   final span = chapterTextSpan(element, style);
   final text = span.toPlainText();
@@ -218,6 +274,8 @@ void _addTextBlocks(
   final painter = TextPainter(
     text: span,
     textDirection: TextDirection.ltr,
+    // 渲染时 Text 会带上界面语言，它影响中文字体的选择。
+    locale: locale,
   )..layout(maxWidth: width);
   final metrics = painter.computeLineMetrics();
   if (metrics.isEmpty) {
@@ -327,7 +385,7 @@ int? _blockIndexFor(
 }
 
 /// 把块合成一页（同一元素相邻的行合并成一个片段）。
-ReaderPage _pageOf(List<_Block> blocks) {
+ReaderPage _pageOf(List<_Block> blocks, double used) {
   final fragments = <PageFragment>[];
   for (final block in blocks) {
     if (block.kind != _BlockKind.text) {
@@ -354,7 +412,7 @@ ReaderPage _pageOf(List<_Block> blocks) {
       ),
     );
   }
-  return ReaderPage(fragments);
+  return ReaderPage(fragments, used: used);
 }
 
 List<ReaderPage> _packForward(
@@ -370,7 +428,7 @@ List<ReaderPage> _packForward(
     if (current.isEmpty) {
       return;
     }
-    final page = _pageOf(current);
+    final page = _pageOf(current, used);
     if (page.fragments.isNotEmpty) {
       pages.add(page);
     }
@@ -393,6 +451,11 @@ List<ReaderPage> _packForward(
           ),
         ]),
       );
+      i++;
+      continue;
+    }
+    if (block.kind == _BlockKind.pageBreak) {
+      flush();
       i++;
       continue;
     }
@@ -432,7 +495,7 @@ List<ReaderPage> _packBackward(
     if (current.isEmpty) {
       return;
     }
-    final page = _pageOf(current);
+    final page = _pageOf(current, used);
     if (page.fragments.isNotEmpty) {
       pages.insert(0, page);
     }
@@ -456,6 +519,11 @@ List<ReaderPage> _packBackward(
           ),
         ]),
       );
+      i--;
+      continue;
+    }
+    if (block.kind == _BlockKind.pageBreak) {
+      flush();
       i--;
       continue;
     }

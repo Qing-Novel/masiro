@@ -28,22 +28,30 @@ import 'package:masiro/l10n/app_localizations.dart';
 import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/cloud_sync_service.dart';
 import 'package:masiro/misc/constant.dart';
+import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/desktop_close_behavior.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
+import 'package:masiro/misc/home_revisit_notifier.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/reader_paper.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/scroll_reset_notifier.dart';
+import 'package:masiro/misc/step_scroll.dart';
+import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/tray_icon.dart';
+import 'package:masiro/tts/reader_tts_entry.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
+import 'package:masiro/tts/tts_bookmark.dart';
 import 'package:masiro/tts/tts_widget_service.dart';
 import 'package:masiro/tts/ui/tts_floating_control.dart';
 import 'package:masiro/tts/ui/tts_overlay_controller.dart';
 import 'package:masiro/ui/widgets/auth_expired_dialog.dart';
+import 'package:masiro/ui/widgets/keyboard_navigation.dart';
 import 'package:masiro/ui/widgets/long_press_haptic_detector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tray_manager/tray_manager.dart';
@@ -350,8 +358,12 @@ class _AppState extends State<App>
         unawaited(_openTrayTarget('masiro://favorites'));
       case MenuItemKey.signIn:
         unawaited(_openTrayTarget('masiro://signin'));
+      case MenuItemKey.startTts:
+        unawaited(_startTtsFromTray());
       case MenuItemKey.resumeTts:
         unawaited(TtsWidgetService.instance.handleCommand('resume'));
+      case MenuItemKey.pauseTts:
+        unawaited(TtsWidgetService.instance.handleCommand('pause'));
       case MenuItemKey.settings:
         unawaited(_openTraySettings());
       case MenuItemKey.exit:
@@ -359,9 +371,68 @@ class _AppState extends State<App>
     }
   }
 
+  /// 开着阅读页就从当前位置开始；否则从上次停下的地方接着读，
+  /// 没有记录时打开阅读历史让用户选。
+  Future<void> _startTtsFromTray() async {
+    final start = ReaderTtsEntry.current;
+    if (start != null) {
+      await start();
+      return;
+    }
+    await TtsWidgetService.instance.handleCommand('resume');
+    if (ReaderTtsService.instance.isActive) {
+      return;
+    }
+    // 有记录却没开始，是章节加载失败，不是没有可读的。
+    final hasBookmark = await TtsBookmarkStore.instance.load() != null;
+    await _openTrayTarget('masiro://history');
+    final l = currentLocalizations();
+    (hasBookmark ? l.operationFailed : l.ttsNothingToResume).toast();
+  }
+
   Future<void> _openTrayTarget(String link) async {
     await showDesktopWindow();
     await handleMasiroDeepLink(link);
+  }
+
+  /// Esc / Alt+←：关闭弹窗或返回上一页；在其它分页时回首页，不会退出应用。
+  Future<void> _onKeyboardBack() async {
+    final router = widget.router;
+    final root = appRootNavigatorKey.currentState;
+    if (root != null && root.canPop()) {
+      await root.maybePop();
+      return;
+    }
+    // 先问当前页（例如多选中按返回是退出多选）。
+    if (await router.routerDelegate.popRoute()) {
+      return;
+    }
+    if (_currentTab() > 0) {
+      router.go(RoutePath.home);
+    }
+  }
+
+  /// 顺序与导航列表一致。
+  static const _tabs = [
+    RoutePath.home,
+    RoutePath.forum,
+    RoutePath.favorites,
+    RoutePath.more,
+  ];
+
+  /// 不在任何分页时为 -1。
+  int _currentTab() => _tabs.indexOf(
+        widget.router.routerDelegate.currentConfiguration.uri.path,
+      );
+
+  void _selectTab(int index) {
+    if (index == _currentTab()) {
+      return;
+    }
+    widget.router.go(_tabs[index]);
+    if (index == 0) {
+      notifyHomeRevisited();
+    }
   }
 
   Future<void> _openTraySettings() async {
@@ -403,7 +474,8 @@ class _AppState extends State<App>
           create: (context) => EinkPageFlashCubit(),
         ),
       ],
-      child: BlocBuilder<AppLocaleCubit, AppLanguage>(
+      child: BlocConsumer<AppLocaleCubit, AppLanguage>(
+        listener: (context, language) => unawaited(refreshTrayMenu()),
         builder: (context, language) => BlocBuilder<AppThemeCubit, AppThemeData>(
         builder: (context, appThemeData) {
           final themeMode = appThemeData.themeMode;
@@ -448,6 +520,7 @@ class _AppState extends State<App>
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: widget.router,
+            scrollBehavior: const StepScrollBehavior(),
             // 系统栏底色透明 + 图标亮度跟随主题：
             // 之前把 systemOverlayStyle 写死成常量，浅色主题下也是浅色图标
             // （Android 10 上就是白底白字）。这里按当前主题动态计算。
@@ -485,18 +558,23 @@ class _AppState extends State<App>
                     child: AuthExpiredWatcher(
                       child: FlutterSmartDialog.init()(
                         context,
-                        Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            child ?? const SizedBox.shrink(),
-                            HomeSectionsWebView.instance.buildHost(context),
-                            if (_showTtsBackground)
-                              const Positioned.fill(
-                                child: TtsFloatingControl(
-                                  backgroundOnly: true,
+                        KeyboardNavigation(
+                          onBack: () => unawaited(_onKeyboardBack()),
+                          onSelectTab: _selectTab,
+                          currentTab: _currentTab,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              child ?? const SizedBox.shrink(),
+                              HomeSectionsWebView.instance.buildHost(context),
+                              if (_showTtsBackground)
+                                const Positioned.fill(
+                                  child: TtsFloatingControl(
+                                    backgroundOnly: true,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -530,19 +608,20 @@ class _CloseBehaviorDialogState extends State<_CloseBehaviorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.localizations();
     return AlertDialog(
-      title: const Text('关闭真白萌'),
+      title: Text(l.closeWindowTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('请选择关闭窗口时的操作。'),
+          Text(l.closeWindowMessage),
           const SizedBox(height: 8),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: _remember,
             onChanged: (value) => setState(() => _remember = value ?? false),
-            title: const Text('记住我的选择'),
+            title: Text(l.closeWindowRemember),
             controlAffinity: ListTileControlAffinity.leading,
           ),
         ],
@@ -550,19 +629,19 @@ class _CloseBehaviorDialogState extends State<_CloseBehaviorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: Text(l.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(
             _CloseChoice(DesktopCloseAction.minimize, _remember),
           ),
-          child: const Text('最小化到托盘'),
+          child: Text(l.closeWindowMinimize),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(
             _CloseChoice(DesktopCloseAction.exit, _remember),
           ),
-          child: const Text('退出程序'),
+          child: Text(l.closeWindowExit),
         ),
       ],
     );

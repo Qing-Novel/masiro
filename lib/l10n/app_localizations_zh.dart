@@ -109,10 +109,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorForbidden => '没有访问权限';
 
   @override
+  String get errorCloudflareChallenge => '站点要求安全验证，请完成验证后重试';
+
+  @override
+  String get cloudflareVerifyTitle => '安全验证';
+
+  @override
+  String get cloudflareVerifyHint => '请完成下方的 Cloudflare 验证，通过后会自动返回';
+
+  @override
+  String get cloudflareNoticeBody => '站点要求安全验证，消息检查已暂停。请打开应用并完成验证';
+
+  @override
   String get errorNotFound => '内容不存在或已被删除';
 
   @override
   String get errorServer => '服务器出错了，请稍后重试';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，还剩 $minutes 分钟就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
 
   @override
   String get errorParse => '页面解析失败，站点可能已改版';
@@ -698,6 +720,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reduceMotion => '无动画模式';
+
+  @override
+  String get einkNoticeTitle => '已开启无动画模式';
+
+  @override
+  String get einkNoticeBody => '检测到当前设备是电子书阅读器，已自动开启「无动画模式」。';
 
   @override
   String get reduceMotionDescription => '关闭页面转场、翻页与工具栏等动画，并把阅读方向改为左右翻页（从左往右）';
@@ -2119,6 +2147,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSpacing => '间距';
 
   @override
+  String get readerPageTurnReduceMotionOpen => '前往无动画设置';
+
+  @override
   String get readerPageTurnReduceMotionHint =>
       '已开启「无动画模式」，请在「更多 → 设置 → 无动画模式」中关闭';
 
@@ -2303,10 +2334,1503 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateOpenFailed => '无法打开下载的文件，请手动选择打开方式';
 
   @override
+  String get copyText => '复制';
+
+  @override
+  String get selectAll => '全选';
+
+  @override
+  String get searchInChapter => '文内搜索';
+
+  @override
+  String get searchWeb => '网络搜索';
+
+  @override
+  String get searchInChapterHint => '输入关键词搜索本章';
+
+  @override
+  String get searchInChapterEmpty => '没有找到匹配内容';
+
+  @override
+  String get boundaryNextChapter => '下一章';
+
+  @override
+  String get boundaryPreviousChapter => '上一章';
+
+  @override
+  String get boundaryEnter => '进入';
+
+  @override
+  String get boundaryReleaseEnter => '松开进入';
+
+  @override
+  String get boundaryPullLeftEnter => '左拉进入';
+
+  @override
+  String get boundaryPullRightEnter => '右拉进入';
+
+  @override
+  String get boundaryPullUpEnter => '上拉进入';
+
+  @override
+  String get boundaryPullDownEnter => '下拉进入';
+
+  @override
+  String get boundaryPullLeftStay => '左拉维持';
+
+  @override
+  String get boundaryPullRightStay => '右拉维持';
+
+  @override
+  String get boundaryPullUpStay => '上拉维持';
+
+  @override
+  String get boundaryPullDownStay => '下拉维持';
+
+  @override
+  String get boundaryInThisChapter => '在本章';
+
+  @override
+  String get boundaryAboutToSwitch => '即将切换';
+
+  @override
+  String get boundarySwitching => '正在切换';
+
+  @override
+  String get favoritesView => '显示方式';
+
+  @override
+  String get favoritesViewCard => '卡片';
+
+  @override
+  String get favoritesViewList => '列表';
+
+  @override
+  String get favoritesViewGrid => '封面网格';
+
+  @override
+  String selectionCount(String count) {
+    return '已选 $count';
+  }
+
+  @override
+  String get clearSelection => '取消全选';
+
+  @override
+  String uncollectSelectedConfirm(String count) {
+    return '将 $count 项移出收藏？';
+  }
+
+  @override
+  String uncollectSelectedPartial(String failed) {
+    return '$failed 项取消收藏失败，已保留选中';
+  }
+
+  @override
+  String get novelTypeOriginal => '原创';
+
+  @override
+  String get novelTypeTranslated => '翻译';
+
+  @override
+  String get novelUpdated => '更新';
+
+  @override
+  String get novelStatComments => '评论';
+
+  @override
+  String get novelStatLikes => '点赞';
+
+  @override
+  String get novelStatCollections => '收藏';
+
+  @override
+  String get novelStatViews => '阅读';
+
+  @override
+  String get novelSource => '原作';
+
+  @override
+  String get novelStatusOngoing => '连载中';
+
+  @override
+  String get novelStatusCompleted => '已完结';
+
+  @override
+  String get novelOrderCollections => '按收藏数';
+
+  @override
+  String get novelOrderWords => '按字数';
+
+  @override
+  String get novelLength => '字数';
+
+  @override
+  String novelLengthValue(String words, String chapters) {
+    return '$words 字 · 共 $chapters 话';
+  }
+
+  @override
+  String get readerWritingMode => '文字方向';
+
+  @override
+  String get readerWritingModeHorizontal => '横排';
+
+  @override
+  String get readerWritingModeVertical => '竖排';
+
+  @override
+  String get readerDirectionVerticalWritingHint => '竖排时只能左右翻页，列的顺序与翻页方向一致';
+
+  @override
+  String get systemLibraryMissingTitle => '缺少系统组件';
+
+  @override
+  String get systemLibraryMpv => '• libmpv：朗读（TTS）无法播放声音。';
+
+  @override
+  String get systemLibraryEspeak => '• espeak-ng：朗读的「系统引擎」不可用，在线语音不受影响。';
+
+  @override
+  String get systemLibraryXdgOpen => '• xdg-open：无法自动打开下载好的更新文件。';
+
+  @override
+  String get systemLibraryOthersFine => '其它功能不受影响。';
+
+  @override
+  String get systemLibraryInstallHint => '在终端执行以下命令，然后重新启动应用：';
+
+  @override
+  String get systemLibraryInstallGeneric => '请用系统的软件包管理器安装以上组件，然后重新启动应用。';
+
+  @override
+  String get systemLibraryShowInstall => '查看安装方法';
+
+  @override
+  String novelDetailCachedAt(String time) {
+    return '显示的是 $time 保存的内容';
+  }
+
+  @override
+  String get readerExitTitle => '退出阅读';
+
+  @override
+  String get readerExitMessage => '要退出阅读模式吗？阅读进度会自动保存。';
+
+  @override
+  String get readerOpenNovelDetail => '小说详情';
+
+  @override
+  String get readerLiked => '已点赞';
+
+  @override
+  String get readerUnliked => '已取消点赞';
+
+  @override
+  String get readerReward => '打赏';
+
+  @override
+  String get siteRanking => '排行榜';
+
+  @override
+  String get siteGacha => '扭蛋';
+
+  @override
+  String get giveawayTotal => '总金币';
+
+  @override
+  String get giveawayCount => '发放数量';
+
+  @override
+  String get giveawayEach => '每份';
+
+  @override
+  String get giveawayRate => '获得率';
+
+  @override
+  String get giveawayRemaining => '剩余数量';
+
+  @override
+  String giveawayWon(String amount) {
+    return '获得 $amount';
+  }
+
+  @override
+  String get readerMoreComments => '加载更多评论';
+
+  @override
+  String get readerShowEndComments => '章末评论区';
+
+  @override
+  String get readerShowEndCommentsHint => '在每章最后显示评论';
+
+  @override
+  String get readerEndCommentsClosed => '已关闭，可在阅读设置中重新打开';
+
+  @override
   String get desktopAutostart => '开机自动启动';
 
   @override
   String get desktopAutostartHint => '登录系统后自动打开真白萌。';
+
+  @override
+  String userPageNotFound(String name) {
+    return '没有找到「$name」的用户主页';
+  }
+
+  @override
+  String get novelReadCache => '读过自动保存的章节';
+
+  @override
+  String get downloadedNovels => '已下载的小说';
+
+  @override
+  String get downloadedNovelsHint => '手动下载的不算缓存，只能在下载管理里删除';
+
+  @override
+  String get manage => '管理';
+
+  @override
+  String get trayStartTts => '开始朗读';
+
+  @override
+  String get trayResumeTts => '继续播放';
+
+  @override
+  String get trayPauseTts => '暂停播放';
+
+  @override
+  String get ttsNothingToResume => '暂无可继续播放的听书';
+
+  @override
+  String get ttsTitle => '听书与 TTS';
+
+  @override
+  String get ttsCardSubtitle => '语音来源、语速、音色与自定义语音';
+
+  @override
+  String get ttsSource => '语音来源';
+
+  @override
+  String get ttsSourceOnline => '在线自然音';
+
+  @override
+  String get ttsSourceSystem => '系统引擎';
+
+  @override
+  String get ttsSourceCustom => '自定义';
+
+  @override
+  String get ttsSourceOnlineHint => '免密钥在线自然音，中日韩自动切换音色。正文会发送到在线语音服务；没有网络时会失败。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本机系统 TTS，正文不发送到在线语音服务；需要设备安装对应语音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填写的 SSML 语音服务。服务地址、音色、密钥等信息会随 WebDAV 和完整备份同步。';
+
+  @override
+  String get ttsKeepPlaying => '退出阅读页后继续播放';
+
+  @override
+  String get ttsKeepPlayingOn => '退出阅读页后继续听书，悬浮条隐藏，可用系统媒体通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '退出阅读页时停止听书。';
+
+  @override
+  String get ttsRate => '朗读语速';
+
+  @override
+  String get ttsOnlineVoices => '在线音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每行对应正文语言；默认会按语言自动选择。';
+
+  @override
+  String get ttsEngine => '语音引擎';
+
+  @override
+  String get ttsNoVoiceList => '没有读取到系统语音列表，将使用系统默认语音。';
+
+  @override
+  String get ttsVoiceAuto => '自动';
+
+  @override
+  String get ttsVoiceFemale => '女声';
+
+  @override
+  String get ttsVoiceMale => '男声';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韩文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自定义 SSML 语音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有字段（包括服务地址、密钥、音色）都会保存在本机设置中，并进入 WebDAV 同步和完整备份。';
+
+  @override
+  String get ttsCustomEndpoint => '服务地址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '语言 / Locale';
+
+  @override
+  String get ttsCustomName => '显示名称';
+
+  @override
+  String get ttsCustomAuth => '认证方式';
+
+  @override
+  String get ttsCustomAuthNone => '无认证';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 语音密钥（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '访问密钥';
+
+  @override
+  String get ttsCustomFormat => '音频格式';
+
+  @override
+  String get ttsCustomReady => '当前状态：已配置，可从当前章节开始朗读';
+
+  @override
+  String get ttsCustomIncomplete => '当前状态：未配置完成';
+
+  @override
+  String get ttsLoadingVoice => '正在加载语音…';
+
+  @override
+  String get ttsOverlayTitle => '系统悬浮控制条';
+
+  @override
+  String get ttsOverlayHint => '在系统桌面显示听书控制条；默认关闭。开启时需要授予悬浮窗权限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暂停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '开始听书';
+
+  @override
+  String get ttsStopReading => '停止听书';
+
+  @override
+  String get ttsLongPressHint => '长按进入听书设置';
+
+  @override
+  String get ttsSlower => '减速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暂停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌听书';
+
+  @override
+  String get ttsChannelHint => '听书语音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '当前章节暂不可朗读';
+
+  @override
+  String get ttsNoText => '当前章节没有可朗读内容';
+
+  @override
+  String get ttsUnsupported => '当前平台暂不支持听书';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少语音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系统没有安装「$languages」语音包，朗读可能没有声音或念错。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '请在系统的文字转语音设置里安装语音包，或在听书设置里改用在线自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍然朗读';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系统语音设置';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '听书设置';
+
+  @override
+  String get ttsErrorNoText => '这一段没有可朗读的文本';
+
+  @override
+  String get ttsErrorOnlineData => '在线语音返回了无效的数据';
+
+  @override
+  String get ttsErrorOnlineLoad => '在线语音加载失败';
+
+  @override
+  String get ttsErrorTooLong => '单段语音超过缓存上限';
+
+  @override
+  String get ttsErrorOnlineCut => '在线音源没有读完这一段，请检查网络后重试';
+
+  @override
+  String get ttsErrorOnlineConnect => '在线音源连接失败，请检查网络后重试';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系统语音合成没有生成有效的音频文件';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系统语音合成失败：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系统语音合成需要安装 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自定义 TTS 地址必须是 HTTPS 地址';
+
+  @override
+  String get ttsErrorCustomVoice => '自定义 TTS 需要填写音色和语言';
+
+  @override
+  String get ttsErrorCustomKey => '自定义 TTS 需要填写访问密钥';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自定义语音服务返回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自定义语音服务没有返回音频';
+
+  @override
+  String get ttsErrorCustomTimeout => '自定义语音服务请求超时';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自定义语音服务请求失败：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '请先配置自定义 TTS 的服务地址、音色和语言';
+
+  @override
+  String get closeWindowTitle => '关闭真白萌';
+
+  @override
+  String get closeWindowMessage => '请选择关闭窗口时的操作。';
+
+  @override
+  String get closeWindowRemember => '记住我的选择';
+
+  @override
+  String get closeWindowMinimize => '最小化到托盘';
+
+  @override
+  String get closeWindowExit => '退出程序';
+
+  @override
+  String get closeBehaviorTitle => '关闭窗口行为';
+
+  @override
+  String get closeBehaviorAsk => '每次关闭窗口时询问';
+
+  @override
+  String get closeBehaviorMinimize => '已记住：最小化到托盘';
+
+  @override
+  String get closeBehaviorExit => '已记住：退出程序';
+
+  @override
+  String get closeBehaviorResetDone => '已恢复为每次关闭都询问';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上传';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下载';
+
+  @override
+  String get desktopDownloadTitle => '离线下载';
+
+  @override
+  String get undo => '撤销';
+
+  @override
+  String get readerChapterList => '章节列表';
+
+  @override
+  String get readerSearchInChapter => '文内搜索';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '创建 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '点赞失败，请检查登录状态或网络';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已复制链接：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '请输入大于 0 的整数金额';
+
+  @override
+  String get usageGuide => '使用说明';
+
+  @override
+  String get changelog => '更新日志';
+
+  @override
+  String get downloadsActive => '正在下载';
+
+  @override
+  String get downloadsNoActive => '暂无正在下载的小说';
+
+  @override
+  String get downloadsNoFinished => '还没有已下载的小说';
+
+  @override
+  String get downloadStatusRunning => '下载中';
+
+  @override
+  String get downloadStatusFailed => '下载失败';
+
+  @override
+  String get downloadFailedHint => '下载失败，可点「继续」重试';
+
+  @override
+  String get resume => '继续';
+
+  @override
+  String get view => '查看';
+
+  @override
+  String get downloadDelete => '删除下载';
+
+  @override
+  String get downloadNotFound => '没有找到下载记录';
+
+  @override
+  String get downloadNoChapters => '还没有下载章节';
+
+  @override
+  String get downloadTextAndImages => '文字+图';
+
+  @override
+  String get downloadTextOnly => '仅文字';
+
+  @override
+  String get downloadNotDownloaded => '未下载';
+
+  @override
+  String get placeholderText => '文字';
+
+  @override
+  String get emojiTabTieba => '贴吧';
+
+  @override
+  String get emojiTabSina => '新浪';
+
+  @override
+  String get ok => '确定';
+
+  @override
+  String get gachaFailed => '扭蛋失败';
+
+  @override
+  String get gachaFailedRetry => '扭蛋失败，请稍后重试';
+
+  @override
+  String get gachaResult => '扭蛋结果';
+
+  @override
+  String get gachaDone => '抽取完成';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get notice => '提示';
+
+  @override
+  String get gotIt => '知道了';
+
+  @override
+  String get gachaPool => '蛋池';
+
+  @override
+  String get gachaNoPool => '暂无蛋池';
+
+  @override
+  String get gachaDrawTen => '十连';
+
+  @override
+  String get gachaDrawHundred => '百连';
+
+  @override
+  String get gachaDrawOne => '单抽';
+
+  @override
+  String get gachaRecentRecords => '近期扭蛋记录';
+
+  @override
+  String get wishingRecentRecords => '近期祈愿记录';
+
+  @override
+  String get wishingRecords => '祈愿记录';
+
+  @override
+  String get gachaRecords => '扭蛋记录';
+
+  @override
+  String get wishingOffer => '投钱参拜';
+
+  @override
+  String get wishingCoinCount => '投币数量（0-10）';
+
+  @override
+  String get wishingCoinHint => '默认不投，最多 10 枚';
+
+  @override
+  String get wishingCoinInvalid => '投币金额必须在 0-10 之间';
+
+  @override
+  String get wishingFailed => '祈愿失败';
+
+  @override
+  String get wishingFailedRetry => '祈愿失败，请稍后重试';
+
+  @override
+  String get wishingResult => '祈愿结果';
+
+  @override
+  String get wishingPool => '祈愿池';
+
+  @override
+  String get wishing => '祈愿';
+
+  @override
+  String get fortuneGreatBlessing => '大吉';
+
+  @override
+  String get fortuneBlessing => '吉';
+
+  @override
+  String get fortuneFutureBlessing => '末吉';
+
+  @override
+  String get fortuneSmallBlessing => '小吉';
+
+  @override
+  String get fortuneFutureSmallBlessing => '末小吉';
+
+  @override
+  String get fortuneCurse => '凶';
+
+  @override
+  String get buy => '购买';
+
+  @override
+  String get buyFailed => '购买失败';
+
+  @override
+  String get buySuccess => '购买成功';
+
+  @override
+  String get buyFailedRetry => '购买失败，请稍后重试';
+
+  @override
+  String get shopEmpty => '没有找到商品';
+
+  @override
+  String get shopItemName => '道具名';
+
+  @override
+  String get historyPlayRecords => '播放记录';
+
+  @override
+  String get historyNoPlayRecords => '暂无播放记录';
+
+  @override
+  String get profileSettings => '个人设置';
+
+  @override
+  String get siteFeatures => '站点功能';
+
+  @override
+  String get downloadChapters => '下载章节';
+
+  @override
+  String get downloadContent => '下载内容：';
+
+  @override
+  String get downloadNoneAvailable => '没有可下载的章节';
+
+  @override
+  String get downloadStart => '开始下载';
+
+  @override
+  String get blocked => '已屏蔽';
+
+  @override
+  String get blockedThisNovel => '这本小说已被屏蔽';
+
+  @override
+  String get blockedHint => '取消屏蔽后可重新查看。';
+
+  @override
+  String get unblock => '取消屏蔽';
+
+  @override
+  String get downloadAdded => '已加入下载';
+
+  @override
+  String get downloadAlreadyDone => '这些章节已经下载';
+
+  @override
+  String get downloadAddFailed => '加入下载失败';
+
+  @override
+  String get rankingEmpty => '暂无排行数据';
+
+  @override
+  String get rewardTaxFormula => '1 + 1% × 本金';
+
+  @override
+  String get blockList => '屏蔽列表';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get blockListEmpty => '还没有屏蔽任何小说';
+
+  @override
+  String get unknownAuthor => '未知作者';
+
+  @override
+  String get cacheCardHint => '查看各类缓存占用，按需清理';
+
+  @override
+  String get cacheDatabase => '数据库（书架/进度）';
+
+  @override
+  String get cacheNotClearable => '不可清理';
+
+  @override
+  String get uiFont => '界面字体';
+
+  @override
+  String get uiFontUseReader => '使用阅读自定义字体';
+
+  @override
+  String get uiFontImported => '导入的界面字体';
+
+  @override
+  String get uiFontNoReaderFont => '（还没有导入阅读字体）';
+
+  @override
+  String get uiFontImport => '导入界面字体文件（.ttf / .otf）';
+
+  @override
+  String get uiFontRemove => '删除已导入的界面字体';
+
+  @override
+  String get itemMegaphone => '小喇叭';
+
+  @override
+  String get userId => '用户 ID';
+
+  @override
+  String get messageContent => '消息内容';
+
+  @override
+  String get itemRename => '改名';
+
+  @override
+  String get itemNewName => '新名称';
+
+  @override
+  String get itemCurseTarget => '诅咒对象用户ID';
+
+  @override
+  String get itemBuyNovelId => '购买小说ID';
+
+  @override
+  String get novelIdLabel => '小说 ID';
+
+  @override
+  String get itemMysteryBox => '神秘的礼物箱';
+
+  @override
+  String get webBack => '后退';
+
+  @override
+  String get webForward => '前进';
+
+  @override
+  String get webOpenInBrowser => '浏览器打开';
+
+  @override
+  String get forumStatusLoading => '读取论坛状态…';
+
+  @override
+  String get forumInfoFailed => '加载论坛信息失败';
+
+  @override
+  String get actionFailed => '操作失败';
+
+  @override
+  String get collected => '已收藏';
+
+  @override
+  String get uncollected => '已取消收藏';
+
+  @override
+  String get collectStatusLoading => '读取收藏状态…';
+
+  @override
+  String get collectStatusFailed => '读取收藏状态失败';
+
+  @override
+  String get blockThisNovel => '屏蔽这本小说';
+
+  @override
+  String get blockFailed => '屏蔽失败';
+
+  @override
+  String get noUpdates => '暂无更新';
+
+  @override
+  String get allNovels => '全部小说';
+
+  @override
+  String get lightNovels => '日轻';
+
+  @override
+  String get rankingNovel => '小说排行';
+
+  @override
+  String get rankingForum => '论坛排行';
+
+  @override
+  String get rankingTranslator => '翻译排行';
+
+  @override
+  String get rankingAuthor => '作者排行';
+
+  @override
+  String get rankingIdol => '爱抖露榜';
+
+  @override
+  String get rankingTycoon => '土豪榜';
+
+  @override
+  String get rankingNegative => '负豪榜';
+
+  @override
+  String get rankingBattle => '战斗榜';
+
+  @override
+  String get shopItems => '道具商城';
+
+  @override
+  String get shopStyles => '样式商城';
+
+  @override
+  String get timeJustNow => '刚刚';
+
+  @override
+  String get timeYesterday => '昨天';
+
+  @override
+  String get uploadFailed => '上传失败';
+
+  @override
+  String get notLoggedIn => '未登录或登录已失效';
+
+  @override
+  String get ratingTooLong => '字数太多';
+
+  @override
+  String get ratingNoPermission => '权限不足';
+
+  @override
+  String get ratingNoBalance => '余额不足';
+
+  @override
+  String get ratingTooLarge => '数额太大';
+
+  @override
+  String get ratingDailyLimit => '超过每日上限';
+
+  @override
+  String get ratingUnknown => '未知错误';
+
+  @override
+  String get filterOrderCollections => '按收藏数排序';
+
+  @override
+  String get filterOrderWords => '按字数排序';
+
+  @override
+  String get filterOrderUpdated => '按更新时间排序';
+
+  @override
+  String get tokenLikeFailed => '无法获取点赞 token，请重新打开页面';
+
+  @override
+  String get tokenCommentFailed => '无法获取评论 token，请重新打开页面';
+
+  @override
+  String get tokenUploadFailed => '无法获取上传 token';
+
+  @override
+  String get avatarNotSaved => '头像未保存，请重试';
+
+  @override
+  String get avatarSaveUnconfirmed => '头像保存结果确认失败，请重试';
+
+  @override
+  String get backupInvalidFormat => '备份格式不正确';
+
+  @override
+  String get backupWrongPassword => '口令错误或数据损坏';
+
+  @override
+  String get novelIndex => '作品索引';
+
+  @override
+  String get updateInstallRejected => '系统没有接受安装请求';
+
+  @override
+  String get updateNoApp => '系统没有可打开该文件的应用';
+
+  @override
+  String get updateOpenUnsupported => '当前平台不支持打开文件';
+
+  @override
+  String get loginDiagnostics => '登录诊断日志';
+
+  @override
+  String get copyAndClose => '复制并关闭';
+
+  @override
+  String get cacheBackgroundImages => '背景图片';
+
+  @override
+  String get cacheFonts => '字体缓存';
+
+  @override
+  String downloadProgress(Object done, Object total) {
+    return '已下载 $done/$total 章';
+  }
+
+  @override
+  String downloadCurrent(Object title) {
+    return '当前：$title';
+  }
+
+  @override
+  String downloadDeleteConfirm(Object title) {
+    return '确定删除《$title》及其已下载的章节和图片吗？';
+  }
+
+  @override
+  String chapterFallback(Object id) {
+    return '章节 $id';
+  }
+
+  @override
+  String gachaConfirm(Object coins, Object draw) {
+    return '确定要花费$coins金币$draw抽吗？';
+  }
+
+  @override
+  String buyConfirm(Object name, Object price, Object quantity) {
+    return '确定购买“$name”吗？\n数量:$quantity  价格:$price';
+  }
+
+  @override
+  String shopBalance(Object balance) {
+    return '余额:$balance';
+  }
+
+  @override
+  String shopMemo(Object memo) {
+    return '卖方留言:$memo';
+  }
+
+  @override
+  String shopItemInfo(Object price, Object quantity) {
+    return '数量:$quantity  价格:$price';
+  }
+
+  @override
+  String downloadSelected(Object selected, Object total) {
+    return '已选 $selected/$total 章';
+  }
+
+  @override
+  String blockedNovelTitle(Object title) {
+    return '《$title》已被屏蔽';
+  }
+
+  @override
+  String blockListCount(Object count) {
+    return '已屏蔽 $count 本小说';
+  }
+
+  @override
+  String unblockedCount(Object count) {
+    return '已取消屏蔽 $count 本小说';
+  }
+
+  @override
+  String unblockCount(Object count) {
+    return '取消屏蔽（$count）';
+  }
+
+  @override
+  String blockedNovelDone(Object title) {
+    return '已屏蔽《$title》';
+  }
+
+  @override
+  String timeMinutesAgo(Object count) {
+    return '$count分钟前';
+  }
+
+  @override
+  String timeHoursAgo(Object count) {
+    return '$count小时前';
+  }
+
+  @override
+  String timeDaysAgo(Object count) {
+    return '$count天前';
+  }
+
+  @override
+  String timeMonthsAgo(Object count) {
+    return '$count个月前';
+  }
+
+  @override
+  String timeYearsAgo(Object count) {
+    return '$count年前';
+  }
+
+  @override
+  String downloadNotificationOne(Object title) {
+    return '正在下载《$title》';
+  }
+
+  @override
+  String downloadNotificationMany(Object count) {
+    return '正在下载 $count 本小说';
+  }
+
+  @override
+  String historyUntitledAnnouncement(Object id) {
+    return '公告 $id';
+  }
+
+  @override
+  String historyUntitledForum(Object id) {
+    return '论坛 $id';
+  }
+
+  @override
+  String historyUntitledPost(Object id) {
+    return '帖子 $id';
+  }
+
+  @override
+  String autostartWriteFailed(Object detail) {
+    return '无法写入 Windows 启动项：$detail';
+  }
+
+  @override
+  String waitSeconds(Object seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String paidCost(Object cost) {
+    return '付费 $cost';
+  }
+
+  @override
+  String daysCount(Object days) {
+    return '$days天';
+  }
+
+  @override
+  String get profile => '个人主页';
+
+  @override
+  String get postsLoadFailed => '加载失败';
+
+  @override
+  String get followed => '关注成功！';
+
+  @override
+  String get unfollowed => '取消关注成功!';
+
+  @override
+  String get userActionFailed => '操作失败，请重试';
+
+  @override
+  String get tipSent => '打赏成功！';
+
+  @override
+  String get tipFailed => '打赏失败，请重试';
+
+  @override
+  String get badges => '徽章';
+
+  @override
+  String get posts => '帖子';
+
+  @override
+  String get profileFollowing => '关注';
+
+  @override
+  String get profileBooks => '资历';
+
+  @override
+  String get noBadges => '无';
+
+  @override
+  String get exp => '经验值';
+
+  @override
+  String get profileDays => '资历';
+
+  @override
+  String get tip => '打钱';
+
+  @override
+  String get unfollow => '取消关注';
+
+  @override
+  String get followUser => '+关注';
+
+  @override
+  String get noPosts => '无';
+
+  @override
+  String get noMorePosts => '已经没有更多了';
+
+  @override
+  String get tapToLoadMore => '点击加载更多';
+
+  @override
+  String get noUsers => '无';
+
+  @override
+  String get noBooks => '无';
+
+  @override
+  String get translatedNovels => '翻译小说';
+
+  @override
+  String get originalNovels => '原创小说';
+
+  @override
+  String get imageUnreadable => '无法读取这张图片';
+
+  @override
+  String get cropFailed => '裁剪失败，请重试';
+
+  @override
+  String get cropAvatar => '裁剪头像';
+
+  @override
+  String get cropDone => '确定';
+
+  @override
+  String get cropHint => '拖动图片调整位置，双指或滚轮缩放，圆内为头像范围';
+
+  @override
+  String get avatarUploadFailed => '头像上传失败，请重试';
+
+  @override
+  String get avatarSaveFailed => '头像保存失败，请重试';
+
+  @override
+  String get profileNameHint => '用户名和名称由站点控制，App 目前只能修改头像。';
+
+  @override
+  String get changeAvatar => '更换头像';
+
+  @override
+  String get name => '名称';
+
+  @override
+  String get saving => '保存中…';
+
+  @override
+  String get avatarPickFirst => '先选择并裁剪新头像，再点击提交。';
+
+  @override
+  String get messageField => '消息';
+
+  @override
+  String get systemNotices => '系统消息';
+
+  @override
+  String get noUnreadMessages => '没有未读消息';
+
+  @override
+  String get noMessages => '暂无消息';
+
+  @override
+  String get noMoreMessages => '没有更多了';
+
+  @override
+  String get markedAllAsRead => '已全部标为已读';
+
+  @override
+  String get messages => '消息';
+
+  @override
+  String get markAllRead => '全部已读';
+
+  @override
+  String get showAll => '显示全部';
+
+  @override
+  String get unreadOnly => '只看未读';
+
+  @override
+  String get briefLinkNoWebView =>
+      '当前版本未内置 WebView，无法使用应用内打开链接，请下载内置 WebView 的版本。';
+
+  @override
+  String get includeFontsInBackup => '备份包含字体（阅读字体 / 界面字体）';
+
+  @override
+  String get backupFontsOmitted => '关闭后备份里不含字体文件';
+
+  @override
+  String get accent => '强调色';
+
+  @override
+  String get customColor => '自定义颜色';
+
+  @override
+  String get restartToApply => '修改后重启应用生效';
+
+  @override
+  String get hdsNavTitle => '鸿蒙沉浸光感导航栏';
+
+  @override
+  String get hdsNavHint => '使用鸿蒙原生悬浮页签栏与沉浸光感\n需鸿蒙 6.1.0 以上（API 23+），修改后重启应用生效';
+
+  @override
+  String get loginPageFailed => '登录页加载失败，请重试';
+
+  @override
+  String get loginNoCookies => '没有读取到登录 Cookie，请先完成登录';
+
+  @override
+  String get loginSaveFailed => '保存登录状态失败，请重试';
+
+  @override
+  String get backToLogin => '返回登录';
+
+  @override
+  String get saveLogin => '保存登录状态';
+
+  @override
+  String get loginFieldsEmpty => '请输入账号和密码';
+
+  @override
+  String get loginFormMissing => '未找到登录表单，请重试';
+
+  @override
+  String get loginInitFailed => '登录环境初始化失败，请重试';
+
+  @override
+  String get register => '注册';
+
+  @override
+  String get resetPassword => '重置密码';
+
+  @override
+  String get networkErrorPleaseTryAgain => '网络错误，稍后重试!';
+
+  @override
+  String get enterYourEmail => '请填写邮箱！';
+
+  @override
+  String get invalidEmailAddress => '邮箱格式不正确！';
+
+  @override
+  String get verificationTimeout => '网络验证超时，请重试';
+
+  @override
+  String get codeSent => '邮件发送成功!';
+
+  @override
+  String get couldNotSendTheCode => '邮件发送失败!';
+
+  @override
+  String get enterYourAccount => '账号不能为空!';
+
+  @override
+  String get fillInAllFields => '请填写完整注册信息';
+
+  @override
+  String get passwordMismatch => '两次输入的密码不一致';
+
+  @override
+  String get registered => '注册成功!';
+
+  @override
+  String get registrationFailed => '系统错误,注册失败!';
+
+  @override
+  String get fillInAllResetFields => '请填写完整重置信息';
+
+  @override
+  String get passwordReset => '密码重置成功!';
+
+  @override
+  String get passwordResetFailed => '系统错误,密码重置失败!';
+
+  @override
+  String get loginTimeout => '登录超时，请重试';
+
+  @override
+  String get loginCookiesMissing => '登录成功但未读取到登录 Cookie，请重试';
+
+  @override
+  String get activationCodeOptional => '激活码（可选）';
+
+  @override
+  String get rememberMe => '记住登录';
+
+  @override
+  String get showPassword => '显示密码';
+
+  @override
+  String get hidePassword => '隐藏密码';
+
+  @override
+  String get nickname => '昵称';
+
+  @override
+  String get email => '邮箱';
+
+  @override
+  String get activationCode => '激活码';
+
+  @override
+  String get getActivationCode => '获取激活码';
+
+  @override
+  String get repeatPassword => '请重复输入密码';
+
+  @override
+  String get account => '账号';
+
+  @override
+  String get verificationCode => '验证码';
+
+  @override
+  String get getVerificationCode => '获取验证码';
+
+  @override
+  String get newPassword => '新密码';
+
+  @override
+  String get signUp => '注册';
+
+  @override
+  String get forgotPassword => '忘记密码 ?';
+
+  @override
+  String get goToSignUp => '去注册';
+
+  @override
+  String get goToLogin => '去登录';
+
+  @override
+  String get verificationReloadFailed => '刷新验证页失败，请重试';
+
+  @override
+  String get cloudflareVerification => 'Cloudflare 安全验证';
+
+  @override
+  String get reloadVerification => '刷新验证';
+
+  @override
+  String get webviewLogin => '纯 WebView 登录';
+
+  @override
+  String get noNotes => '（无说明）';
+
+  @override
+  String get failedToLoadChangelog => '获取更新日志失败，请检查网络';
+
+  @override
+  String get noChangelogYet => '暂无更新日志';
 }
 
 /// The translations for Chinese, as used in Hong Kong, using the Han script (`zh_Hant_HK`).
@@ -2414,10 +3938,32 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get errorForbidden => '沒有存取權限';
 
   @override
+  String get errorCloudflareChallenge => '網站要求安全驗證，請完成驗證後重試';
+
+  @override
+  String get cloudflareVerifyTitle => '安全驗證';
+
+  @override
+  String get cloudflareVerifyHint => '請完成下方的 Cloudflare 驗證，通過後會自動返回';
+
+  @override
+  String get cloudflareNoticeBody => '網站要求安全驗證，訊息檢查已暫停。請開啟應用程式並完成驗證';
+
+  @override
   String get errorNotFound => '內容不存在或已被刪除';
 
   @override
   String get errorServer => '伺服器出錯了，請稍後重試';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，還剩 $minutes 分鐘就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
 
   @override
   String get errorParse => '頁面解析失敗，站點可能已改版';
@@ -3003,6 +4549,12 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get reduceMotion => '無動畫模式';
+
+  @override
+  String get einkNoticeTitle => '已開啟無動畫模式';
+
+  @override
+  String get einkNoticeBody => '偵測到目前裝置是電子書閱讀器，已自動開啟「無動畫模式」。';
 
   @override
   String get reduceMotionDescription => '關閉頁面轉場、翻頁與工具列等動畫，並把閱讀方向改為左右翻頁（從左往右）';
@@ -4425,6 +5977,9 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get readerSpacing => '間距';
 
   @override
+  String get readerPageTurnReduceMotionOpen => '前往無動畫設定';
+
+  @override
   String get readerPageTurnReduceMotionHint =>
       '已開啟「無動畫模式」，請在「更多 → 設定 → 無動畫模式」中關閉';
 
@@ -4608,6 +6163,1505 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get updateOpenFailed => '無法開啟下載的檔案，請手動選擇開啟方式';
+
+  @override
+  String get copyText => '複製';
+
+  @override
+  String get selectAll => '全選';
+
+  @override
+  String get searchInChapter => '文內搜尋';
+
+  @override
+  String get searchWeb => '網絡搜尋';
+
+  @override
+  String get searchInChapterHint => '輸入關鍵字搜尋本章';
+
+  @override
+  String get searchInChapterEmpty => '沒有找到符合的內容';
+
+  @override
+  String get boundaryNextChapter => '下一章';
+
+  @override
+  String get boundaryPreviousChapter => '上一章';
+
+  @override
+  String get boundaryEnter => '進入';
+
+  @override
+  String get boundaryReleaseEnter => '放開進入';
+
+  @override
+  String get boundaryPullLeftEnter => '左拉進入';
+
+  @override
+  String get boundaryPullRightEnter => '右拉進入';
+
+  @override
+  String get boundaryPullUpEnter => '上拉進入';
+
+  @override
+  String get boundaryPullDownEnter => '下拉進入';
+
+  @override
+  String get boundaryPullLeftStay => '左拉維持';
+
+  @override
+  String get boundaryPullRightStay => '右拉維持';
+
+  @override
+  String get boundaryPullUpStay => '上拉維持';
+
+  @override
+  String get boundaryPullDownStay => '下拉維持';
+
+  @override
+  String get boundaryInThisChapter => '在本章';
+
+  @override
+  String get boundaryAboutToSwitch => '即將切換';
+
+  @override
+  String get boundarySwitching => '正在切換';
+
+  @override
+  String get favoritesView => '顯示方式';
+
+  @override
+  String get favoritesViewCard => '卡片';
+
+  @override
+  String get favoritesViewList => '清單';
+
+  @override
+  String get favoritesViewGrid => '封面格狀';
+
+  @override
+  String selectionCount(String count) {
+    return '已選 $count';
+  }
+
+  @override
+  String get clearSelection => '取消全選';
+
+  @override
+  String uncollectSelectedConfirm(String count) {
+    return '將 $count 項移出收藏？';
+  }
+
+  @override
+  String uncollectSelectedPartial(String failed) {
+    return '$failed 項取消收藏失敗，已保留選取';
+  }
+
+  @override
+  String get novelTypeOriginal => '原創';
+
+  @override
+  String get novelTypeTranslated => '翻譯';
+
+  @override
+  String get novelUpdated => '更新';
+
+  @override
+  String get novelStatComments => '評論';
+
+  @override
+  String get novelStatLikes => '讚好';
+
+  @override
+  String get novelStatCollections => '收藏';
+
+  @override
+  String get novelStatViews => '閱讀';
+
+  @override
+  String get novelSource => '原作';
+
+  @override
+  String get novelStatusOngoing => '連載中';
+
+  @override
+  String get novelStatusCompleted => '已完結';
+
+  @override
+  String get novelOrderCollections => '按收藏數';
+
+  @override
+  String get novelOrderWords => '按字數';
+
+  @override
+  String get novelLength => '字數';
+
+  @override
+  String novelLengthValue(String words, String chapters) {
+    return '$words 字 · 共 $chapters 話';
+  }
+
+  @override
+  String get readerWritingMode => '文字方向';
+
+  @override
+  String get readerWritingModeHorizontal => '橫排';
+
+  @override
+  String get readerWritingModeVertical => '直排';
+
+  @override
+  String get readerDirectionVerticalWritingHint => '直排時只能左右翻頁，直行的順序與翻頁方向一致';
+
+  @override
+  String get systemLibraryMissingTitle => '缺少系統元件';
+
+  @override
+  String get systemLibraryMpv => '• libmpv：朗讀（TTS）無法播放聲音。';
+
+  @override
+  String get systemLibraryEspeak => '• espeak-ng：朗讀的「系統引擎」無法使用，線上語音不受影響。';
+
+  @override
+  String get systemLibraryXdgOpen => '• xdg-open：無法自動開啟下載好的更新檔。';
+
+  @override
+  String get systemLibraryOthersFine => '其他功能不受影響。';
+
+  @override
+  String get systemLibraryInstallHint => '請在終端機執行以下指令，然後重新啟動應用程式：';
+
+  @override
+  String get systemLibraryInstallGeneric => '請用系統的套件管理工具安裝以上元件，然後重新啟動應用程式。';
+
+  @override
+  String get systemLibraryShowInstall => '查看安裝方法';
+
+  @override
+  String novelDetailCachedAt(String time) {
+    return '顯示的是 $time 儲存的內容';
+  }
+
+  @override
+  String get readerExitTitle => '離開閱讀';
+
+  @override
+  String get readerExitMessage => '要離開閱讀模式嗎？閱讀進度會自動儲存。';
+
+  @override
+  String get readerOpenNovelDetail => '小說詳情';
+
+  @override
+  String get readerLiked => '已點讚';
+
+  @override
+  String get readerUnliked => '已取消點讚';
+
+  @override
+  String get readerReward => '打賞';
+
+  @override
+  String get siteRanking => '排行榜';
+
+  @override
+  String get siteGacha => '扭蛋';
+
+  @override
+  String get giveawayTotal => '總金幣';
+
+  @override
+  String get giveawayCount => '發放數量';
+
+  @override
+  String get giveawayEach => '每份';
+
+  @override
+  String get giveawayRate => '獲得率';
+
+  @override
+  String get giveawayRemaining => '剩餘數量';
+
+  @override
+  String giveawayWon(String amount) {
+    return '獲得 $amount';
+  }
+
+  @override
+  String get readerMoreComments => '載入更多評論';
+
+  @override
+  String get readerShowEndComments => '章末評論區';
+
+  @override
+  String get readerShowEndCommentsHint => '在每章最後顯示評論';
+
+  @override
+  String get readerEndCommentsClosed => '已關閉，可在閱讀設定中重新開啟';
+
+  @override
+  String get desktopAutostart => '開機自動啟動';
+
+  @override
+  String get desktopAutostartHint => '登入系統後自動開啟真白萌。';
+
+  @override
+  String userPageNotFound(String name) {
+    return '沒有找到「$name」的用戶主頁';
+  }
+
+  @override
+  String get novelReadCache => '讀過自動儲存的章節';
+
+  @override
+  String get downloadedNovels => '已下載的小說';
+
+  @override
+  String get downloadedNovelsHint => '手動下載的不算快取，只能在下載管理裡刪除';
+
+  @override
+  String get manage => '管理';
+
+  @override
+  String get trayStartTts => '開始朗讀';
+
+  @override
+  String get trayResumeTts => '繼續播放';
+
+  @override
+  String get trayPauseTts => '暫停播放';
+
+  @override
+  String get ttsNothingToResume => '沒有可繼續播放的聽書';
+
+  @override
+  String get ttsTitle => '聽書與 TTS';
+
+  @override
+  String get ttsCardSubtitle => '語音來源、語速、音色與自訂語音';
+
+  @override
+  String get ttsSource => '語音來源';
+
+  @override
+  String get ttsSourceOnline => '線上自然音';
+
+  @override
+  String get ttsSourceSystem => '系統引擎';
+
+  @override
+  String get ttsSourceCustom => '自訂';
+
+  @override
+  String get ttsSourceOnlineHint => '免金鑰線上自然音，中日韓自動切換音色。正文會傳送到線上語音服務；沒有網路時會失敗。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本機系統 TTS，正文不會傳送到線上語音服務；裝置需要安裝對應的語音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填寫的 SSML 語音服務。服務網址、音色、金鑰等資訊會隨 WebDAV 和完整備份同步。';
+
+  @override
+  String get ttsKeepPlaying => '離開閱讀頁後繼續播放';
+
+  @override
+  String get ttsKeepPlayingOn => '離開閱讀頁後繼續聽書，懸浮條隱藏，可用系統媒體通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '離開閱讀頁時停止聽書。';
+
+  @override
+  String get ttsRate => '朗讀語速';
+
+  @override
+  String get ttsOnlineVoices => '線上音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每列對應正文語言；預設會依語言自動選擇。';
+
+  @override
+  String get ttsEngine => '語音引擎';
+
+  @override
+  String get ttsNoVoiceList => '沒有讀取到系統語音清單，將使用系統預設語音。';
+
+  @override
+  String get ttsVoiceAuto => '自動';
+
+  @override
+  String get ttsVoiceFemale => '女聲';
+
+  @override
+  String get ttsVoiceMale => '男聲';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韓文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自訂 SSML 語音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有欄位（包括服務網址、金鑰、音色）都會儲存在本機設定中，並納入 WebDAV 同步和完整備份。';
+
+  @override
+  String get ttsCustomEndpoint => '服務網址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '語言 / Locale';
+
+  @override
+  String get ttsCustomName => '顯示名稱';
+
+  @override
+  String get ttsCustomAuth => '驗證方式';
+
+  @override
+  String get ttsCustomAuthNone => '不驗證';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 語音金鑰（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '存取金鑰';
+
+  @override
+  String get ttsCustomFormat => '音訊格式';
+
+  @override
+  String get ttsCustomReady => '目前狀態：已設定，可從目前章節開始朗讀';
+
+  @override
+  String get ttsCustomIncomplete => '目前狀態：尚未設定完成';
+
+  @override
+  String get ttsLoadingVoice => '正在載入語音…';
+
+  @override
+  String get ttsOverlayTitle => '系統懸浮控制條';
+
+  @override
+  String get ttsOverlayHint => '在系統桌面顯示聽書控制條；預設關閉。開啟時需要授予懸浮視窗權限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暫停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '開始聽書';
+
+  @override
+  String get ttsStopReading => '停止聽書';
+
+  @override
+  String get ttsLongPressHint => '長按進入聽書設定';
+
+  @override
+  String get ttsSlower => '減速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暫停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌聽書';
+
+  @override
+  String get ttsChannelHint => '聽書語音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '目前章節暫時無法朗讀';
+
+  @override
+  String get ttsNoText => '目前章節沒有可朗讀的內容';
+
+  @override
+  String get ttsUnsupported => '目前平台暫不支援聽書';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少語音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系統沒有安裝「$languages」語音包，朗讀可能沒有聲音或唸錯。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '請在系統的文字轉語音設定中安裝語音包，或在聽書設定中改用線上自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍要朗讀';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系統語音設定';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '聽書設定';
+
+  @override
+  String get ttsErrorNoText => '這一段沒有可朗讀的文字';
+
+  @override
+  String get ttsErrorOnlineData => '線上語音傳回了無效的資料';
+
+  @override
+  String get ttsErrorOnlineLoad => '線上語音載入失敗';
+
+  @override
+  String get ttsErrorTooLong => '單段語音超過快取上限';
+
+  @override
+  String get ttsErrorOnlineCut => '線上音源沒有讀完這一段，請檢查網路後重試';
+
+  @override
+  String get ttsErrorOnlineConnect => '線上音源連線失敗，請檢查網路後重試';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系統語音合成沒有產生有效的音訊檔';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系統語音合成失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系統語音合成需要安裝 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自訂 TTS 網址必須是 HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => '自訂 TTS 需要填寫音色和語言';
+
+  @override
+  String get ttsErrorCustomKey => '自訂 TTS 需要填寫存取金鑰';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自訂語音服務傳回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自訂語音服務沒有傳回音訊';
+
+  @override
+  String get ttsErrorCustomTimeout => '自訂語音服務要求逾時';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自訂語音服務要求失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '請先設定自訂 TTS 的服務網址、音色和語言';
+
+  @override
+  String get closeWindowTitle => '關閉真白萌';
+
+  @override
+  String get closeWindowMessage => '請選擇關閉視窗時的動作。';
+
+  @override
+  String get closeWindowRemember => '記住我的選擇';
+
+  @override
+  String get closeWindowMinimize => '最小化到系統匣';
+
+  @override
+  String get closeWindowExit => '結束程式';
+
+  @override
+  String get closeBehaviorTitle => '關閉視窗行為';
+
+  @override
+  String get closeBehaviorAsk => '每次關閉視窗時詢問';
+
+  @override
+  String get closeBehaviorMinimize => '已記住：最小化到系統匣';
+
+  @override
+  String get closeBehaviorExit => '已記住：結束程式';
+
+  @override
+  String get closeBehaviorResetDone => '已恢復為每次關閉都詢問';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上傳';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下載';
+
+  @override
+  String get desktopDownloadTitle => '離線下載';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get readerChapterList => '章節列表';
+
+  @override
+  String get readerSearchInChapter => '文內搜尋';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '建立 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '按讚失敗，請檢查登入狀態或網路';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已複製連結：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '請輸入大於 0 的整數金額';
+
+  @override
+  String get usageGuide => '使用說明';
+
+  @override
+  String get changelog => '更新日誌';
+
+  @override
+  String get downloadsActive => '正在下載';
+
+  @override
+  String get downloadsNoActive => '暫無正在下載的小說';
+
+  @override
+  String get downloadsNoFinished => '還沒有已下載的小說';
+
+  @override
+  String get downloadStatusRunning => '下載中';
+
+  @override
+  String get downloadStatusFailed => '下載失敗';
+
+  @override
+  String get downloadFailedHint => '下載失敗，可點「繼續」重試';
+
+  @override
+  String get resume => '繼續';
+
+  @override
+  String get view => '查看';
+
+  @override
+  String get downloadDelete => '刪除下載';
+
+  @override
+  String get downloadNotFound => '沒有找到下載記錄';
+
+  @override
+  String get downloadNoChapters => '還沒有下載章節';
+
+  @override
+  String get downloadTextAndImages => '文字+圖';
+
+  @override
+  String get downloadTextOnly => '僅文字';
+
+  @override
+  String get downloadNotDownloaded => '未下載';
+
+  @override
+  String get placeholderText => '文字';
+
+  @override
+  String get emojiTabTieba => '貼吧';
+
+  @override
+  String get emojiTabSina => '新浪';
+
+  @override
+  String get ok => '確定';
+
+  @override
+  String get gachaFailed => '扭蛋失敗';
+
+  @override
+  String get gachaFailedRetry => '扭蛋失敗，請稍後重試';
+
+  @override
+  String get gachaResult => '扭蛋結果';
+
+  @override
+  String get gachaDone => '抽取完成';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get notice => '提示';
+
+  @override
+  String get gotIt => '知道了';
+
+  @override
+  String get gachaPool => '蛋池';
+
+  @override
+  String get gachaNoPool => '暫無蛋池';
+
+  @override
+  String get gachaDrawTen => '十連';
+
+  @override
+  String get gachaDrawHundred => '百連';
+
+  @override
+  String get gachaDrawOne => '單抽';
+
+  @override
+  String get gachaRecentRecords => '近期扭蛋記錄';
+
+  @override
+  String get wishingRecentRecords => '近期祈願記錄';
+
+  @override
+  String get wishingRecords => '祈願記錄';
+
+  @override
+  String get gachaRecords => '扭蛋記錄';
+
+  @override
+  String get wishingOffer => '投錢參拜';
+
+  @override
+  String get wishingCoinCount => '投幣數量（0-10）';
+
+  @override
+  String get wishingCoinHint => '預設不投，最多 10 枚';
+
+  @override
+  String get wishingCoinInvalid => '投幣金額必須在 0-10 之間';
+
+  @override
+  String get wishingFailed => '祈願失敗';
+
+  @override
+  String get wishingFailedRetry => '祈願失敗，請稍後重試';
+
+  @override
+  String get wishingResult => '祈願結果';
+
+  @override
+  String get wishingPool => '祈願池';
+
+  @override
+  String get wishing => '祈願';
+
+  @override
+  String get fortuneGreatBlessing => '大吉';
+
+  @override
+  String get fortuneBlessing => '吉';
+
+  @override
+  String get fortuneFutureBlessing => '末吉';
+
+  @override
+  String get fortuneSmallBlessing => '小吉';
+
+  @override
+  String get fortuneFutureSmallBlessing => '末小吉';
+
+  @override
+  String get fortuneCurse => '凶';
+
+  @override
+  String get buy => '購買';
+
+  @override
+  String get buyFailed => '購買失敗';
+
+  @override
+  String get buySuccess => '購買成功';
+
+  @override
+  String get buyFailedRetry => '購買失敗，請稍後重試';
+
+  @override
+  String get shopEmpty => '沒有找到商品';
+
+  @override
+  String get shopItemName => '道具名';
+
+  @override
+  String get historyPlayRecords => '播放記錄';
+
+  @override
+  String get historyNoPlayRecords => '暫無播放記錄';
+
+  @override
+  String get profileSettings => '個人設定';
+
+  @override
+  String get siteFeatures => '站點功能';
+
+  @override
+  String get downloadChapters => '下載章節';
+
+  @override
+  String get downloadContent => '下載內容：';
+
+  @override
+  String get downloadNoneAvailable => '沒有可下載的章節';
+
+  @override
+  String get downloadStart => '開始下載';
+
+  @override
+  String get blocked => '已屏蔽';
+
+  @override
+  String get blockedThisNovel => '這本小說已被屏蔽';
+
+  @override
+  String get blockedHint => '取消屏蔽後可重新查看。';
+
+  @override
+  String get unblock => '取消屏蔽';
+
+  @override
+  String get downloadAdded => '已加入下載';
+
+  @override
+  String get downloadAlreadyDone => '這些章節已經下載';
+
+  @override
+  String get downloadAddFailed => '加入下載失敗';
+
+  @override
+  String get rankingEmpty => '暫無排行資料';
+
+  @override
+  String get rewardTaxFormula => '1 + 1% × 本金';
+
+  @override
+  String get blockList => '屏蔽列表';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get blockListEmpty => '還沒有屏蔽任何小說';
+
+  @override
+  String get unknownAuthor => '未知作者';
+
+  @override
+  String get cacheCardHint => '查看各類快取佔用，按需清理';
+
+  @override
+  String get cacheDatabase => '資料庫（書架/進度）';
+
+  @override
+  String get cacheNotClearable => '不可清理';
+
+  @override
+  String get uiFont => '介面字體';
+
+  @override
+  String get uiFontUseReader => '使用閱讀自訂字體';
+
+  @override
+  String get uiFontImported => '匯入的介面字體';
+
+  @override
+  String get uiFontNoReaderFont => '（還沒有匯入閱讀字體）';
+
+  @override
+  String get uiFontImport => '匯入介面字體檔案（.ttf / .otf）';
+
+  @override
+  String get uiFontRemove => '刪除已匯入的介面字體';
+
+  @override
+  String get itemMegaphone => '小喇叭';
+
+  @override
+  String get userId => '使用者 ID';
+
+  @override
+  String get messageContent => '消息內容';
+
+  @override
+  String get itemRename => '改名';
+
+  @override
+  String get itemNewName => '新名稱';
+
+  @override
+  String get itemCurseTarget => '詛咒對象使用者ID';
+
+  @override
+  String get itemBuyNovelId => '購買小說ID';
+
+  @override
+  String get novelIdLabel => '小說 ID';
+
+  @override
+  String get itemMysteryBox => '神祕的禮物箱';
+
+  @override
+  String get webBack => '後退';
+
+  @override
+  String get webForward => '前進';
+
+  @override
+  String get webOpenInBrowser => '瀏覽器打開';
+
+  @override
+  String get forumStatusLoading => '讀取論壇狀態…';
+
+  @override
+  String get forumInfoFailed => '載入論壇資訊失敗';
+
+  @override
+  String get actionFailed => '操作失敗';
+
+  @override
+  String get collected => '已收藏';
+
+  @override
+  String get uncollected => '已取消收藏';
+
+  @override
+  String get collectStatusLoading => '讀取收藏狀態…';
+
+  @override
+  String get collectStatusFailed => '讀取收藏狀態失敗';
+
+  @override
+  String get blockThisNovel => '屏蔽這本小說';
+
+  @override
+  String get blockFailed => '屏蔽失敗';
+
+  @override
+  String get noUpdates => '暫無更新';
+
+  @override
+  String get allNovels => '全部小說';
+
+  @override
+  String get lightNovels => '日輕';
+
+  @override
+  String get rankingNovel => '小說排行';
+
+  @override
+  String get rankingForum => '論壇排行';
+
+  @override
+  String get rankingTranslator => '翻譯排行';
+
+  @override
+  String get rankingAuthor => '作者排行';
+
+  @override
+  String get rankingIdol => '愛抖露榜';
+
+  @override
+  String get rankingTycoon => '土豪榜';
+
+  @override
+  String get rankingNegative => '負豪榜';
+
+  @override
+  String get rankingBattle => '戰鬥榜';
+
+  @override
+  String get shopItems => '道具商城';
+
+  @override
+  String get shopStyles => '樣式商城';
+
+  @override
+  String get timeJustNow => '剛剛';
+
+  @override
+  String get timeYesterday => '昨天';
+
+  @override
+  String get uploadFailed => '上傳失敗';
+
+  @override
+  String get notLoggedIn => '未登入或登入已失效';
+
+  @override
+  String get ratingTooLong => '字數太多';
+
+  @override
+  String get ratingNoPermission => '權限不足';
+
+  @override
+  String get ratingNoBalance => '餘額不足';
+
+  @override
+  String get ratingTooLarge => '數額太大';
+
+  @override
+  String get ratingDailyLimit => '超過每日上限';
+
+  @override
+  String get ratingUnknown => '未知錯誤';
+
+  @override
+  String get filterOrderCollections => '按收藏數排序';
+
+  @override
+  String get filterOrderWords => '按字數排序';
+
+  @override
+  String get filterOrderUpdated => '按更新時間排序';
+
+  @override
+  String get tokenLikeFailed => '無法獲取點讚 token，請重新打開頁面';
+
+  @override
+  String get tokenCommentFailed => '無法獲取評論 token，請重新打開頁面';
+
+  @override
+  String get tokenUploadFailed => '無法獲取上傳 token';
+
+  @override
+  String get avatarNotSaved => '頭像未儲存，請重試';
+
+  @override
+  String get avatarSaveUnconfirmed => '頭像儲存結果確認失敗，請重試';
+
+  @override
+  String get backupInvalidFormat => '備份格式不正確';
+
+  @override
+  String get backupWrongPassword => '口令錯誤或資料損壞';
+
+  @override
+  String get novelIndex => '作品索引';
+
+  @override
+  String get updateInstallRejected => '系統沒有接受安裝請求';
+
+  @override
+  String get updateNoApp => '系統沒有可打開該檔案的應用';
+
+  @override
+  String get updateOpenUnsupported => '當前平台不支援打開檔案';
+
+  @override
+  String get loginDiagnostics => '登入診斷日誌';
+
+  @override
+  String get copyAndClose => '複製並關閉';
+
+  @override
+  String get cacheBackgroundImages => '背景圖片';
+
+  @override
+  String get cacheFonts => '字體快取';
+
+  @override
+  String downloadProgress(Object done, Object total) {
+    return '已下載 $done/$total 章';
+  }
+
+  @override
+  String downloadCurrent(Object title) {
+    return '當前：$title';
+  }
+
+  @override
+  String downloadDeleteConfirm(Object title) {
+    return '確定刪除《$title》及其已下載的章節和圖片嗎？';
+  }
+
+  @override
+  String chapterFallback(Object id) {
+    return '章節 $id';
+  }
+
+  @override
+  String gachaConfirm(Object coins, Object draw) {
+    return '確定要花費$coins金幣$draw抽嗎？';
+  }
+
+  @override
+  String buyConfirm(Object name, Object price, Object quantity) {
+    return '確定購買“$name”嗎？\n數量:$quantity  價格:$price';
+  }
+
+  @override
+  String shopBalance(Object balance) {
+    return '餘額:$balance';
+  }
+
+  @override
+  String shopMemo(Object memo) {
+    return '賣方留言:$memo';
+  }
+
+  @override
+  String shopItemInfo(Object price, Object quantity) {
+    return '數量:$quantity  價格:$price';
+  }
+
+  @override
+  String downloadSelected(Object selected, Object total) {
+    return '已選 $selected/$total 章';
+  }
+
+  @override
+  String blockedNovelTitle(Object title) {
+    return '《$title》已被屏蔽';
+  }
+
+  @override
+  String blockListCount(Object count) {
+    return '已屏蔽 $count 本小說';
+  }
+
+  @override
+  String unblockedCount(Object count) {
+    return '已取消屏蔽 $count 本小說';
+  }
+
+  @override
+  String unblockCount(Object count) {
+    return '取消屏蔽（$count）';
+  }
+
+  @override
+  String blockedNovelDone(Object title) {
+    return '已屏蔽《$title》';
+  }
+
+  @override
+  String timeMinutesAgo(Object count) {
+    return '$count分鐘前';
+  }
+
+  @override
+  String timeHoursAgo(Object count) {
+    return '$count小時前';
+  }
+
+  @override
+  String timeDaysAgo(Object count) {
+    return '$count天前';
+  }
+
+  @override
+  String timeMonthsAgo(Object count) {
+    return '$count個月前';
+  }
+
+  @override
+  String timeYearsAgo(Object count) {
+    return '$count年前';
+  }
+
+  @override
+  String downloadNotificationOne(Object title) {
+    return '正在下載《$title》';
+  }
+
+  @override
+  String downloadNotificationMany(Object count) {
+    return '正在下載 $count 本小說';
+  }
+
+  @override
+  String historyUntitledAnnouncement(Object id) {
+    return '公告 $id';
+  }
+
+  @override
+  String historyUntitledForum(Object id) {
+    return '論壇 $id';
+  }
+
+  @override
+  String historyUntitledPost(Object id) {
+    return '帖子 $id';
+  }
+
+  @override
+  String autostartWriteFailed(Object detail) {
+    return '無法寫入 Windows 啟動項：$detail';
+  }
+
+  @override
+  String waitSeconds(Object seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String paidCost(Object cost) {
+    return '付費 $cost';
+  }
+
+  @override
+  String daysCount(Object days) {
+    return '$days天';
+  }
+
+  @override
+  String get profile => '個人主頁';
+
+  @override
+  String get postsLoadFailed => '載入失敗';
+
+  @override
+  String get followed => '關注成功！';
+
+  @override
+  String get unfollowed => '取消關注成功!';
+
+  @override
+  String get userActionFailed => '操作失敗，請重試';
+
+  @override
+  String get tipSent => '打賞成功！';
+
+  @override
+  String get tipFailed => '打賞失敗，請重試';
+
+  @override
+  String get badges => '徽章';
+
+  @override
+  String get posts => '帖子';
+
+  @override
+  String get profileFollowing => '關注';
+
+  @override
+  String get profileBooks => '資歷';
+
+  @override
+  String get noBadges => '無';
+
+  @override
+  String get exp => '經驗值';
+
+  @override
+  String get profileDays => '資歷';
+
+  @override
+  String get tip => '打錢';
+
+  @override
+  String get unfollow => '取消關注';
+
+  @override
+  String get followUser => '+關注';
+
+  @override
+  String get noPosts => '無';
+
+  @override
+  String get noMorePosts => '已經沒有更多了';
+
+  @override
+  String get tapToLoadMore => '點擊載入更多';
+
+  @override
+  String get noUsers => '無';
+
+  @override
+  String get noBooks => '無';
+
+  @override
+  String get translatedNovels => '翻譯小說';
+
+  @override
+  String get originalNovels => '原創小說';
+
+  @override
+  String get imageUnreadable => '無法讀取這張圖片';
+
+  @override
+  String get cropFailed => '裁剪失敗，請重試';
+
+  @override
+  String get cropAvatar => '裁剪頭像';
+
+  @override
+  String get cropDone => '確定';
+
+  @override
+  String get cropHint => '拖動圖片調整位置，雙指或滾輪縮放，圓內為頭像範圍';
+
+  @override
+  String get avatarUploadFailed => '頭像上傳失敗，請重試';
+
+  @override
+  String get avatarSaveFailed => '頭像儲存失敗，請重試';
+
+  @override
+  String get profileNameHint => '使用者名稱和名稱由站點控制，App 目前只能修改頭像。';
+
+  @override
+  String get changeAvatar => '更換頭像';
+
+  @override
+  String get name => '名稱';
+
+  @override
+  String get saving => '儲存中…';
+
+  @override
+  String get avatarPickFirst => '先選擇並裁剪新頭像，再點擊提交。';
+
+  @override
+  String get messageField => '消息';
+
+  @override
+  String get systemNotices => '系統消息';
+
+  @override
+  String get noUnreadMessages => '沒有未讀消息';
+
+  @override
+  String get noMessages => '暫無消息';
+
+  @override
+  String get noMoreMessages => '沒有更多了';
+
+  @override
+  String get markedAllAsRead => '已全部標為已讀';
+
+  @override
+  String get messages => '消息';
+
+  @override
+  String get markAllRead => '全部已讀';
+
+  @override
+  String get showAll => '顯示全部';
+
+  @override
+  String get unreadOnly => '只看未讀';
+
+  @override
+  String get briefLinkNoWebView =>
+      '當前版本未內置 WebView，無法使用應用內打開連結，請下載內置 WebView 的版本。';
+
+  @override
+  String get includeFontsInBackup => '備份包含字體（閱讀字體 / 介面字體）';
+
+  @override
+  String get backupFontsOmitted => '關閉後備份裡不含字體檔案';
+
+  @override
+  String get accent => '強調色';
+
+  @override
+  String get customColor => '自訂顏色';
+
+  @override
+  String get restartToApply => '修改後重啟應用生效';
+
+  @override
+  String get hdsNavTitle => '鴻蒙沉浸光感導航欄';
+
+  @override
+  String get hdsNavHint => '使用鴻蒙原生懸浮頁籤欄與沉浸光感\n需鴻蒙 6.1.0 以上（API 23+），修改後重啟應用生效';
+
+  @override
+  String get loginPageFailed => '登入頁載入失敗，請重試';
+
+  @override
+  String get loginNoCookies => '沒有讀取到登入 Cookie，請先完成登入';
+
+  @override
+  String get loginSaveFailed => '儲存登入狀態失敗，請重試';
+
+  @override
+  String get backToLogin => '返回登入';
+
+  @override
+  String get saveLogin => '儲存登入狀態';
+
+  @override
+  String get loginFieldsEmpty => '請輸入帳號和密碼';
+
+  @override
+  String get loginFormMissing => '未找到登入表單，請重試';
+
+  @override
+  String get loginInitFailed => '登入環境初始化失敗，請重試';
+
+  @override
+  String get register => '註冊';
+
+  @override
+  String get resetPassword => '重置密碼';
+
+  @override
+  String get networkErrorPleaseTryAgain => '網絡錯誤，稍後重試!';
+
+  @override
+  String get enterYourEmail => '請填寫電子信箱！';
+
+  @override
+  String get invalidEmailAddress => '電子信箱格式不正確！';
+
+  @override
+  String get verificationTimeout => '網絡驗證逾時，請重試';
+
+  @override
+  String get codeSent => '郵件發送成功!';
+
+  @override
+  String get couldNotSendTheCode => '郵件發送失敗!';
+
+  @override
+  String get enterYourAccount => '帳號不能為空!';
+
+  @override
+  String get fillInAllFields => '請填寫完整註冊資訊';
+
+  @override
+  String get passwordMismatch => '兩次輸入的密碼不一致';
+
+  @override
+  String get registered => '註冊成功!';
+
+  @override
+  String get registrationFailed => '系統錯誤,註冊失敗!';
+
+  @override
+  String get fillInAllResetFields => '請填寫完整重置資訊';
+
+  @override
+  String get passwordReset => '密碼重置成功!';
+
+  @override
+  String get passwordResetFailed => '系統錯誤,密碼重置失敗!';
+
+  @override
+  String get loginTimeout => '登入逾時，請重試';
+
+  @override
+  String get loginCookiesMissing => '登入成功但未讀取到登入 Cookie，請重試';
+
+  @override
+  String get activationCodeOptional => '啟用碼（可選）';
+
+  @override
+  String get rememberMe => '記住登入';
+
+  @override
+  String get showPassword => '顯示密碼';
+
+  @override
+  String get hidePassword => '隱藏密碼';
+
+  @override
+  String get nickname => '暱稱';
+
+  @override
+  String get email => '電子信箱';
+
+  @override
+  String get activationCode => '啟用碼';
+
+  @override
+  String get getActivationCode => '獲取啟用碼';
+
+  @override
+  String get repeatPassword => '請重複輸入密碼';
+
+  @override
+  String get account => '帳號';
+
+  @override
+  String get verificationCode => '驗證碼';
+
+  @override
+  String get getVerificationCode => '獲取驗證碼';
+
+  @override
+  String get newPassword => '新密碼';
+
+  @override
+  String get signUp => '註冊';
+
+  @override
+  String get forgotPassword => '忘記密碼 ?';
+
+  @override
+  String get goToSignUp => '去註冊';
+
+  @override
+  String get goToLogin => '去登入';
+
+  @override
+  String get verificationReloadFailed => '重新整理驗證頁失敗，請重試';
+
+  @override
+  String get cloudflareVerification => 'Cloudflare 安全驗證';
+
+  @override
+  String get reloadVerification => '重新整理驗證';
+
+  @override
+  String get webviewLogin => '純 WebView 登入';
+
+  @override
+  String get noNotes => '（無說明）';
+
+  @override
+  String get failedToLoadChangelog => '獲取更新日誌失敗，請檢查網絡';
+
+  @override
+  String get noChangelogYet => '暫無更新日誌';
 }
 
 /// The translations for Chinese, as used in Taiwan, using the Han script (`zh_Hant_TW`).
@@ -4715,10 +7769,32 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   String get errorForbidden => '沒有存取權限';
 
   @override
+  String get errorCloudflareChallenge => '網站要求安全驗證，請完成驗證後重試';
+
+  @override
+  String get cloudflareVerifyTitle => '安全驗證';
+
+  @override
+  String get cloudflareVerifyHint => '請完成下方的 Cloudflare 驗證，通過後會自動返回';
+
+  @override
+  String get cloudflareNoticeBody => '網站要求安全驗證，訊息檢查已暫停。請開啟應用程式並完成驗證';
+
+  @override
   String get errorNotFound => '內容不存在或已被刪除';
 
   @override
   String get errorServer => '伺服器出錯了，請稍後重試';
+
+  @override
+  String errorMaintenance(int minutes) {
+    return '真白白舔毛中，還剩 $minutes 分鐘就好啦';
+  }
+
+  @override
+  String errorWithStatus(int code, String message) {
+    return '$message（HTTP $code）';
+  }
 
   @override
   String get errorParse => '頁面解析失敗，站點可能已改版';
@@ -5304,6 +8380,12 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get reduceMotion => '無動畫模式';
+
+  @override
+  String get einkNoticeTitle => '已開啟無動畫模式';
+
+  @override
+  String get einkNoticeBody => '偵測到目前裝置是電子書閱讀器，已自動開啟「無動畫模式」。';
 
   @override
   String get reduceMotionDescription => '關閉頁面轉場、翻頁與工具列等動畫，並把閱讀方向改為左右翻頁（從左往右）';
@@ -6726,6 +9808,9 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   String get readerSpacing => '間距';
 
   @override
+  String get readerPageTurnReduceMotionOpen => '前往無動畫設定';
+
+  @override
   String get readerPageTurnReduceMotionHint =>
       '已開啟「無動畫模式」，請在「更多 → 設定 → 無動畫模式」中關閉';
 
@@ -6909,4 +9994,1503 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get updateOpenFailed => '無法開啟下載的檔案，請手動選擇開啟方式';
+
+  @override
+  String get copyText => '複製';
+
+  @override
+  String get selectAll => '全選';
+
+  @override
+  String get searchInChapter => '文內搜尋';
+
+  @override
+  String get searchWeb => '網路搜尋';
+
+  @override
+  String get searchInChapterHint => '輸入關鍵字搜尋本章';
+
+  @override
+  String get searchInChapterEmpty => '沒有找到符合的內容';
+
+  @override
+  String get boundaryNextChapter => '下一章';
+
+  @override
+  String get boundaryPreviousChapter => '上一章';
+
+  @override
+  String get boundaryEnter => '進入';
+
+  @override
+  String get boundaryReleaseEnter => '放開進入';
+
+  @override
+  String get boundaryPullLeftEnter => '左拉進入';
+
+  @override
+  String get boundaryPullRightEnter => '右拉進入';
+
+  @override
+  String get boundaryPullUpEnter => '上拉進入';
+
+  @override
+  String get boundaryPullDownEnter => '下拉進入';
+
+  @override
+  String get boundaryPullLeftStay => '左拉維持';
+
+  @override
+  String get boundaryPullRightStay => '右拉維持';
+
+  @override
+  String get boundaryPullUpStay => '上拉維持';
+
+  @override
+  String get boundaryPullDownStay => '下拉維持';
+
+  @override
+  String get boundaryInThisChapter => '在本章';
+
+  @override
+  String get boundaryAboutToSwitch => '即將切換';
+
+  @override
+  String get boundarySwitching => '正在切換';
+
+  @override
+  String get favoritesView => '顯示方式';
+
+  @override
+  String get favoritesViewCard => '卡片';
+
+  @override
+  String get favoritesViewList => '清單';
+
+  @override
+  String get favoritesViewGrid => '封面格狀';
+
+  @override
+  String selectionCount(String count) {
+    return '已選 $count';
+  }
+
+  @override
+  String get clearSelection => '取消全選';
+
+  @override
+  String uncollectSelectedConfirm(String count) {
+    return '將 $count 項移出收藏？';
+  }
+
+  @override
+  String uncollectSelectedPartial(String failed) {
+    return '$failed 項取消收藏失敗，已保留選取';
+  }
+
+  @override
+  String get novelTypeOriginal => '原創';
+
+  @override
+  String get novelTypeTranslated => '翻譯';
+
+  @override
+  String get novelUpdated => '更新';
+
+  @override
+  String get novelStatComments => '評論';
+
+  @override
+  String get novelStatLikes => '按讚';
+
+  @override
+  String get novelStatCollections => '收藏';
+
+  @override
+  String get novelStatViews => '閱讀';
+
+  @override
+  String get novelSource => '原作';
+
+  @override
+  String get novelStatusOngoing => '連載中';
+
+  @override
+  String get novelStatusCompleted => '已完結';
+
+  @override
+  String get novelOrderCollections => '按收藏數';
+
+  @override
+  String get novelOrderWords => '按字數';
+
+  @override
+  String get novelLength => '字數';
+
+  @override
+  String novelLengthValue(String words, String chapters) {
+    return '$words 字 · 共 $chapters 話';
+  }
+
+  @override
+  String get readerWritingMode => '文字方向';
+
+  @override
+  String get readerWritingModeHorizontal => '橫排';
+
+  @override
+  String get readerWritingModeVertical => '直排';
+
+  @override
+  String get readerDirectionVerticalWritingHint => '直排時只能左右翻頁，直行的順序與翻頁方向一致';
+
+  @override
+  String get systemLibraryMissingTitle => '缺少系統元件';
+
+  @override
+  String get systemLibraryMpv => '• libmpv：朗讀（TTS）無法播放聲音。';
+
+  @override
+  String get systemLibraryEspeak => '• espeak-ng：朗讀的「系統引擎」無法使用，線上語音不受影響。';
+
+  @override
+  String get systemLibraryXdgOpen => '• xdg-open：無法自動開啟下載好的更新檔。';
+
+  @override
+  String get systemLibraryOthersFine => '其他功能不受影響。';
+
+  @override
+  String get systemLibraryInstallHint => '請在終端機執行以下指令，然後重新啟動應用程式：';
+
+  @override
+  String get systemLibraryInstallGeneric => '請用系統的套件管理工具安裝以上元件，然後重新啟動應用程式。';
+
+  @override
+  String get systemLibraryShowInstall => '查看安裝方法';
+
+  @override
+  String novelDetailCachedAt(String time) {
+    return '顯示的是 $time 儲存的內容';
+  }
+
+  @override
+  String get readerExitTitle => '離開閱讀';
+
+  @override
+  String get readerExitMessage => '要離開閱讀模式嗎？閱讀進度會自動儲存。';
+
+  @override
+  String get readerOpenNovelDetail => '小說詳情';
+
+  @override
+  String get readerLiked => '已按讚';
+
+  @override
+  String get readerUnliked => '已取消按讚';
+
+  @override
+  String get readerReward => '打賞';
+
+  @override
+  String get siteRanking => '排行榜';
+
+  @override
+  String get siteGacha => '扭蛋';
+
+  @override
+  String get giveawayTotal => '總金幣';
+
+  @override
+  String get giveawayCount => '發放數量';
+
+  @override
+  String get giveawayEach => '每份';
+
+  @override
+  String get giveawayRate => '獲得率';
+
+  @override
+  String get giveawayRemaining => '剩餘數量';
+
+  @override
+  String giveawayWon(String amount) {
+    return '獲得 $amount';
+  }
+
+  @override
+  String get readerMoreComments => '載入更多評論';
+
+  @override
+  String get readerShowEndComments => '章末評論區';
+
+  @override
+  String get readerShowEndCommentsHint => '在每章最後顯示評論';
+
+  @override
+  String get readerEndCommentsClosed => '已關閉，可在閱讀設定中重新開啟';
+
+  @override
+  String get desktopAutostart => '開機自動啟動';
+
+  @override
+  String get desktopAutostartHint => '登入系統後自動開啟真白萌。';
+
+  @override
+  String userPageNotFound(String name) {
+    return '沒有找到「$name」的使用者主頁';
+  }
+
+  @override
+  String get novelReadCache => '讀過自動儲存的章節';
+
+  @override
+  String get downloadedNovels => '已下載的小說';
+
+  @override
+  String get downloadedNovelsHint => '手動下載的不算快取，只能在下載管理裡刪除';
+
+  @override
+  String get manage => '管理';
+
+  @override
+  String get trayStartTts => '開始朗讀';
+
+  @override
+  String get trayResumeTts => '繼續播放';
+
+  @override
+  String get trayPauseTts => '暫停播放';
+
+  @override
+  String get ttsNothingToResume => '沒有可繼續播放的聽書';
+
+  @override
+  String get ttsTitle => '聽書與 TTS';
+
+  @override
+  String get ttsCardSubtitle => '語音來源、語速、音色與自訂語音';
+
+  @override
+  String get ttsSource => '語音來源';
+
+  @override
+  String get ttsSourceOnline => '線上自然音';
+
+  @override
+  String get ttsSourceSystem => '系統引擎';
+
+  @override
+  String get ttsSourceCustom => '自訂';
+
+  @override
+  String get ttsSourceOnlineHint => '免金鑰線上自然音，中日韓自動切換音色。正文會傳送到線上語音服務；沒有網路時會失敗。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本機系統 TTS，正文不會傳送到線上語音服務；裝置需要安裝對應的語音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填寫的 SSML 語音服務。服務網址、音色、金鑰等資訊會隨 WebDAV 和完整備份同步。';
+
+  @override
+  String get ttsKeepPlaying => '離開閱讀頁後繼續播放';
+
+  @override
+  String get ttsKeepPlayingOn => '離開閱讀頁後繼續聽書，懸浮條隱藏，可用系統媒體通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '離開閱讀頁時停止聽書。';
+
+  @override
+  String get ttsRate => '朗讀語速';
+
+  @override
+  String get ttsOnlineVoices => '線上音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每列對應正文語言；預設會依語言自動選擇。';
+
+  @override
+  String get ttsEngine => '語音引擎';
+
+  @override
+  String get ttsNoVoiceList => '沒有讀取到系統語音清單，將使用系統預設語音。';
+
+  @override
+  String get ttsVoiceAuto => '自動';
+
+  @override
+  String get ttsVoiceFemale => '女聲';
+
+  @override
+  String get ttsVoiceMale => '男聲';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韓文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自訂 SSML 語音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有欄位（包括服務網址、金鑰、音色）都會儲存在本機設定中，並納入 WebDAV 同步和完整備份。';
+
+  @override
+  String get ttsCustomEndpoint => '服務網址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '語言 / Locale';
+
+  @override
+  String get ttsCustomName => '顯示名稱';
+
+  @override
+  String get ttsCustomAuth => '驗證方式';
+
+  @override
+  String get ttsCustomAuthNone => '不驗證';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 語音金鑰（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '存取金鑰';
+
+  @override
+  String get ttsCustomFormat => '音訊格式';
+
+  @override
+  String get ttsCustomReady => '目前狀態：已設定，可從目前章節開始朗讀';
+
+  @override
+  String get ttsCustomIncomplete => '目前狀態：尚未設定完成';
+
+  @override
+  String get ttsLoadingVoice => '正在載入語音…';
+
+  @override
+  String get ttsOverlayTitle => '系統懸浮控制條';
+
+  @override
+  String get ttsOverlayHint => '在系統桌面顯示聽書控制條；預設關閉。開啟時需要授予懸浮視窗權限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暫停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '開始聽書';
+
+  @override
+  String get ttsStopReading => '停止聽書';
+
+  @override
+  String get ttsLongPressHint => '長按進入聽書設定';
+
+  @override
+  String get ttsSlower => '減速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暫停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌聽書';
+
+  @override
+  String get ttsChannelHint => '聽書語音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '目前章節暫時無法朗讀';
+
+  @override
+  String get ttsNoText => '目前章節沒有可朗讀的內容';
+
+  @override
+  String get ttsUnsupported => '目前平台暫不支援聽書';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少語音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系統沒有安裝「$languages」語音包，朗讀可能沒有聲音或唸錯。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '請在系統的文字轉語音設定中安裝語音包，或在聽書設定中改用線上自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍要朗讀';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系統語音設定';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '聽書設定';
+
+  @override
+  String get ttsErrorNoText => '這一段沒有可朗讀的文字';
+
+  @override
+  String get ttsErrorOnlineData => '線上語音傳回了無效的資料';
+
+  @override
+  String get ttsErrorOnlineLoad => '線上語音載入失敗';
+
+  @override
+  String get ttsErrorTooLong => '單段語音超過快取上限';
+
+  @override
+  String get ttsErrorOnlineCut => '線上音源沒有讀完這一段，請檢查網路後重試';
+
+  @override
+  String get ttsErrorOnlineConnect => '線上音源連線失敗，請檢查網路後重試';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系統語音合成沒有產生有效的音訊檔';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系統語音合成失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系統語音合成需要安裝 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自訂 TTS 網址必須是 HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => '自訂 TTS 需要填寫音色和語言';
+
+  @override
+  String get ttsErrorCustomKey => '自訂 TTS 需要填寫存取金鑰';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自訂語音服務傳回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自訂語音服務沒有傳回音訊';
+
+  @override
+  String get ttsErrorCustomTimeout => '自訂語音服務要求逾時';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自訂語音服務要求失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '請先設定自訂 TTS 的服務網址、音色和語言';
+
+  @override
+  String get closeWindowTitle => '關閉真白萌';
+
+  @override
+  String get closeWindowMessage => '請選擇關閉視窗時的動作。';
+
+  @override
+  String get closeWindowRemember => '記住我的選擇';
+
+  @override
+  String get closeWindowMinimize => '最小化到系統匣';
+
+  @override
+  String get closeWindowExit => '結束程式';
+
+  @override
+  String get closeBehaviorTitle => '關閉視窗行為';
+
+  @override
+  String get closeBehaviorAsk => '每次關閉視窗時詢問';
+
+  @override
+  String get closeBehaviorMinimize => '已記住：最小化到系統匣';
+
+  @override
+  String get closeBehaviorExit => '已記住：結束程式';
+
+  @override
+  String get closeBehaviorResetDone => '已恢復為每次關閉都詢問';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上傳';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下載';
+
+  @override
+  String get desktopDownloadTitle => '離線下載';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get readerChapterList => '章節列表';
+
+  @override
+  String get readerSearchInChapter => '文內搜尋';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '建立 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '按讚失敗，請檢查登入狀態或網路';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已複製連結：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '請輸入大於 0 的整數金額';
+
+  @override
+  String get usageGuide => '使用說明';
+
+  @override
+  String get changelog => '更新日誌';
+
+  @override
+  String get downloadsActive => '正在下載';
+
+  @override
+  String get downloadsNoActive => '暫無正在下載的小說';
+
+  @override
+  String get downloadsNoFinished => '還沒有已下載的小說';
+
+  @override
+  String get downloadStatusRunning => '下載中';
+
+  @override
+  String get downloadStatusFailed => '下載失敗';
+
+  @override
+  String get downloadFailedHint => '下載失敗，可點「繼續」重試';
+
+  @override
+  String get resume => '繼續';
+
+  @override
+  String get view => '查看';
+
+  @override
+  String get downloadDelete => '刪除下載';
+
+  @override
+  String get downloadNotFound => '沒有找到下載記錄';
+
+  @override
+  String get downloadNoChapters => '還沒有下載章節';
+
+  @override
+  String get downloadTextAndImages => '文字+圖';
+
+  @override
+  String get downloadTextOnly => '僅文字';
+
+  @override
+  String get downloadNotDownloaded => '未下載';
+
+  @override
+  String get placeholderText => '文字';
+
+  @override
+  String get emojiTabTieba => '貼吧';
+
+  @override
+  String get emojiTabSina => '新浪';
+
+  @override
+  String get ok => '確定';
+
+  @override
+  String get gachaFailed => '扭蛋失敗';
+
+  @override
+  String get gachaFailedRetry => '扭蛋失敗，請稍後重試';
+
+  @override
+  String get gachaResult => '扭蛋結果';
+
+  @override
+  String get gachaDone => '抽取完成';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get notice => '提示';
+
+  @override
+  String get gotIt => '知道了';
+
+  @override
+  String get gachaPool => '蛋池';
+
+  @override
+  String get gachaNoPool => '暫無蛋池';
+
+  @override
+  String get gachaDrawTen => '十連';
+
+  @override
+  String get gachaDrawHundred => '百連';
+
+  @override
+  String get gachaDrawOne => '單抽';
+
+  @override
+  String get gachaRecentRecords => '近期扭蛋記錄';
+
+  @override
+  String get wishingRecentRecords => '近期祈願記錄';
+
+  @override
+  String get wishingRecords => '祈願記錄';
+
+  @override
+  String get gachaRecords => '扭蛋記錄';
+
+  @override
+  String get wishingOffer => '投錢參拜';
+
+  @override
+  String get wishingCoinCount => '投幣數量（0-10）';
+
+  @override
+  String get wishingCoinHint => '預設不投，最多 10 枚';
+
+  @override
+  String get wishingCoinInvalid => '投幣金額必須在 0-10 之間';
+
+  @override
+  String get wishingFailed => '祈願失敗';
+
+  @override
+  String get wishingFailedRetry => '祈願失敗，請稍後重試';
+
+  @override
+  String get wishingResult => '祈願結果';
+
+  @override
+  String get wishingPool => '祈願池';
+
+  @override
+  String get wishing => '祈願';
+
+  @override
+  String get fortuneGreatBlessing => '大吉';
+
+  @override
+  String get fortuneBlessing => '吉';
+
+  @override
+  String get fortuneFutureBlessing => '末吉';
+
+  @override
+  String get fortuneSmallBlessing => '小吉';
+
+  @override
+  String get fortuneFutureSmallBlessing => '末小吉';
+
+  @override
+  String get fortuneCurse => '凶';
+
+  @override
+  String get buy => '購買';
+
+  @override
+  String get buyFailed => '購買失敗';
+
+  @override
+  String get buySuccess => '購買成功';
+
+  @override
+  String get buyFailedRetry => '購買失敗，請稍後重試';
+
+  @override
+  String get shopEmpty => '沒有找到商品';
+
+  @override
+  String get shopItemName => '道具名';
+
+  @override
+  String get historyPlayRecords => '播放記錄';
+
+  @override
+  String get historyNoPlayRecords => '暫無播放記錄';
+
+  @override
+  String get profileSettings => '個人設定';
+
+  @override
+  String get siteFeatures => '站點功能';
+
+  @override
+  String get downloadChapters => '下載章節';
+
+  @override
+  String get downloadContent => '下載內容：';
+
+  @override
+  String get downloadNoneAvailable => '沒有可下載的章節';
+
+  @override
+  String get downloadStart => '開始下載';
+
+  @override
+  String get blocked => '已屏蔽';
+
+  @override
+  String get blockedThisNovel => '這本小說已被屏蔽';
+
+  @override
+  String get blockedHint => '取消屏蔽後可重新查看。';
+
+  @override
+  String get unblock => '取消屏蔽';
+
+  @override
+  String get downloadAdded => '已加入下載';
+
+  @override
+  String get downloadAlreadyDone => '這些章節已經下載';
+
+  @override
+  String get downloadAddFailed => '加入下載失敗';
+
+  @override
+  String get rankingEmpty => '暫無排行資料';
+
+  @override
+  String get rewardTaxFormula => '1 + 1% × 本金';
+
+  @override
+  String get blockList => '屏蔽列表';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get blockListEmpty => '還沒有屏蔽任何小說';
+
+  @override
+  String get unknownAuthor => '未知作者';
+
+  @override
+  String get cacheCardHint => '查看各類快取佔用，按需清理';
+
+  @override
+  String get cacheDatabase => '資料庫（書架/進度）';
+
+  @override
+  String get cacheNotClearable => '不可清理';
+
+  @override
+  String get uiFont => '介面字體';
+
+  @override
+  String get uiFontUseReader => '使用閱讀自訂字體';
+
+  @override
+  String get uiFontImported => '匯入的介面字體';
+
+  @override
+  String get uiFontNoReaderFont => '（還沒有匯入閱讀字體）';
+
+  @override
+  String get uiFontImport => '匯入介面字體檔案（.ttf / .otf）';
+
+  @override
+  String get uiFontRemove => '刪除已匯入的介面字體';
+
+  @override
+  String get itemMegaphone => '小喇叭';
+
+  @override
+  String get userId => '使用者 ID';
+
+  @override
+  String get messageContent => '訊息內容';
+
+  @override
+  String get itemRename => '改名';
+
+  @override
+  String get itemNewName => '新名稱';
+
+  @override
+  String get itemCurseTarget => '詛咒對象使用者ID';
+
+  @override
+  String get itemBuyNovelId => '購買小說ID';
+
+  @override
+  String get novelIdLabel => '小說 ID';
+
+  @override
+  String get itemMysteryBox => '神祕的禮物箱';
+
+  @override
+  String get webBack => '後退';
+
+  @override
+  String get webForward => '前進';
+
+  @override
+  String get webOpenInBrowser => '瀏覽器打開';
+
+  @override
+  String get forumStatusLoading => '讀取論壇狀態…';
+
+  @override
+  String get forumInfoFailed => '載入論壇資訊失敗';
+
+  @override
+  String get actionFailed => '操作失敗';
+
+  @override
+  String get collected => '已收藏';
+
+  @override
+  String get uncollected => '已取消收藏';
+
+  @override
+  String get collectStatusLoading => '讀取收藏狀態…';
+
+  @override
+  String get collectStatusFailed => '讀取收藏狀態失敗';
+
+  @override
+  String get blockThisNovel => '屏蔽這本小說';
+
+  @override
+  String get blockFailed => '屏蔽失敗';
+
+  @override
+  String get noUpdates => '暫無更新';
+
+  @override
+  String get allNovels => '全部小說';
+
+  @override
+  String get lightNovels => '日輕';
+
+  @override
+  String get rankingNovel => '小說排行';
+
+  @override
+  String get rankingForum => '論壇排行';
+
+  @override
+  String get rankingTranslator => '翻譯排行';
+
+  @override
+  String get rankingAuthor => '作者排行';
+
+  @override
+  String get rankingIdol => '愛抖露榜';
+
+  @override
+  String get rankingTycoon => '土豪榜';
+
+  @override
+  String get rankingNegative => '負豪榜';
+
+  @override
+  String get rankingBattle => '戰鬥榜';
+
+  @override
+  String get shopItems => '道具商城';
+
+  @override
+  String get shopStyles => '樣式商城';
+
+  @override
+  String get timeJustNow => '剛剛';
+
+  @override
+  String get timeYesterday => '昨天';
+
+  @override
+  String get uploadFailed => '上傳失敗';
+
+  @override
+  String get notLoggedIn => '未登入或登入已失效';
+
+  @override
+  String get ratingTooLong => '字數太多';
+
+  @override
+  String get ratingNoPermission => '權限不足';
+
+  @override
+  String get ratingNoBalance => '餘額不足';
+
+  @override
+  String get ratingTooLarge => '數額太大';
+
+  @override
+  String get ratingDailyLimit => '超過每日上限';
+
+  @override
+  String get ratingUnknown => '未知錯誤';
+
+  @override
+  String get filterOrderCollections => '按收藏數排序';
+
+  @override
+  String get filterOrderWords => '按字數排序';
+
+  @override
+  String get filterOrderUpdated => '按更新時間排序';
+
+  @override
+  String get tokenLikeFailed => '無法獲取點讚 token，請重新打開頁面';
+
+  @override
+  String get tokenCommentFailed => '無法獲取評論 token，請重新打開頁面';
+
+  @override
+  String get tokenUploadFailed => '無法獲取上傳 token';
+
+  @override
+  String get avatarNotSaved => '頭像未儲存，請重試';
+
+  @override
+  String get avatarSaveUnconfirmed => '頭像儲存結果確認失敗，請重試';
+
+  @override
+  String get backupInvalidFormat => '備份格式不正確';
+
+  @override
+  String get backupWrongPassword => '口令錯誤或資料損壞';
+
+  @override
+  String get novelIndex => '作品索引';
+
+  @override
+  String get updateInstallRejected => '系統沒有接受安裝請求';
+
+  @override
+  String get updateNoApp => '系統沒有可打開該檔案的應用';
+
+  @override
+  String get updateOpenUnsupported => '當前平台不支援打開檔案';
+
+  @override
+  String get loginDiagnostics => '登入診斷日誌';
+
+  @override
+  String get copyAndClose => '複製並關閉';
+
+  @override
+  String get cacheBackgroundImages => '背景圖片';
+
+  @override
+  String get cacheFonts => '字體快取';
+
+  @override
+  String downloadProgress(Object done, Object total) {
+    return '已下載 $done/$total 章';
+  }
+
+  @override
+  String downloadCurrent(Object title) {
+    return '當前：$title';
+  }
+
+  @override
+  String downloadDeleteConfirm(Object title) {
+    return '確定刪除《$title》及其已下載的章節和圖片嗎？';
+  }
+
+  @override
+  String chapterFallback(Object id) {
+    return '章節 $id';
+  }
+
+  @override
+  String gachaConfirm(Object coins, Object draw) {
+    return '確定要花費$coins金幣$draw抽嗎？';
+  }
+
+  @override
+  String buyConfirm(Object name, Object price, Object quantity) {
+    return '確定購買“$name”嗎？\n數量:$quantity  價格:$price';
+  }
+
+  @override
+  String shopBalance(Object balance) {
+    return '餘額:$balance';
+  }
+
+  @override
+  String shopMemo(Object memo) {
+    return '賣方留言:$memo';
+  }
+
+  @override
+  String shopItemInfo(Object price, Object quantity) {
+    return '數量:$quantity  價格:$price';
+  }
+
+  @override
+  String downloadSelected(Object selected, Object total) {
+    return '已選 $selected/$total 章';
+  }
+
+  @override
+  String blockedNovelTitle(Object title) {
+    return '《$title》已被屏蔽';
+  }
+
+  @override
+  String blockListCount(Object count) {
+    return '已屏蔽 $count 本小說';
+  }
+
+  @override
+  String unblockedCount(Object count) {
+    return '已取消屏蔽 $count 本小說';
+  }
+
+  @override
+  String unblockCount(Object count) {
+    return '取消屏蔽（$count）';
+  }
+
+  @override
+  String blockedNovelDone(Object title) {
+    return '已屏蔽《$title》';
+  }
+
+  @override
+  String timeMinutesAgo(Object count) {
+    return '$count分鐘前';
+  }
+
+  @override
+  String timeHoursAgo(Object count) {
+    return '$count小時前';
+  }
+
+  @override
+  String timeDaysAgo(Object count) {
+    return '$count天前';
+  }
+
+  @override
+  String timeMonthsAgo(Object count) {
+    return '$count個月前';
+  }
+
+  @override
+  String timeYearsAgo(Object count) {
+    return '$count年前';
+  }
+
+  @override
+  String downloadNotificationOne(Object title) {
+    return '正在下載《$title》';
+  }
+
+  @override
+  String downloadNotificationMany(Object count) {
+    return '正在下載 $count 本小說';
+  }
+
+  @override
+  String historyUntitledAnnouncement(Object id) {
+    return '公告 $id';
+  }
+
+  @override
+  String historyUntitledForum(Object id) {
+    return '論壇 $id';
+  }
+
+  @override
+  String historyUntitledPost(Object id) {
+    return '帖子 $id';
+  }
+
+  @override
+  String autostartWriteFailed(Object detail) {
+    return '無法寫入 Windows 啟動項：$detail';
+  }
+
+  @override
+  String waitSeconds(Object seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String paidCost(Object cost) {
+    return '付費 $cost';
+  }
+
+  @override
+  String daysCount(Object days) {
+    return '$days天';
+  }
+
+  @override
+  String get profile => '個人主頁';
+
+  @override
+  String get postsLoadFailed => '載入失敗';
+
+  @override
+  String get followed => '追蹤成功！';
+
+  @override
+  String get unfollowed => '取消追蹤成功!';
+
+  @override
+  String get userActionFailed => '操作失敗，請重試';
+
+  @override
+  String get tipSent => '打賞成功！';
+
+  @override
+  String get tipFailed => '打賞失敗，請重試';
+
+  @override
+  String get badges => '徽章';
+
+  @override
+  String get posts => '帖子';
+
+  @override
+  String get profileFollowing => '追蹤';
+
+  @override
+  String get profileBooks => '資歷';
+
+  @override
+  String get noBadges => '無';
+
+  @override
+  String get exp => '經驗值';
+
+  @override
+  String get profileDays => '資歷';
+
+  @override
+  String get tip => '打錢';
+
+  @override
+  String get unfollow => '取消追蹤';
+
+  @override
+  String get followUser => '+追蹤';
+
+  @override
+  String get noPosts => '無';
+
+  @override
+  String get noMorePosts => '已經沒有更多了';
+
+  @override
+  String get tapToLoadMore => '點擊載入更多';
+
+  @override
+  String get noUsers => '無';
+
+  @override
+  String get noBooks => '無';
+
+  @override
+  String get translatedNovels => '翻譯小說';
+
+  @override
+  String get originalNovels => '原創小說';
+
+  @override
+  String get imageUnreadable => '無法讀取這張圖片';
+
+  @override
+  String get cropFailed => '裁剪失敗，請重試';
+
+  @override
+  String get cropAvatar => '裁剪頭像';
+
+  @override
+  String get cropDone => '確定';
+
+  @override
+  String get cropHint => '拖動圖片調整位置，雙指或滾輪縮放，圓內為頭像範圍';
+
+  @override
+  String get avatarUploadFailed => '頭像上傳失敗，請重試';
+
+  @override
+  String get avatarSaveFailed => '頭像儲存失敗，請重試';
+
+  @override
+  String get profileNameHint => '使用者名稱和名稱由站點控制，App 目前只能修改頭像。';
+
+  @override
+  String get changeAvatar => '更換頭像';
+
+  @override
+  String get name => '名稱';
+
+  @override
+  String get saving => '儲存中…';
+
+  @override
+  String get avatarPickFirst => '先選擇並裁剪新頭像，再點擊提交。';
+
+  @override
+  String get messageField => '訊息';
+
+  @override
+  String get systemNotices => '系統訊息';
+
+  @override
+  String get noUnreadMessages => '沒有未讀訊息';
+
+  @override
+  String get noMessages => '暫無訊息';
+
+  @override
+  String get noMoreMessages => '沒有更多了';
+
+  @override
+  String get markedAllAsRead => '已全部標為已讀';
+
+  @override
+  String get messages => '訊息';
+
+  @override
+  String get markAllRead => '全部已讀';
+
+  @override
+  String get showAll => '顯示全部';
+
+  @override
+  String get unreadOnly => '只看未讀';
+
+  @override
+  String get briefLinkNoWebView =>
+      '當前版本未內置 WebView，無法使用應用內打開連結，請下載內置 WebView 的版本。';
+
+  @override
+  String get includeFontsInBackup => '備份包含字體（閱讀字體 / 介面字體）';
+
+  @override
+  String get backupFontsOmitted => '關閉後備份裡不含字體檔案';
+
+  @override
+  String get accent => '強調色';
+
+  @override
+  String get customColor => '自訂顏色';
+
+  @override
+  String get restartToApply => '修改後重啟應用生效';
+
+  @override
+  String get hdsNavTitle => '鴻蒙沉浸光感導航欄';
+
+  @override
+  String get hdsNavHint => '使用鴻蒙原生懸浮頁籤欄與沉浸光感\n需鴻蒙 6.1.0 以上（API 23+），修改後重啟應用生效';
+
+  @override
+  String get loginPageFailed => '登入頁載入失敗，請重試';
+
+  @override
+  String get loginNoCookies => '沒有讀取到登入 Cookie，請先完成登入';
+
+  @override
+  String get loginSaveFailed => '儲存登入狀態失敗，請重試';
+
+  @override
+  String get backToLogin => '返回登入';
+
+  @override
+  String get saveLogin => '儲存登入狀態';
+
+  @override
+  String get loginFieldsEmpty => '請輸入帳號和密碼';
+
+  @override
+  String get loginFormMissing => '未找到登入表單，請重試';
+
+  @override
+  String get loginInitFailed => '登入環境初始化失敗，請重試';
+
+  @override
+  String get register => '註冊';
+
+  @override
+  String get resetPassword => '重置密碼';
+
+  @override
+  String get networkErrorPleaseTryAgain => '網路錯誤，稍後重試!';
+
+  @override
+  String get enterYourEmail => '請填寫電子信箱！';
+
+  @override
+  String get invalidEmailAddress => '電子信箱格式不正確！';
+
+  @override
+  String get verificationTimeout => '網路驗證逾時，請重試';
+
+  @override
+  String get codeSent => '郵件發送成功!';
+
+  @override
+  String get couldNotSendTheCode => '郵件發送失敗!';
+
+  @override
+  String get enterYourAccount => '帳號不能為空!';
+
+  @override
+  String get fillInAllFields => '請填寫完整註冊資訊';
+
+  @override
+  String get passwordMismatch => '兩次輸入的密碼不一致';
+
+  @override
+  String get registered => '註冊成功!';
+
+  @override
+  String get registrationFailed => '系統錯誤,註冊失敗!';
+
+  @override
+  String get fillInAllResetFields => '請填寫完整重置資訊';
+
+  @override
+  String get passwordReset => '密碼重置成功!';
+
+  @override
+  String get passwordResetFailed => '系統錯誤,密碼重置失敗!';
+
+  @override
+  String get loginTimeout => '登入逾時，請重試';
+
+  @override
+  String get loginCookiesMissing => '登入成功但未讀取到登入 Cookie，請重試';
+
+  @override
+  String get activationCodeOptional => '啟用碼（可選）';
+
+  @override
+  String get rememberMe => '記住登入';
+
+  @override
+  String get showPassword => '顯示密碼';
+
+  @override
+  String get hidePassword => '隱藏密碼';
+
+  @override
+  String get nickname => '暱稱';
+
+  @override
+  String get email => '電子信箱';
+
+  @override
+  String get activationCode => '啟用碼';
+
+  @override
+  String get getActivationCode => '獲取啟用碼';
+
+  @override
+  String get repeatPassword => '請重複輸入密碼';
+
+  @override
+  String get account => '帳號';
+
+  @override
+  String get verificationCode => '驗證碼';
+
+  @override
+  String get getVerificationCode => '獲取驗證碼';
+
+  @override
+  String get newPassword => '新密碼';
+
+  @override
+  String get signUp => '註冊';
+
+  @override
+  String get forgotPassword => '忘記密碼 ?';
+
+  @override
+  String get goToSignUp => '去註冊';
+
+  @override
+  String get goToLogin => '去登入';
+
+  @override
+  String get verificationReloadFailed => '重新整理驗證頁失敗，請重試';
+
+  @override
+  String get cloudflareVerification => 'Cloudflare 安全驗證';
+
+  @override
+  String get reloadVerification => '重新整理驗證';
+
+  @override
+  String get webviewLogin => '純 WebView 登入';
+
+  @override
+  String get noNotes => '（無說明）';
+
+  @override
+  String get failedToLoadChangelog => '獲取更新日誌失敗，請檢查網路';
+
+  @override
+  String get noChangelogYet => '暫無更新日誌';
 }

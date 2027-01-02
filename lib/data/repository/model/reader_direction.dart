@@ -106,17 +106,23 @@ class ReaderSettings extends Equatable {
   /// 阅读页悬浮按钮（点赞/分享/打赏），默认显示。
   final bool showChapterActions;
 
+  /// 每章最后显示评论区。
+  final bool showEndComments;
+
   /// 长按文字可复制，默认关闭。
   final bool allowTextSelection;
 
   /// 左右模式的翻页动画。
   final ReaderPageTurn pageTurn;
 
+  /// 文字直排，列的顺序跟随 [direction]；只在左右翻页时生效。
+  final bool verticalWriting;
+
   const ReaderSettings({
     this.direction = ReaderDirection.vertical,
     this.perNovel = false,
     this.autoNextChapter = true,
-    this.autoDownloadRead = false,
+    this.autoDownloadRead = true,
     this.longPressImage = true,
     this.lineHeight = readerDefaultLineHeight,
     this.horizontalMargin = 20,
@@ -125,9 +131,14 @@ class ReaderSettings extends Equatable {
     this.showOriginalBlank = false,
     this.firstLineIndent = true,
     this.showChapterActions = true,
+    this.showEndComments = true,
     this.allowTextSelection = false,
     this.pageTurn = ReaderPageTurn.none,
+    this.verticalWriting = false,
   });
+
+  /// 实际是否直排：上下滚动时始终横排。
+  bool get isVerticalWriting => verticalWriting && direction.isHorizontal;
 
   ReaderSettings copyWith({
     ReaderDirection? direction,
@@ -142,8 +153,10 @@ class ReaderSettings extends Equatable {
     bool? showOriginalBlank,
     bool? firstLineIndent,
     bool? showChapterActions,
+    bool? showEndComments,
     bool? allowTextSelection,
     ReaderPageTurn? pageTurn,
+    bool? verticalWriting,
   }) {
     return ReaderSettings(
       direction: direction ?? this.direction,
@@ -158,8 +171,10 @@ class ReaderSettings extends Equatable {
       showOriginalBlank: showOriginalBlank ?? this.showOriginalBlank,
       firstLineIndent: firstLineIndent ?? this.firstLineIndent,
       showChapterActions: showChapterActions ?? this.showChapterActions,
+      showEndComments: showEndComments ?? this.showEndComments,
       allowTextSelection: allowTextSelection ?? this.allowTextSelection,
       pageTurn: pageTurn ?? this.pageTurn,
+      verticalWriting: verticalWriting ?? this.verticalWriting,
     );
   }
 
@@ -177,7 +192,9 @@ class ReaderSettings extends Equatable {
         showOriginalBlank,
         firstLineIndent,
         showChapterActions,
+        showEndComments,
         allowTextSelection,
         pageTurn,
+        verticalWriting,
       ];
 }

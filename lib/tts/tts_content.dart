@@ -1,5 +1,6 @@
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/read_position.dart';
+import 'package:masiro/misc/render.dart';
 import 'package:masiro/tts/core/reader_tts_core.dart';
 
 /// 左右分页的页边界：pageIndex 页从 (elementIndex, characterIndex) 开始。
@@ -18,7 +19,9 @@ class TtsPageBoundary {
 /// 把 Masiro 的章节元素转换成朗读块。图片、空白元素仍保留 blockIndex，但
 /// [adaptReaderBlocksToTts] 会跳过不可朗读的块；这样分段仍能回查原文位置。
 List<TtsReaderBlock> ttsReaderBlocksForChapter(ChapterDetail detail) {
-  final blocks = _ttsReaderBlocksForElements(detail.content.elements);
+  final blocks = _ttsReaderBlocksForElements(
+    applyVolumeTitle(detail, detail.content).elements,
+  );
   if (blocks.isEmpty && detail.textContent.trim().isNotEmpty) {
     blocks.add(TtsReaderBlock(text: detail.textContent, blockIndex: 0));
   }
@@ -33,12 +36,12 @@ List<TtsReaderBlock> _ttsReaderBlocksForElements(
     final element = elements[index];
     if (element is TextContent) {
       blocks.add(TtsReaderBlock(
-        text: element.text,
+        text: restoreHalfWidth(element.text),
         blockIndex: index,
       ));
     } else if (element is HeadingContent) {
       blocks.add(TtsReaderBlock(
-        text: element.text,
+        text: restoreHalfWidth(element.text),
         blockIndex: index,
       ));
     }

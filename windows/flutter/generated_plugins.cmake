@@ -3,9 +3,12 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  audio_service_win
   file_selector_windows
   flutter_desktop_notifications
+  flutter_tts
   isar_flutter_libs
+  media_kit_libs_windows_audio
   permission_handler_windows
   screen_retriever
   share_plus

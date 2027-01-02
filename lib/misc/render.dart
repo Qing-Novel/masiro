@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
+import 'package:masiro/misc/chapter.dart';
 import 'package:masiro/misc/web_link.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 
@@ -35,6 +38,168 @@ TextStyle rubyNoteStyle(TextStyle base) => base.copyWith(
     );
 
 
+
+/// 让开头的卷名单独占一页。只标记已有的标题，不插入元素，
+/// 已保存的阅读位置（元素下标）不受影响。
+ChapterContent applyVolumeTitlePage(ChapterContent content) {
+  final first = content.elements.firstOrNull;
+  if (first is! HeadingContent || first.level != 1) {
+    return content;
+  }
+  return ChapterContent(
+    elements: [
+      HeadingContent(level: first.level, text: first.text, ownPage: true),
+      ...content.elements.skip(1),
+    ],
+  );
+}
+
+/// 不显示开头的卷名。只清空文字，元素还在，理由同 [applyVolumeTitlePage]。
+ChapterContent hideVolumeTitle(ChapterContent content) {
+  final first = content.elements.firstOrNull;
+  if (first is! HeadingContent || first.level != 1) {
+    return content;
+  }
+  return ChapterContent(
+    elements: [
+      HeadingContent(level: first.level, text: ''),
+      ...content.elements.skip(1),
+    ],
+  );
+}
+
+/// 卷名只在每卷第一章前单独占一页，其余章节不显示。阅读页和朗读共用，
+/// 否则换章后会朗读出页面上看不到的卷名。
+ChapterContent applyVolumeTitle(ChapterDetail detail, ChapterContent content) =>
+    isFirstChapterOfVolume(detail.volumes, detail.chapterId)
+        ? applyVolumeTitlePage(content)
+        : hideVolumeTitle(content);
+
+/// 弯引号没有直排写法，按国标换成直角引号。
+const _verticalQuotes = {'“': '『', '”': '』', '‘': '「', '’': '」'};
+
+bool _isWideChar(String char) {
+  final code = char.codeUnitAt(0);
+  // 弯引号、破折号、省略号，以及中日韩文字与全角符号。
+  return (code >= 0x2014 && code <= 0x2026) || code >= 0x2E80;
+}
+
+final _asciiAlnum = RegExp('[0-9A-Za-z]');
+bool _isAsciiAlnum(String char) => _asciiAlnum.hasMatch(char);
+
+/// 网址保持原样，否则认不出链接。
+final _verticalUrl = RegExp(
+  r'(?:https?://|masiro://|www\.)[\x21-\x7E]+',
+  caseSensitive: false,
+);
+
+final _twoDigits = RegExp(
+  r'(?<![0-9０-９A-Za-zＡ-Ｚａ-ｚ])(?<![0-9０-９][.,．，])'
+  r'[0-9０-９]{2}'
+  r'(?![0-9０-９A-Za-zＡ-Ｚａ-ｚ]|[.,．，][0-9０-９])',
+);
+
+/// 直排时并排放进一格的两位数（如「22号」），返回起止下标。
+///
+/// 更长的数字、小数、夹在英文里的数字和网址不算。
+List<({int start, int end})> sideBySideRanges(String text) {
+  final urls = _verticalUrl.allMatches(text).toList();
+  return [
+    for (final match in _twoDigits.allMatches(text))
+      if (!urls.any((url) => match.start < url.end && match.end > url.start))
+        (start: match.start, end: match.end),
+  ];
+}
+
+/// 直排用：把半角字母、数字、标点换成全角，逐字正立、从上往下排；
+/// 半角的会整串横躺。两位数保持半角，由 [sideBySideRanges] 并排显示。
+///
+/// 逐字替换，长度不变，位置索引不受影响；要还原成原来的写法用
+/// [restoreHalfWidth]。网址保持原样。
+String toVerticalPunctuation(String text) {
+  final chars = text.split('');
+  final hasWide = chars.any((char) => char.codeUnitAt(0) >= 0x2E80);
+  final urls = _verticalUrl.allMatches(text).toList();
+  final pairs = sideBySideRanges(text);
+  for (var i = 0; i < chars.length; i++) {
+    if (pairs.any((pair) => i >= pair.start && i < pair.end)) {
+      chars[i] = _toHalfWidth(chars[i]);
+      continue;
+    }
+    if (urls.any((url) => i >= url.start && i < url.end)) {
+      continue;
+    }
+    final char = chars[i];
+    final previous = i > 0 ? text[i - 1] : '';
+    final next = i + 1 < chars.length ? text[i + 1] : '';
+    final quote = _verticalQuotes[char];
+    if (quote != null) {
+      if (char == '’' && _isAsciiAlnum(previous)) {
+        // don’t 这类撇号。
+        chars[i] = '＇';
+      } else if (hasWide) {
+        chars[i] = quote;
+      }
+      continue;
+    }
+    final code = char.codeUnitAt(0);
+    if (code < 0x21 || code > 0x7E) {
+      continue;
+    }
+    if (char == '.' && (next == '.' || previous == '.')) {
+      // 「...」当省略号用：居中的点转过来仍在列中间。
+      chars[i] = '·';
+    } else if (char == '.' &&
+        previous.isNotEmpty &&
+        _isWideChar(previous) &&
+        !_isAsciiAlnum(next)) {
+      chars[i] = '。';
+    } else {
+      chars[i] = String.fromCharCode(code + _fullWidthOffset);
+    }
+  }
+  return chars.join();
+}
+
+const _fullWidthOffset = 0xFEE0;
+
+String _toHalfWidth(String text) => text.replaceAllMapped(
+      RegExp('[\uFF01-\uFF5E]'),
+      (match) =>
+          String.fromCharCode(match[0]!.codeUnitAt(0) - _fullWidthOffset),
+    );
+
+final _fullWidthLatin = RegExp(
+  '[０-９Ａ-Ｚａ-ｚ]+(?:[\uFF01-\uFF5E ]*[０-９Ａ-Ｚａ-ｚ]+)*[％．]*',
+);
+
+/// 把 [toVerticalPunctuation] 换成全角的英文和数字还原成半角，用于朗读和
+/// 复制；中文标点不动，长度不变。
+String restoreHalfWidth(String text) => text.replaceAllMapped(
+      _fullWidthLatin,
+      (match) => _toHalfWidth(match[0]!),
+    );
+
+/// 搜索时不区分全角和半角，长度不变。
+String foldWidth(String text) => _toHalfWidth(text);
+
+/// 对整章（含标题）做 [toVerticalPunctuation]。
+ChapterContent applyVerticalPunctuation(ChapterContent content) =>
+    ChapterContent(
+      elements: [
+        for (final element in content.elements)
+          switch (element) {
+            TextContent() =>
+              element.copyWith(text: toVerticalPunctuation(element.text)),
+            HeadingContent() => HeadingContent(
+                level: element.level,
+                text: toVerticalPunctuation(element.text),
+                ownPage: element.ownPage,
+              ),
+            ImageContent() => element,
+          },
+      ],
+    );
 
 /// 首行缩进：开启时给没有空格的段落补两个全角空格；
 /// 关闭时把段首的空格去掉（视觉上不缩进）。
@@ -83,49 +248,16 @@ ChapterContent applyFirstLineIndent(ChapterContent content, bool enabled) {
               note: note.note,
             ),
         ],
+        links: [
+          for (final link in element.links)
+            TextLink(
+              start: (link.start + delta).clamp(0, newText.length),
+              end: (link.end + delta).clamp(0, newText.length),
+              url: link.url,
+            ),
+        ],
       ),
     );
-  }
-  return ChapterContent(elements: elements);
-}
-
-/// 窄屏时让每一组注音独占一行：在每组注音的文字前补一个换行，
-/// 标注才有完整的横向空间，不会被裁掉或叠在一起。
-///
-/// 宽屏（平板/桌面）不处理，保持原来的行内排版。
-ChapterContent applyRubyLineBreaks(ChapterContent content) {
-  final elements = <ChapterContentElement>[];
-  for (final element in content.elements) {
-    if (element is! TextContent || element.notes.isEmpty) {
-      elements.add(element);
-      continue;
-    }
-    final text = element.text;
-    final buffer = StringBuffer();
-    final notes = <RubyNote>[];
-    var cursor = 0;
-    for (final note in element.notes) {
-      if (note.start < cursor || note.start > text.length) {
-        continue;
-      }
-      buffer.write(text.substring(cursor, note.start));
-      final needsBreak = buffer.isNotEmpty && !buffer.toString().endsWith('\n');
-      if (needsBreak) {
-        buffer.write('\n');
-      }
-      final noteStart = buffer.length;
-      buffer.write(text.substring(note.start, note.end));
-      notes.add(
-        RubyNote(
-          start: noteStart,
-          end: buffer.length,
-          note: note.note,
-        ),
-      );
-      cursor = note.end;
-    }
-    buffer.write(text.substring(cursor));
-    elements.add(TextContent(text: buffer.toString(), notes: notes));
   }
   return ChapterContent(elements: elements);
 }
@@ -202,7 +334,9 @@ double cjkCharWidth(TextStyle style) {
   if (columns <= 0) {
     return (width: available, inset: 0);
   }
-  final width = columns * charWidth;
+  // 留半个像素：刚好等于整数个字时，浮点误差会让最后一个字换行，
+  // 实际行数比分页时算的多一行。
+  final width = math.min(columns * charWidth + 0.5, available);
   return (width: width, inset: (available - width) / 2);
 }
 
@@ -262,7 +396,7 @@ TextSpan chapterTextSpan(
   final runs = rubyRunsFor(element, start: from, end: to);
   final links = linkRecognizer == null
       ? const <({int start, int end, String url})>[]
-      : _webLinkRanges(text);
+      : _linkRanges(element, from, to);
   final highlights = _mapSearchRanges(
     searchRanges,
     from: from,
@@ -318,16 +452,33 @@ TextSpan chapterTextSpan(
   return TextSpan(children: children);
 }
 
-List<({int start, int end, String url})> _webLinkRanges(String text) {
-  final ranges = <({int start, int end, String url})>[];
-  for (final match in webLinkPattern.allMatches(text)) {
-    final url = match.group(0);
-    if (url == null || url.isEmpty) {
-      continue;
-    }
-    ranges.add((start: match.start, end: match.end, url: url));
-  }
-  return ranges;
+/// [from, to) 里的链接，下标相对 [from]。
+///
+/// 按整段原文找网址：跨页时两半都指向完整网址，也不受简繁转换影响。
+List<({int start, int end, String url})> _linkRanges(
+  TextContent element,
+  int from,
+  int to,
+) {
+  final all = [
+    for (final link in element.links)
+      (start: link.start, end: link.end, url: link.url),
+    // `<a>` 里的文字以 href 为准。
+    for (final match in webLinkPattern.allMatches(element.text))
+      if (!element.links.any(
+        (link) => match.start < link.end && match.end > link.start,
+      ))
+        (start: match.start, end: match.end, url: match[0]!),
+  ];
+  return [
+    for (final link in all)
+      if (link.start < to && link.end > from)
+        (
+          start: math.max(link.start, from) - from,
+          end: math.min(link.end, to) - from,
+          url: link.url,
+        ),
+  ];
 }
 
 TextSpan _chapterTextSpanSegmented({
@@ -528,19 +679,12 @@ int _alignToCodePointEnd(String text, int index) {
   return i;
 }
 
-int getFirstVisibleCharacterIndex(
-  InlineSpan span,
-  TextStyle? style,
-  double width,
-  double topOffset,
-) {
-  final textPainter = TextPainter(
+/// 按正文宽度排版 [span]，用于反算字符位置；调用方负责 dispose。
+TextPainter layoutTextPainter(InlineSpan span, double width) {
+  return TextPainter(
     text: span,
     textDirection: TextDirection.ltr,
-  );
-  textPainter.layout(minWidth: 20, maxWidth: width);
-  final textPosition = textPainter.getPositionForOffset(Offset(0, topOffset));
-  return textPosition.offset;
+  )..layout(minWidth: 20, maxWidth: width);
 }
 
 int getArticleCharacterIndex(

@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:masiro/misc/current_localizations.dart';
 
 import 'reader_audio_handler.dart';
 
@@ -18,10 +19,10 @@ Future<ReaderAudioHandler> ensureReaderAudioHandler() async {
   if (_initialization != null) return _initialization!;
   final initialization = AudioService.init<ReaderAudioHandler>(
     builder: ReaderAudioHandler.new,
-    config: const AudioServiceConfig(
+    config: AudioServiceConfig(
       androidNotificationChannelId: 'com.qingnovel.masiro.tts',
-      androidNotificationChannelName: 'Masiro 听书',
-      androidNotificationChannelDescription: '听书语音播放控制',
+      androidNotificationChannelName: currentLocalizations().ttsDefaultTitle,
+      androidNotificationChannelDescription: currentLocalizations().ttsChannelHint,
       androidNotificationIcon: 'drawable/ic_stat_listening',
       androidNotificationClickStartsActivity: true,
       androidResumeOnClick: false,

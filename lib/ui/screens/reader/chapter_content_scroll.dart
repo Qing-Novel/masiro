@@ -7,13 +7,14 @@ import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/read_position.dart';
 import 'package:masiro/data/repository/model/reader_direction.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/helper.dart';
+import 'package:masiro/misc/line_step.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/render.dart';
 import 'package:masiro/misc/router.dart';
-import 'package:masiro/ui/screens/reader/line_step_scroll.dart';
 import 'package:masiro/ui/screens/reader/reader_image_gesture.dart';
 import 'package:masiro/ui/screens/reader/ruby_text.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
@@ -59,6 +60,9 @@ class ChapterContentScroll extends StatefulWidget {
   /// 无动画模式下翻到章节开头/末尾后继续翻（true = 下一章）。
   final ValueChanged<bool>? onStepBoundary;
 
+  /// 接在正文后面的内容（章末评论区），不计入阅读位置。
+  final Widget? tail;
+
   /// 长按图片全屏查看；关闭后单击图片直接全屏查看。
 
   const ChapterContentScroll({
@@ -80,6 +84,7 @@ class ChapterContentScroll extends StatefulWidget {
     this.onUserScroll,
     this.physics,
     this.onStepBoundary,
+    this.tail,
   });
 
   @override
@@ -126,6 +131,28 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
   GlobalKey _elementKey(int index) =>
       _elementKeys.putIfAbsent(index, () => GlobalKey());
 
+  /// 不占高度的元素：隐藏的空行和不显示的卷名。
+  bool _isHidden(ChapterContentElement element) =>
+      (element is HeadingContent && element.text.isEmpty) ||
+      (isBlankTextElement(element) && !widget.showOriginalBlank);
+
+  int get _itemCount =>
+      widget.content.elements.length + (widget.tail == null ? 0 : 1);
+
+  Widget _buildTail() => Padding(
+        padding: EdgeInsets.only(
+          left: widget.padding?.left ?? 0,
+          right: widget.padding?.right ?? 0,
+          top: 32,
+        ),
+        child: widget.tail,
+      );
+
+  /// 正文里可见的元素（不含章末评论区）。
+  Iterable<ItemPosition> get _visibleElements =>
+      itemPositionsListener.itemPositions.value
+          .where((item) => item.index < widget.content.elements.length);
+
   /// 构建单个内容元素。
   ///
   /// 纯空白文本（源码里的空行）是否渲染由阅读设置决定：隐藏时给零高度，
@@ -136,6 +163,9 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     Size windowSize, {
     bool withKey = false,
   }) {
+    if (index >= widget.content.elements.length) {
+      return _buildTail();
+    }
     final element = widget.content.elements[index];
     // 与测量（size.width - padding.left - padding.right）用同一对左右值，
     // 否则左右不等时会出现「量出来的宽度 ≠ 实际可用宽度」。
@@ -144,7 +174,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
       right: (widget.padding?.right ?? 0) + _columnInset,
     );
     final Widget child;
-    if (isBlankTextElement(element) && !widget.showOriginalBlank) {
+    if (_isHidden(element)) {
       child = const SizedBox.shrink();
     } else {
       child = switch (element) {
@@ -152,7 +182,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
             builder: (context) {
               final ttsRanges = widget.ttsHighlights?[index];
               final headingStyle = chapterHeadingStyle(style, element.level);
-              return Padding(
+              final heading = Padding(
                 padding: EdgeInsets.only(
                   left: horizontalPadding.left,
                   right: horizontalPadding.right,
@@ -181,6 +211,17 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
                               : headingStyle,
                         ),
                       ),
+              );
+              if (!element.ownPage) {
+                return heading;
+              }
+              // 卷名单独占满一屏，居中显示。
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: windowSize.height,
+                ),
+                child: Center(heightFactor: 1, child: heading),
               );
             },
           ),
@@ -218,6 +259,34 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
   ReadPosition? _rotationAnchor;
   double _lastEmittedProgress = -1;
   int _lastLoggedElement = -1;
+
+  /// 视口中间那一段的排版结果。滚动时每帧都要反算字符位置，
+  /// 同一段没变就复用，避免每帧重新排版整段文字。
+  TextPainter? _middlePainter;
+  (ChapterContentElement, TextStyle, double)? _middlePainterKey;
+
+  void _clearMiddlePainter() {
+    _middlePainter?.dispose();
+    _middlePainter = null;
+    _middlePainterKey = null;
+  }
+
+  int _middleCharacterIndex(
+    ChapterContentElement element,
+    double width,
+    double dy,
+  ) {
+    final key = _middlePainterKey;
+    if (key == null ||
+        !identical(key.$1, element) ||
+        key.$2 != style ||
+        key.$3 != width) {
+      _clearMiddlePainter();
+      _middlePainter = layoutTextPainter(chapterTextSpan(element, style), width);
+      _middlePainterKey = (element, style, width);
+    }
+    return _middlePainter!.getPositionForOffset(Offset(0, dy)).offset;
+  }
   int _lastReportedIndex = -1;
   int? _lastReportedChar;
   late final ItemPositionsListener itemPositionsListener;
@@ -348,7 +417,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     if (!mounted) {
       return null;
     }
-    final visible = itemPositionsListener.itemPositions.value;
+    final visible = _visibleElements;
     if (visible.isEmpty || widget.content.elements.isEmpty) {
       return null;
     }
@@ -396,7 +465,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     var acc = 0.0;
     for (var i = 0; i < elements.length; i++) {
       final element = elements[i];
-      if (isBlankTextElement(element) && !widget.showOriginalBlank) {
+      if (_isHidden(element)) {
         // 隐藏时不渲染，测高也要跳过，否则位置会越算越靠后。
         continue;
       }
@@ -441,7 +510,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     var offset = 0.0;
     for (var i = 0; i < index; i++) {
       final element = elements[i];
-      if (isBlankTextElement(element) && !widget.showOriginalBlank) {
+      if (_isHidden(element)) {
         continue;
       }
       final text = _textOf(element);
@@ -657,7 +726,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         return;
       }
       _lastEmittedProgress = clamped;
-      final max = listController.position.maxScrollExtent;
+      final max = listController.position.maxScrollExtent - _tailSpace;
       listController.animateOrJumpTo(
         context,
         max * clamped,
@@ -711,6 +780,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     _lastViewportSize = viewportSize;
     if (sizeChanged) {
       _reflowAnchor = null;
+      _fillPending = true;
       // 旋转/分屏：宽度变了，同一像素偏移对应不同的内容。
       // 取「视口中间那一行」重新对齐到中间，内容才不会跳走。
       final middle = _currentMiddlePosition() ??
@@ -745,7 +815,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         if (!listController.hasClients) {
           return;
         }
-        final max = listController.position.maxScrollExtent;
+        final max = listController.position.maxScrollExtent - _tailSpace;
         if (max > 0) {
           final ratio =
               (listController.position.pixels / max).clamp(0.0, 1.0);
@@ -774,11 +844,13 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
   @override
   void didUpdateWidget(covariant ChapterContentScroll oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _clearMiddlePainter();
 
     if (oldWidget.fontSize != widget.fontSize ||
         oldWidget.lineHeight != widget.lineHeight ||
         oldWidget.showOriginalBlank != widget.showOriginalBlank) {
       // 字号/行高/空行开关会改变整体高度，要重新对齐，内容才不会跳走。
+      _fillPending = true;
       if (isOhos) {
         style = _resolveStyle();
         // 按最近上报的“视口中间那一行”对齐到中间。
@@ -800,6 +872,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     // 切换阅读方向时外层会用同一把 GlobalKey 复用本 State，
     // 必须按新位置重建滚动控制，否则会沿用上一次的位置。
     if (oldWidget.restoreToken != widget.restoreToken) {
+      _fillPending = true;
       _anchorOverride = widget.position;
       _reflowAnchor = null;
       _lastEmittedProgress = -1;
@@ -849,6 +922,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
 
   @override
   void dispose() {
+    _clearMiddlePainter();
     _clipBottom.dispose();
     listController.dispose();
     itemPositionsListener.itemPositions.removeListener(_onItemPositionsChange);
@@ -882,6 +956,43 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     return found;
   }
 
+  /// 列表实际使用的上下留白。
+  ///
+  /// 无动画模式在章末多留一屏空白：最后一次也能完整翻到下一个断点，
+  /// 不会因为剩下的内容不够一屏而只挪一小段。
+  EdgeInsets get _listPadding {
+    final padding = widget.padding ?? EdgeInsets.zero;
+    return EdgeInsets.only(
+      top: padding.top,
+      bottom: padding.bottom + _tailSpace,
+    );
+  }
+
+  double get _tailSpace => _stepMode ? MediaQuery.sizeOf(context).height : 0;
+
+  /// 刚打开、换字号或旋转后，若停在章末的大片空白上就往回补满一屏。
+  bool _fillPending = true;
+
+  void _fillLastScreen(List<LineBox> lines, double height) {
+    final position = _scrollPosition();
+    if (position == null || !position.hasContentDimensions) {
+      return;
+    }
+    // 后面还有没建出来的内容时不处理。
+    if (position.maxScrollExtent - position.pixels > _listPadding.bottom + 1) {
+      return;
+    }
+    final delta = fillLastScreenDelta(lines, height);
+    if (delta != null) {
+      position.jumpTo(
+        (position.pixels + delta).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    }
+  }
+
   /// 翻一屏；到头后交给 [ChapterContentScroll.onStepBoundary]。
   void _stepPage(bool next) {
     final box = context.findRenderObject();
@@ -890,7 +1001,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
       return;
     }
     final height = box.size.height;
-    final padding = widget.padding ?? EdgeInsets.zero;
+    final padding = _listPadding;
     final lines = collectLineBoxes(box);
     final remaining = next
         ? position.maxScrollExtent - position.pixels
@@ -914,6 +1025,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     }
     _anchorOverride = null;
     _reflowAnchor = null;
+    _fillPending = false;
     position.jumpTo(
       (position.pixels + delta).clamp(
         position.minScrollExtent,
@@ -955,9 +1067,15 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         return;
       }
       final box = context.findRenderObject();
-      _clipBottom.value = _stepMode && box is RenderBox && box.hasSize
-          ? cutLineTop(collectLineBoxes(box), box.size.height)
-          : null;
+      if (!_stepMode || box is! RenderBox || !box.hasSize) {
+        _clipBottom.value = null;
+        return;
+      }
+      if (_fillPending) {
+        _fillPending = false;
+        _fillLastScreen(collectLineBoxes(box), box.size.height);
+      }
+      _clipBottom.value = cutLineTop(collectLineBoxes(box), box.size.height);
     });
   }
 
@@ -1000,15 +1118,15 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
   Widget build(BuildContext context) {
     _stepMode = reduceMotionOf(context);
     final list = _buildList(context);
-    return _stepMode ? _wrapStepMode(list) : list;
+    // 系统字体缩放已经算进 style，这里关掉，避免量高与实际渲染不一致。
+    final unscaled = MediaQuery.withNoTextScaling(child: list);
+    return _stepMode ? _wrapStepMode(unscaled) : unscaled;
   }
 
   Widget _buildList(BuildContext context) {
     final physics =
         _stepMode ? const NeverScrollableScrollPhysics() : widget.physics;
-    final content = widget.content;
     final padding = widget.padding;
-    final elements = content.elements;
     final windowSize = MediaQuery.of(context).size;
     // 列宽取整：可用宽度裁到整数个汉字，零头左右平分 → 满行左右边界对齐。
     final availableWidth =
@@ -1035,7 +1153,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
           if (metrics.outOfRange) {
             return false;
           }
-          final max = metrics.maxScrollExtent;
+          final max = metrics.maxScrollExtent - _tailSpace;
           // ListView 分支没有 itemPositionsListener，需要自己上报阅读位置，
           // 否则切换方向时拿不到当前位置（会回到章首）。
           final total = widget.content.elements.length;
@@ -1095,11 +1213,8 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         // 往回翻需要量到上一屏的行。
         cacheExtent: _stepMode ? windowSize.height * 1.5 : null,
         physics: physics,
-        padding: EdgeInsets.only(
-          top: padding?.top ?? 0,
-          bottom: padding?.bottom ?? 0,
-        ),
-        itemCount: elements.length,
+        padding: _listPadding,
+        itemCount: _itemCount,
         itemBuilder: (BuildContext context, int index) =>
             _buildElement(context, index, windowSize, withKey: true),
         ),
@@ -1130,11 +1245,8 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         itemScrollController: itemScrollController,
         itemPositionsListener: itemPositionsListener,
         physics: physics,
-        padding: EdgeInsets.only(
-          top: padding?.top ?? 0,
-          bottom: padding?.bottom ?? 0,
-        ),
-        itemCount: elements.length,
+        padding: _listPadding,
+        itemCount: _itemCount,
         itemBuilder: (BuildContext context, int index) =>
             _buildElement(context, index, windowSize),
       ),
@@ -1166,15 +1278,19 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     }
   }
 
-  /// 音量键翻页：上下滚动模式每次滚动 1/3 屏高，手感与左右翻页一致。
-  void scrollByPage(bool next) {
+  /// 按键翻页：每次滚动 [fraction] 屏（音量键 1/3 屏，PageUp/PageDown 近一屏）。
+  /// 已经到头时交给 [ChapterContentScroll.onStepBoundary]。
+  void scrollByPage(bool next, {double fraction = 1 / 3}) {
     if (_stepMode) {
       _stepPage(next);
       return;
     }
     _reflowAnchor = null;
-    final viewport = MediaQuery.sizeOf(context).height;
-    final delta = viewport / 3;
+    final box = context.findRenderObject();
+    final viewport = box is RenderBox && box.hasSize
+        ? box.size.height
+        : MediaQuery.sizeOf(context).height;
+    final delta = viewport * fraction;
 
     // 鸿蒙走普通 ListView，直接按像素滚动。
     if (isOhos) {
@@ -1182,6 +1298,10 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
         return;
       }
       final position = listController.position;
+      if ((next ? position.extentAfter : position.extentBefore) <= 1) {
+        widget.onStepBoundary?.call(next);
+        return;
+      }
       final target = (position.pixels + (next ? delta : -delta))
           .clamp(position.minScrollExtent, position.maxScrollExtent);
       listController.animateOrJumpTo(
@@ -1200,11 +1320,17 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     if (positions.isEmpty) {
       return;
     }
-    // 以当前可见的第一个元素为锚点，把它的 leadingEdge 上移/下移 1/3 屏。
+    final position = _scrollPosition();
+    if (position != null &&
+        (next ? position.extentAfter : position.extentBefore) <= 1) {
+      widget.onStepBoundary?.call(next);
+      return;
+    }
+    // 以当前可见的第一个元素为锚点，把它的 leadingEdge 上移/下移。
     final anchor = positions.reduce(
       (a, b) => a.itemLeadingEdge < b.itemLeadingEdge ? a : b,
     );
-    final alignment = anchor.itemLeadingEdge + (next ? -1 / 3 : 1 / 3);
+    final alignment = anchor.itemLeadingEdge + (next ? -fraction : fraction);
     if (reduceMotionOf(context)) {
       itemScrollController.jumpTo(index: anchor.index, alignment: alignment);
       return;
@@ -1241,7 +1367,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
 
     // 以「视口中间那一行」为准：切到左右模式时能落在同一页上
     // （用视口顶部那一行的话，切过去时它往往已经掉到页底了）。
-    final visible = itemPositionsListener.itemPositions.value;
+    final visible = _visibleElements;
     if (visible.isEmpty) {
       return;
     }
@@ -1262,7 +1388,7 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     final middleContent = elements[elementIndex];
     final elementOffset = middleItem.itemLeadingEdge * height;
 
-    if (elementIndex != _lastLoggedElement) {
+    if (showDebugTools && elementIndex != _lastLoggedElement) {
       _lastLoggedElement = elementIndex;
       getIt<Logger>().i(
         'reader-diag: middle element=$elementIndex/${elements.length - 1} '
@@ -1284,9 +1410,8 @@ class ChapterContentScrollState extends State<ChapterContentScroll> {
     if (middleText != null) {
       // 视口正中间在元素内的偏移（元素顶部可能已在视口上方）。
       final dyInElement = (0.5 - middleItem.itemLeadingEdge) * height;
-      final elementCharacterIndex = getFirstVisibleCharacterIndex(
-        chapterTextSpan(middleContent, style),
-        style,
+      final elementCharacterIndex = _middleCharacterIndex(
+        middleContent,
         width,
         dyInElement < 0 ? 0 : dyInElement,
       );

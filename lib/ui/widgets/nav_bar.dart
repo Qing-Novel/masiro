@@ -17,6 +17,7 @@ import 'package:masiro/misc/scroll_reset_notifier.dart';
 import 'package:masiro/misc/sign_in_notifier.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/site_features.dart';
 
 class NavBar extends StatefulWidget {
   const NavBar({super.key});
@@ -96,6 +97,11 @@ class _NavBarState extends State<NavBar> {
 
   Widget buildNavigationRail(BuildContext context) {
     final localizations = context.localizations();
+    // 站点功能排在「更多」前面，让「更多」总在最下面。它们只弹出菜单，
+    // 不是页面，所以导航项的下标要换算。
+    final features = railShowsSiteFeatures(context);
+    const moreIndex = 3;
+    final selected = _calculateSelectedIndex(context);
     // 所有大屏（桌面 / 平板横屏）统一：让第一个图标与右侧标题下沿对齐，
     // 不再对桌面单独做垂直居中，否则 Windows 上会顶到最上面。
     return SafeArea(
@@ -136,6 +142,16 @@ class _NavBarState extends State<NavBar> {
                 selectedIcon: const Icon(Icons.favorite),
                 label: Text(localizations.favorites),
               ),
+              if (features) ...[
+                NavigationRailDestination(
+                  icon: const Icon(Icons.emoji_events_outlined),
+                  label: Text(localizations.siteRanking),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.casino_outlined),
+                  label: Text(localizations.siteGacha),
+                ),
+              ],
               NavigationRailDestination(
                 icon: const Icon(Icons.more_horiz_rounded),
                 selectedIcon: const Icon(Icons.more_horiz_rounded),
@@ -143,8 +159,19 @@ class _NavBarState extends State<NavBar> {
               ),
             ],
             labelType: NavigationRailLabelType.all,
-              selectedIndex: _calculateSelectedIndex(context),
-              onDestinationSelected: _onDestinationSelected,
+              selectedIndex:
+                  features && selected == moreIndex ? moreIndex + 2 : selected,
+              onDestinationSelected: (index) {
+                if (!features || index < moreIndex) {
+                  _onDestinationSelected(index);
+                } else if (index == moreIndex) {
+                  showRankingMenu(context);
+                } else if (index == moreIndex + 1) {
+                  showGachaMenu(context);
+                } else {
+                  _onDestinationSelected(moreIndex);
+                }
+              },
             ),
           ),
         ],
@@ -189,7 +216,6 @@ class _NavBarState extends State<NavBar> {
     );
   }
 }
-
 
 class _NavProfileAvatar extends StatefulWidget {
   const _NavProfileAvatar({super.key, this.userId});
@@ -252,11 +278,9 @@ class _NavProfileAvatarState extends State<_NavProfileAvatar> {
     final landscapeWide = isBigScreen(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape;
     return Tooltip(
-      message: Localizations.localeOf(context)
-              .languageCode
-              .startsWith('zh')
-          ? (landscapeWide ? '更多' : '个人主页')
-          : (landscapeWide ? 'More' : 'Profile'),
+      message: landscapeWide
+          ? context.localizations().more
+          : context.localizations().profile,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: hasUser

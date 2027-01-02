@@ -5,9 +5,10 @@ import 'package:audio_service_mpris/audio_service_mpris.dart';
 import 'package:audio_service_win/audio_service_win.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:just_audio_media_kit/just_audio_media_kit.dart';
+import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:masiro/data/database/migration/migration.dart';
+import 'package:masiro/data/network/cloudflare_challenge.dart';
 import 'package:masiro/data/repository/home_widget_service.dart';
 import 'package:masiro/data/repository/image_cache_cleaner.dart';
 import 'package:masiro/data/repository/notice_notification_service.dart';
@@ -22,11 +23,14 @@ import 'package:masiro/misc/cookie.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/desktop_autostart.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
+import 'package:masiro/misc/eink_device.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/step_scroll.dart';
+import 'package:masiro/misc/system_library.dart';
 import 'package:masiro/misc/update_package_cleanup.dart';
 import 'package:masiro/misc/update_popup.dart';
 import 'package:masiro/misc/zh_conversion.dart';
@@ -50,8 +54,9 @@ Future<void> main([List<String> args = const <String>[]]) async {
     }
   }
 
+  // 桌面缺少 libmpv 时只停用朗读，不能挡住界面启动。
+  SystemLibraries.initializeAudio();
   if (Platform.isWindows || Platform.isLinux) {
-    JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
     // 桌面媒体会话的 Dart 平台实现显式注册，避免只编译了原生插件却没有
     // 接管 audio_service_platform_interface。
     if (Platform.isWindows) AudioServiceWin.registerWith();
@@ -139,6 +144,13 @@ Future<void> _prepareCore(Stopwatch startupWatch) async {
   final getItMs = startupWatch.elapsedMilliseconds;
 
   _setupErrorHandling(getIt<Logger>());
+  if (SystemLibraries.isMissing(SystemLibrary.mpv)) {
+    getIt<Logger>().e(
+      '音频初始化失败，朗读不可用（Linux 请安装 libmpv）',
+      error: SystemLibraries.audioError,
+      stackTrace: SystemLibraries.audioStackTrace,
+    );
+  }
 
   try {
     await performMigrationIfNeeded();
@@ -165,6 +177,7 @@ Future<void> _prepareCore(Stopwatch startupWatch) async {
 Future<void> _startUi() async {
   if (_uiStarted) return;
   _uiStarted = true;
+  await enableReduceMotionOnEink(PreferencesRepository());
   // 非手机旧字号归一化：只做一次，手机不改写。
   try {
     await migrateReaderFontSizeIfNeeded();
@@ -200,14 +213,22 @@ Future<void> _startUi() async {
     );
   });
 
+  installStepScrollForEasyRefresh();
   final router = buildRouter(initialLocation: _initialLocation);
   appRouter = router;
   deepLinkRouter = router;
+  if (isAndroid) {
+    _setupCloudflareRecovery(router);
+  }
   runApp(App(router: router));
   WidgetsBinding.instance.addPostFrameCallback((_) {
     // 不再根据“后台 TTS 引擎是否活跃”自动跳阅读页；只有播控封面
     // 的显式 masiro://tts/card 路由在 TTS 正在播放时才进入阅读页。
-    unawaited(UpdatePopupService.maybeShow());
+    unawaited(
+      UpdatePopupService.maybeShow()
+          .then((_) => maybeShowEinkNotice())
+          .then((_) => SystemLibraries.maybeRemindOnStartup()),
+    );
   });
   ImageCacheCleaner.scheduleStartup();
   final noticeService = NoticeNotificationService.instance;
@@ -247,6 +268,22 @@ Future<void> _startUi() async {
     );
     TtsWidgetService.instance.start();
   });
+}
+
+/// 直连请求被 Cloudflare 拦截时，打开验证页让用户完成验证。
+void _setupCloudflareRecovery(GoRouter router) {
+  getIt<CloudflareRecovery>()
+    ..canVerify = (() =>
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed)
+    ..verifier = (uri, staleClearance) async {
+      final clearance = await router.push<String>(
+        RoutePath.cloudflareVerify,
+        extra: {'url': '$uri', 'staleClearance': staleClearance},
+      );
+      return clearance == null
+          ? null
+          : CloudflareVerifyResult(clearance.isEmpty ? null : clearance);
+    };
 }
 
 /// Routes uncaught errors to the logger so that they end up in the log file.

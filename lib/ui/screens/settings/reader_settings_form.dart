@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:masiro/data/repository/model/reader_direction.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/reader_paper.dart';
+import 'package:masiro/misc/router.dart';
 import 'package:masiro/ui/screens/settings/reader_paper_settings.dart';
 import 'package:masiro/ui/widgets/choice_chip_group.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
@@ -182,8 +184,42 @@ class _ReaderSettingsFormState extends State<ReaderSettingsForm> {
           ReaderDirection.horizontalLtr => l.readerDirectionLtr,
           ReaderDirection.horizontalRtl => l.readerDirectionRtl,
         },
+        // 直排只能左右翻页。
+        isEnabled: (direction) =>
+            direction.isHorizontal || !_settings.isVerticalWriting,
         onChanged: (direction) => widget.onSettingsChanged(
           _settings.copyWith(direction: direction),
+        ),
+      ),
+      if (_settings.isVerticalWriting)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l.readerDirectionVerticalWritingHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 8),
+        child: Text(
+          l.readerWritingMode,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+      ChoiceChipGroup<bool>(
+        values: const [false, true],
+        selected: _settings.isVerticalWriting,
+        labelOf: (vertical) => vertical
+            ? l.readerWritingModeVertical
+            : l.readerWritingModeHorizontal,
+        // 切到该排法惯用的方向：直排从右往左，横排从左往右；之后仍可手动改。
+        onChanged: (vertical) => widget.onSettingsChanged(
+          _settings.copyWith(
+            verticalWriting: vertical,
+            direction: vertical
+                ? ReaderDirection.horizontalRtl
+                : ReaderDirection.horizontalLtr,
+          ),
         ),
       ),
       if (widget.showPerNovel)
@@ -200,14 +236,23 @@ class _ReaderSettingsFormState extends State<ReaderSettingsForm> {
     final l = context.localizations();
     final reduceMotion = reduceMotionOf(context);
     return [
-      if (reduceMotion)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            l.readerPageTurnReduceMotionHint,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+      if (reduceMotion) ...[
+        Text(
+          l.readerPageTurnReduceMotionHint,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
+        // 动画也可能是系统的「减少动态效果」关掉的，那时应用内开关帮不上忙。
+        if (_prefs.reduceMotion)
+          TextButton.icon(
+            onPressed: () => context.push(
+              RoutePath.settings,
+              extra: {'showReduceMotion': true},
+            ),
+            icon: const Icon(Icons.animation_rounded),
+            label: Text(l.readerPageTurnReduceMotionOpen),
+          ),
+        const SizedBox(height: 8),
+      ],
       ChoiceChipGroup<ReaderPageTurn>(
         values: ReaderPageTurn.values,
         selected: _settings.pageTurn,
@@ -300,6 +345,12 @@ class _ReaderSettingsFormState extends State<ReaderSettingsForm> {
         hint: l.readerShowChapterActionsHint,
         value: _settings.showChapterActions,
         update: (value) => _settings.copyWith(showChapterActions: value),
+      ),
+      _switch(
+        title: l.readerShowEndComments,
+        hint: l.readerShowEndCommentsHint,
+        value: _settings.showEndComments,
+        update: (value) => _settings.copyWith(showEndComments: value),
       ),
       _switch(
         title: l.readerAllowTextSelection,

@@ -273,9 +273,7 @@ class _ReaderPaperSettingsState extends State<ReaderPaperSettings> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          Localizations.localeOf(context).languageCode == 'zh'
-              ? '自定义颜色'
-              : 'Custom color',
+          context.localizations().customColor,
         ),
         content: SingleChildScrollView(
           child: ColorPicker(
@@ -289,9 +287,7 @@ class _ReaderPaperSettingsState extends State<ReaderPaperSettings> {
             pickerTypeLabels: {
               ColorPickerType.primary: l.primaryColor,
               ColorPickerType.accent:
-                  Localizations.localeOf(context).languageCode == 'zh'
-                      ? '强调色'
-                      : 'Accent',
+                  context.localizations().accent,
               ColorPickerType.wheel: l.wheelColor,
             },
             onColorChanged: (c) => picked = c,

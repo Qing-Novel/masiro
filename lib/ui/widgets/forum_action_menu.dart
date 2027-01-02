@@ -3,8 +3,10 @@ import 'package:masiro/data/network/forum_parser.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/post_collection_cache.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/haptic.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 论坛卡片长按菜单：收藏/取消收藏论坛。
 Future<void> showForumActionMenu(
@@ -42,19 +44,19 @@ Future<void> showForumActionMenu(
                   ),
                 ),
                 if (loading)
-                  const ListTile(
-                    leading: SizedBox(
+                  ListTile(
+                    leading: const SizedBox(
                       width: 24,
                       height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: AppLoadingIndicator(strokeWidth: 2),
                     ),
-                    title: Text('读取论坛状态…'),
+                    title: Text(context.localizations().forumStatusLoading),
                     enabled: false,
                   )
                 else if (detail == null)
-                  const ListTile(
-                    leading: Icon(Icons.error_outline_rounded),
-                    title: Text('加载论坛信息失败'),
+                  ListTile(
+                    leading: const Icon(Icons.error_outline_rounded),
+                    title: Text(context.localizations().forumInfoFailed),
                     enabled: false,
                   )
                 else
@@ -64,7 +66,7 @@ Future<void> showForumActionMenu(
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
                     ),
-                    title: Text(detail.followed ? '取消收藏' : '收藏'),
+                    title: Text(detail.followed ? context.localizations().uncollect : context.localizations().collect),
                     onTap: () => Navigator.of(sheetContext).pop(true),
                   ),
               ],
@@ -82,7 +84,7 @@ Future<void> showForumActionMenu(
     detail = await detailFuture;
   } catch (_) {
     if (context.mounted) {
-      '加载论坛信息失败'.toast();
+      context.localizations().forumInfoFailed.toast();
     }
     return;
   }
@@ -101,9 +103,9 @@ Future<void> showForumActionMenu(
     return;
   }
   if (!result.ok) {
-    (result.msg ?? '操作失败').toast();
+    (result.msg ?? context.localizations().actionFailed).toast();
     return;
   }
-  (next ? '已收藏' : '已取消收藏').toast();
+  (next ? context.localizations().collected : context.localizations().uncollected).toast();
   await invalidateForumCollectionCache();
 }

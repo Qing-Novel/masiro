@@ -33,11 +33,15 @@ class NovelFilterOptions extends Equatable {
     this.statuses = const [],
     this.orders = const [],
     this.tags = const [],
+    this.hasReadState = false,
   });
 
   final List<FilterOption> statuses;
   final List<FilterOption> orders;
   final List<FilterTag> tags;
+
+  /// 是否提供「读过 / 没读过」（只有收藏能按本机记录判断）。
+  final bool hasReadState;
 
   static const empty = NovelFilterOptions();
 
@@ -53,12 +57,18 @@ class NovelFilterOptions extends Equatable {
   }
 
   @override
-  List<Object?> get props => [statuses, orders, tags];
+  List<Object?> get props => [statuses, orders, tags, hasReadState];
 }
 
 /// 当前生效的筛选条件。
 class NovelFilter extends Equatable {
-  const NovelFilter({this.status, this.order, this.original, this.tags = const {}});
+  const NovelFilter({
+    this.status,
+    this.order,
+    this.original,
+    this.read,
+    this.tags = const {},
+  });
 
   /// 连载状态（取值来自站点表单）。
   final String? status;
@@ -69,18 +79,35 @@ class NovelFilter extends Equatable {
   /// null = 不限；true = 原创；false = 翻译。
   final bool? original;
 
+  /// null = 不限；true = 读过；false = 没读过。只用于收藏，不会发给站点。
+  final bool? read;
+
   /// 勾选的标签 id。
   final Set<String> tags;
 
   static const none = NovelFilter();
 
+  /// 站点的排序取值，都是从大到小 / 从新到旧。
+  static const orderUpdated = '1';
+  static const orderCollections = '2';
+  static const orderWords = '3';
+
+  /// 站点的连载状态取值。
+  static const statusOngoing = '0';
+  static const statusCompleted = '1';
+
   bool get isEmpty =>
-      status == null && order == null && original == null && tags.isEmpty;
+      status == null &&
+      order == null &&
+      original == null &&
+      read == null &&
+      tags.isEmpty;
 
   int get activeCount =>
       (status == null ? 0 : 1) +
       (order == null ? 0 : 1) +
       (original == null ? 0 : 1) +
+      (read == null ? 0 : 1) +
       tags.length;
 
   /// 拼到 `loadMoreNovels` 上的查询参数。
@@ -97,19 +124,22 @@ class NovelFilter extends Equatable {
     String? status,
     String? order,
     bool? original,
+    bool? read,
     Set<String>? tags,
     bool clearStatus = false,
     bool clearOrder = false,
     bool clearOriginal = false,
+    bool clearRead = false,
   }) {
     return NovelFilter(
       status: clearStatus ? null : (status ?? this.status),
       order: clearOrder ? null : (order ?? this.order),
       original: clearOriginal ? null : (original ?? this.original),
+      read: clearRead ? null : (read ?? this.read),
       tags: tags ?? this.tags,
     );
   }
 
   @override
-  List<Object?> get props => [status, order, original, tags];
+  List<Object?> get props => [status, order, original, read, tags];
 }

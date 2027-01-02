@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/toast.dart';
@@ -13,11 +14,10 @@ class HdsNavCard extends StatefulWidget {
 
 class _HdsNavCardState extends State<HdsNavCard> {
   Future<void> _toggle(bool value) async {
-    final zh = Localizations.localeOf(context).languageCode.startsWith('zh');
     await HdsNavService.instance.setEnabled(value);
     if (!mounted) return;
     setState(() {});
-    (zh ? '修改后重启应用生效' : 'Restart the app to apply this change').toast();
+    context.localizations().restartToApply.toast();
   }
 
   @override
@@ -25,15 +25,12 @@ class _HdsNavCardState extends State<HdsNavCard> {
     if (!isOhos || !HdsNavService.instance.supported) {
       return const SizedBox.shrink();
     }
-    final zh = Localizations.localeOf(context).languageCode.startsWith('zh');
     return Card(
       child: SwitchListTile(
         secondary: const Icon(Icons.auto_awesome_outlined),
-        title: Text(zh ? '鸿蒙沉浸光感导航栏' : 'HarmonyOS immersive navigation bar'),
+        title: Text(context.localizations().hdsNavTitle),
         subtitle: Text(
-          zh
-              ? '使用鸿蒙原生悬浮页签栏与沉浸光感\n需鸿蒙 6.1.0 以上（API 23+），修改后重启应用生效'
-              : 'Use the native floating HarmonyOS tab bar with immersive light\nRequires HarmonyOS 6.1.0+ (API 23+); restart to apply',
+          context.localizations().hdsNavHint,
         ),
         value: HdsNavService.instance.configuredEnabled,
         onChanged: _toggle,

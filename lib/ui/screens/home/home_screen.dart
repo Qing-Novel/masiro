@@ -510,6 +510,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (_tabController == null || _tabController!.length != tabs.length) {
       _tabController?.dispose();
       final controller = TabController(
+        animationDuration: tabAnimationDuration(context),
         length: tabs.length,
         initialIndex: initialIndex,
         vsync: this,
@@ -694,11 +695,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             IconButton(
-              tooltip: Localizations.localeOf(context)
-                      .languageCode
-                      .startsWith('zh')
-                  ? '消息'
-                  : 'Messages',
+              tooltip: context.localizations().messages,
               onPressed: _openNotices,
               icon: _hasUnreadNotices
                   ? Badge(

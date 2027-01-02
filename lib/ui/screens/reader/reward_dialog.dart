@@ -38,7 +38,7 @@ class _RewardDialogState extends State<RewardDialog> {
   void _submit() {
     final value = int.tryParse(_controller.text.trim());
     if (value == null || value <= 0) {
-      setState(() => _error = '请输入大于 0 的整数金额');
+      setState(() => _error = context.localizations().rewardAmountInvalid);
       return;
     }
     Navigator.of(context).pop(value);
@@ -113,7 +113,7 @@ class _RewardDialogState extends State<RewardDialog> {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(6),
-                    child: Text('1 + 1% × 本金', style: textTheme.bodyMedium),
+                    child: Text(context.localizations().rewardTaxFormula, style: textTheme.bodyMedium),
                   ),
                 ],
               ),

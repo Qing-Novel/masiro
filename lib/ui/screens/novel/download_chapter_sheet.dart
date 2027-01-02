@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
 import 'package:masiro/data/repository/model/volume.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/offline_download.dart';
+import 'package:masiro/ui/widgets/volume_tree_list.dart';
 
 /// 详情页下载弹窗的选择结果。
 class DownloadChapterSelection {
@@ -33,7 +35,6 @@ class DownloadChapterSheet extends StatefulWidget {
 }
 
 class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
-  late final List<_DownloadNode> _nodes;
   final _manager = OfflineDownloadManager.instance;
   final Set<int> _selected = <int>{};
   bool _includeImages = true;
@@ -41,14 +42,6 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
   @override
   void initState() {
     super.initState();
-    final nodes = <_DownloadNode>[];
-    for (final volume in widget.novel.volumes) {
-      nodes.add(_DownloadNode.volume(volume));
-      for (final chapter in volume.chapters) {
-        nodes.add(_DownloadNode.chapter(chapter));
-      }
-    }
-    _nodes = nodes;
     // 下载进行中时，刚下完的章节也会即时标出来。
     _manager.addListener(_onDownloadsChanged);
     unawaited(_loadDownloads());
@@ -71,15 +64,75 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
     }
   }
 
+  List<Volume> get _volumes => widget.novel.volumes;
+
   Iterable<Chapter> get _allChapters =>
-      _nodes.where((node) => node.chapter != null).map((node) => node.chapter!);
+      _volumes.expand((volume) => volume.chapters);
 
   bool get _allSelected {
     final all = _allChapters;
-    return all.isNotEmpty && all.every((chapter) => _selected.contains(chapter.id));
+    return all.isNotEmpty &&
+        all.every((chapter) => _selected.contains(chapter.id));
   }
 
-  int get _chapterCount => _nodes.where((node) => node.chapter != null).length;
+  int get _chapterCount => _allChapters.length;
+
+  void _toggleVolume(Volume volume, {required bool select}) {
+    final ids = volume.chapters.map((chapter) => chapter.id);
+    setState(() {
+      if (select) {
+        _selected.addAll(ids);
+      } else {
+        _selected.removeAll(ids);
+      }
+    });
+  }
+
+  /// 卷名：勾选框选整卷，点其它位置收起或展开。
+  Widget _volumeRow(
+    BuildContext context,
+    Volume volume,
+    Widget arrow,
+    VoidCallback toggle,
+  ) {
+    final theme = Theme.of(context);
+    final total = volume.chapters.length;
+    final selected = volume.chapters
+        .where((chapter) => _selected.contains(chapter.id))
+        .length;
+    return ListTile(
+      dense: true,
+      tileColor: theme.colorScheme.surfaceContainerLowest,
+      leading: Checkbox(
+        tristate: true,
+        value: selected == 0
+            ? false
+            : selected == total
+                ? true
+                : null,
+        onChanged: total == 0
+            ? null
+            : (_) => _toggleVolume(volume, select: selected < total),
+      ),
+      title: Text(
+        volume.title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$selected/$total', style: theme.textTheme.bodySmall),
+          const SizedBox(width: 8),
+          arrow,
+        ],
+      ),
+      onTap: toggle,
+    );
+  }
 
   void _toggleAll() {
     setState(() {
@@ -105,9 +158,50 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
     );
   }
 
+  Widget _chapterRow(
+    BuildContext context,
+    Chapter chapter, {
+    required bool downloaded,
+  }) {
+    final theme = Theme.of(context);
+    return CheckboxListTile(
+      contentPadding: const EdgeInsets.only(left: 32, right: 16),
+      value: _selected.contains(chapter.id),
+      onChanged: (value) {
+        setState(() {
+          if (value ?? false) {
+            _selected.add(chapter.id);
+          } else {
+            _selected.remove(chapter.id);
+          }
+        });
+      },
+      title: Text(
+        chapter.title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      secondary: downloaded
+          ? Text(
+              context.localizations().chapterDownloaded,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            )
+          : null,
+      controlAffinity: ListTileControlAffinity.leading,
+      dense: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // 放得下两行标题；字体放大时跟着变高。
+    final rowHeight = math.max(
+      56.0,
+      MediaQuery.textScalerOf(context).scale(48),
+    );
     final downloaded =
         _manager.taskForNovel(widget.novelId)?.completedChapterIds ??
             const <int>{};
@@ -123,13 +217,13 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      '下载章节',
+                      context.localizations().downloadChapters,
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
                   TextButton(
                     onPressed: _toggleAll,
-                    child: Text(_allSelected ? '取消全选' : '全选'),
+                    child: Text(_allSelected ? context.localizations().clearSelection : context.localizations().selectAll),
                   ),
                 ],
               ),
@@ -139,16 +233,16 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
               child: Row(
                 children: [
                   Text(
-                    '已选 ${_selected.length}/$_chapterCount 章',
+                    context.localizations().downloadSelected(_selected.length, _chapterCount),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const Spacer(),
-                  const Text('下载内容：'),
+                  Text(context.localizations().downloadContent),
                   const SizedBox(width: 6),
                   ChoiceChip(
-                    label: const Text('文字+图'),
+                    label: Text(context.localizations().downloadTextAndImages),
                     selected: _includeImages,
                     onSelected: (_) {
                       setState(() => _includeImages = true);
@@ -156,7 +250,7 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                   ),
                   const SizedBox(width: 6),
                   ChoiceChip(
-                    label: const Text('仅文字'),
+                    label: Text(context.localizations().downloadTextOnly),
                     selected: !_includeImages,
                     onSelected: (_) {
                       setState(() => _includeImages = false);
@@ -168,54 +262,17 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
             const SizedBox(height: 6),
             const Divider(height: 1),
             Expanded(
-              child: _nodes.isEmpty
-                  ? const Center(child: Text('没有可下载的章节'))
-                  : ListView.builder(
-                      itemCount: _nodes.length,
-                      itemBuilder: (context, index) {
-                        final node = _nodes[index];
-                        final chapter = node.chapter;
-                        if (chapter == null) {
-                          return Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                            color: theme.colorScheme.surfaceContainerLowest,
-                            child: Text(
-                              node.volume?.title ?? '',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        }
-                        return CheckboxListTile(
-                          value: _selected.contains(chapter.id),
-                          onChanged: (value) {
-                            setState(() {
-                              if (value ?? false) {
-                                _selected.add(chapter.id);
-                              } else {
-                                _selected.remove(chapter.id);
-                              }
-                            });
-                          },
-                          title: Text(
-                            chapter.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          secondary: downloaded.contains(chapter.id)
-                              ? Text(
-                                  context.localizations().chapterDownloaded,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                )
-                              : null,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          dense: true,
-                        );
-                      },
+              child: _volumes.isEmpty
+                  ? Center(child: Text(context.localizations().downloadNoneAvailable))
+                  : VolumeTreeList(
+                      volumes: _volumes,
+                      rowHeight: rowHeight,
+                      volumeBuilder: _volumeRow,
+                      chapterBuilder: (context, chapter) => _chapterRow(
+                        context,
+                        chapter,
+                        downloaded: downloaded.contains(chapter.id),
+                      ),
                     ),
             ),
             const Divider(height: 1),
@@ -226,14 +283,14 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('取消'),
+                      child: Text(context.localizations().cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: _selected.isEmpty ? null : _confirm,
-                      child: const Text('开始下载'),
+                      child: Text(context.localizations().downloadStart),
                     ),
                   ),
                 ],
@@ -244,12 +301,4 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
       ),
     );
   }
-}
-
-class _DownloadNode {
-  final Volume? volume;
-  final Chapter? chapter;
-
-  const _DownloadNode.volume(this.volume) : chapter = null;
-  const _DownloadNode.chapter(this.chapter) : volume = null;
 }

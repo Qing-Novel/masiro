@@ -33,6 +33,7 @@ import 'package:masiro/data/repository/home_page_cache.dart';
 import 'package:masiro/data/repository/home_sections_webview.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/comment.dart';
+import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/notice_center.dart';
 import 'package:masiro/data/repository/model/novel.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
@@ -42,16 +43,21 @@ import 'package:masiro/data/repository/model/profile.dart';
 import 'package:masiro/data/repository/model/ranking_category.dart';
 import 'package:masiro/data/repository/model/shop_kind.dart';
 import 'package:masiro/data/repository/model/user_center.dart';
+import 'package:masiro/data/repository/novel_detail_cache.dart';
 import 'package:masiro/data/repository/novel_notice_store.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/data/repository/site_form_cache.dart';
+import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/constant.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/filter_form_dump.dart';
 import 'package:masiro/misc/forum_comment_read.dart';
 import 'package:masiro/misc/html_entities.dart';
+import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/paging.dart';
 import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/site_user_agent.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 // TODO(qixiao): Create error handlers or interceptors to globally handle errors.
 
@@ -104,9 +110,46 @@ class MasiroRepository {
     return filtered;
   }
 
+  /// 本机保存的详情；没有时返回 `null`。
+  Future<CachedNovelDetail?> getCachedNovelDetail(int novelId) async =>
+      NovelDetailCacheStore.instance.load(
+        novelId,
+        userId: await _currentUserIdOrDefault(),
+      );
+
+  /// 保存详情供断网时查看；失败只记日志，不影响当前页面。
+  Future<void> saveNovelDetailLocally(int novelId, NovelDetail detail) async {
+    try {
+      await OfflineDownloadManager.instance.ensureLoaded();
+      await NovelDetailCacheStore.instance.save(
+        novelId,
+        detail,
+        userId: await _currentUserIdOrDefault(),
+        keepIds: {
+          for (final task in OfflineDownloadManager.instance.tasks)
+            task.novelId,
+        },
+      );
+    } catch (error) {
+      getIt<Logger>().w('save novel detail failed: $error');
+    }
+  }
+
+  Future<int> _currentUserIdOrDefault() async {
+    try {
+      final user = await getIt<UserRepository>().getCurrentUser();
+      return user?.userId ?? defaultUserId;
+    } catch (_) {
+      // 读不到当前账号时按未登录处理。
+      return defaultUserId;
+    }
+  }
+
   Future<NovelDetail> getNovelDetail(int novelId) async {
     final response = await MasiroApi.getNovelDetail(novelId);
-    return novelDetailResponseToNovelDetail(response);
+    final detail = novelDetailResponseToNovelDetail(response);
+    unawaited(saveNovelDetailLocally(novelId, detail));
+    return detail;
   }
 
   Future<ChapterDetail> getChapterDetail(int novelId, int chapterId) async {
@@ -520,7 +563,7 @@ class MasiroRepository {
   Future<int> dumpAnnouncementPages() async {
     final logger = getIt<Logger>();
     final headers = <String, String>{
-      'User-Agent': mobileChromeUserAgent,
+      'User-Agent': siteMobileUserAgent,
       'Accept':
           'text/html,application/xhtml+xml,application/xml;q=0.9,'
           'image/avif,image/webp,*/*;q=0.8',
@@ -901,7 +944,7 @@ class MasiroRepository {
         ok: false,
         alreadyDone: false,
         num: null,
-        msg: '无法获取点赞 token，请重新打开页面',
+        msg: currentLocalizations().tokenLikeFailed,
       );
     }
     return MasiroApi.setPostThumbUp(
@@ -964,7 +1007,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     final result = await MasiroApi.postPostComment(
       postId: postId,
@@ -1220,7 +1263,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     return MasiroApi.deletePostComment(
       postId: postId,
@@ -1260,7 +1303,7 @@ class MasiroRepository {
   }
 
   Map<String, String> get _announcementHeaders => <String, String>{
-        'User-Agent': mobileChromeUserAgent,
+        'User-Agent': siteMobileUserAgent,
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,'
             'image/avif,image/webp,*/*;q=0.8',
@@ -1276,7 +1319,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('蛋池页面为空');
+      throw const Failure(FailureType.parse, cause: '蛋池页面为空');
     }
     return parseGachaIndexPage(html);
   }
@@ -1288,7 +1331,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('扭蛋记录页面为空');
+      throw const Failure(FailureType.parse, cause: '扭蛋记录页面为空');
     }
     return parseGachaRecordsPage(html);
   }
@@ -1300,7 +1343,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('祈愿池页面为空');
+      throw const Failure(FailureType.parse, cause: '祈愿池页面为空');
     }
     return parseWishingPage(html);
   }
@@ -1312,7 +1355,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('祈愿记录页面为空');
+      throw const Failure(FailureType.parse, cause: '祈愿记录页面为空');
     }
     return parseWishingRecordsPage(html);
   }
@@ -1336,7 +1379,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('${kind.label}页面为空');
+      throw Failure(FailureType.parse, cause: '${kind.name} 商城页面为空');
     }
     return parseShopPage(html);
   }
@@ -1378,7 +1421,7 @@ class MasiroRepository {
       headers: _announcementHeaders,
     );
     if (html.isEmpty) {
-      throw StateError('排行榜页面为空');
+      throw const Failure(FailureType.parse, cause: '排行榜页面为空');
     }
     return parseRankingPage(html);
   }
@@ -1636,7 +1679,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, url: null, msg: '无法获取上传 token');
+      return (ok: false, url: null, msg: currentLocalizations().tokenUploadFailed);
     }
     return MasiroApi.uploadCommentImage(
       filePath: filePath,
@@ -1682,7 +1725,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     return MasiroApi.deleteComment(
       chapterId: chapterId,
@@ -1698,6 +1741,33 @@ class MasiroRepository {
     String keyword,
   ) {
     return MasiroApi.searchUsers(keyword);
+  }
+
+  /// 按名字找作品 [novelId] 的作者或译者，找不到返回 null。
+  ///
+  /// 同名的未必是本人（如翻译作品的原作者），要资历里有这部作品才算。
+  /// 作品的作者名常带备注（如「某某（b站UID…）」），全名找不到时去掉括号再找。
+  Future<int?> findUserIdByName(String name, {required int novelId}) async {
+    final full = name.trim();
+    final plain = full.replaceAll(RegExp(r'[（(【\[].*$'), '').trim();
+    final checked = <int>{};
+    for (final keyword in {full, plain}) {
+      if (keyword.isEmpty) {
+        continue;
+      }
+      for (final user in await searchUsers(keyword)) {
+        if (user.name.trim().toLowerCase() != keyword.toLowerCase() ||
+            !checked.add(user.id)) {
+          continue;
+        }
+        final books = await getUserCenterBooks(user.id);
+        if ([...books.original, ...books.translated]
+            .any((book) => book.id == novelId)) {
+          return user.id;
+        }
+      }
+    }
+    return null;
   }
 
   /// 回查第一页评论，确认内容是否已经发出去（用于「500 但实际成功」）。
@@ -1789,7 +1859,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     var result = await MasiroApi.postComment(
       chapterId: chapterId,
@@ -2469,10 +2539,10 @@ class MasiroRepository {
     try {
       final settings = await MasiroApi.getUserSettings();
       if (settings.avatar != avatar) {
-        return (ok: false, msg: '头像未保存，请重试');
+        return (ok: false, msg: currentLocalizations().avatarNotSaved);
       }
     } catch (_) {
-      return (ok: false, msg: '头像保存结果确认失败，请重试');
+      return (ok: false, msg: currentLocalizations().avatarSaveUnconfirmed);
     }
     return result;
   }

@@ -103,7 +103,7 @@ class ImageViewerScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: '分享',
+                    tooltip: context.localizations().share,
                     onPressed: () => _share(context),
                     icon: const Icon(
                       Icons.ios_share_rounded,

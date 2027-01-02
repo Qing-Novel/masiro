@@ -84,18 +84,14 @@ class _AboutScreenState extends State<AboutScreen> {
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
               title: Text(
-                Localizations.localeOf(context).languageCode == 'zh'
-                    ? '使用说明'
-                    : 'User Guide',
+                context.localizations().usageGuide,
               ),
               onTap: () => context.push(RoutePath.usageGuide),
             ),
             ListTile(
               leading: const Icon(Icons.history_rounded),
               title: Text(
-                Localizations.localeOf(context).languageCode == 'zh'
-                    ? '更新日志'
-                    : 'Changelog',
+                context.localizations().changelog,
               ),
               onTap: () => context.push(RoutePath.changelog),
             ),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:html/parser.dart' as html_parser;
+import 'package:masiro/data/network/cloudflare_challenge.dart';
 import 'package:masiro/data/repository/model/failure.dart';
 
 /// 把任意异常归一化为 [Failure]，供 Bloc 直接放进错误状态。
@@ -36,7 +38,18 @@ Failure _fromDioException(DioException exception) {
     case DioExceptionType.connectionError:
       return Failure(FailureType.network, cause: exception);
     case DioExceptionType.badResponse:
-      return _fromStatusCode(exception.response?.statusCode, cause: exception);
+      if (isCloudflareChallenge(exception.response)) {
+        return Failure(
+          FailureType.cloudflareChallenge,
+          statusCode: exception.response?.statusCode,
+          cause: exception,
+        );
+      }
+      return _fromStatusCode(
+        exception.response?.statusCode,
+        siteMessage: siteErrorMessage(exception.response?.data),
+        cause: exception,
+      );
     case DioExceptionType.cancel:
       return Failure(FailureType.unknown, cause: exception);
     case DioExceptionType.unknown:
@@ -54,7 +67,25 @@ Failure _fromDioException(DioException exception) {
   }
 }
 
-Failure _fromStatusCode(int? statusCode, {required Object cause}) {
+/// 站点错误页（`.message-box`）里的说明；不是站点自己的错误页时返回 null。
+String? siteErrorMessage(Object? body) {
+  if (body is! String || !body.contains('message-box')) {
+    return null;
+  }
+  final text = html_parser
+      .parse(body)
+      .querySelector('.message-box')
+      ?.text
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return text == null || text.isEmpty || text.length > 100 ? null : text;
+}
+
+Failure _fromStatusCode(
+  int? statusCode, {
+  required Object cause,
+  String? siteMessage,
+}) {
   switch (statusCode) {
     case 401:
       return Failure(FailureType.unauthorized, statusCode: 401, cause: cause);
@@ -65,6 +96,11 @@ Failure _fromStatusCode(int? statusCode, {required Object cause}) {
     case null:
       return Failure(FailureType.unknown, cause: cause);
     default:
-      return Failure(FailureType.server, statusCode: statusCode, cause: cause);
+      return Failure(
+        FailureType.server,
+        statusCode: statusCode,
+        siteMessage: siteMessage,
+        cause: cause,
+      );
   }
 }

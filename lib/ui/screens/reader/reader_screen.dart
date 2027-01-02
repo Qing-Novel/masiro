@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:masiro/bloc/global/app_theme_cubit.dart';
+import 'package:masiro/bloc/screen/comments/comments_screen_bloc.dart';
 import 'package:masiro/bloc/screen/reader/reader_screen_bloc.dart';
 import 'package:masiro/bloc/screen/reader/reader_screen_event.dart';
 import 'package:masiro/bloc/screen/reader/reader_screen_state.dart';
@@ -39,11 +40,17 @@ import 'package:masiro/misc/reader_paper.dart';
 import 'package:masiro/misc/render.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/share.dart';
+import 'package:masiro/misc/system_library.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/tray_icon.dart';
 import 'package:masiro/misc/volume_keys.dart';
+import 'package:masiro/tts/core/reader_language_segments.dart';
+import 'package:masiro/tts/reader_tts_entry.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_content.dart';
 import 'package:masiro/tts/tts_log.dart';
+import 'package:masiro/tts/tts_settings_store.dart';
+import 'package:masiro/tts/tts_voice_check.dart';
 import 'package:masiro/tts/ui/tts_floating_control.dart';
 import 'package:masiro/tts/ui/tts_overlay_controller.dart';
 import 'package:masiro/ui/screens/reader/bottom_bar.dart';
@@ -51,14 +58,22 @@ import 'package:masiro/ui/screens/reader/boundary_pull.dart';
 import 'package:masiro/ui/screens/reader/chapter_actions_button.dart';
 import 'package:masiro/ui/screens/reader/chapter_content_horizontal.dart';
 import 'package:masiro/ui/screens/reader/chapter_content_scroll.dart';
+import 'package:masiro/ui/screens/reader/chapter_end_comments.dart';
+import 'package:masiro/ui/screens/reader/chapter_list_sheet.dart';
 import 'package:masiro/ui/screens/reader/chapter_paywall_view.dart';
 import 'package:masiro/ui/screens/reader/page_edge_shadow.dart';
 import 'package:masiro/ui/screens/reader/payment_detail.dart';
 import 'package:masiro/ui/screens/reader/reader_progress.dart';
 import 'package:masiro/ui/screens/reader/reward_dialog.dart';
+import 'package:masiro/ui/screens/reader/ruby_text.dart';
 import 'package:masiro/ui/screens/reader/settings_sheet.dart';
 import 'package:masiro/ui/screens/reader/top_bar.dart';
+import 'package:masiro/ui/screens/reader/vertical_selection_delegate.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
+import 'package:masiro/ui/widgets/keyboard_navigation.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
+import 'package:masiro/ui/widgets/system_library_dialog.dart';
+import 'package:masiro/ui/widgets/tts_voice_missing_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _filesChannel = MethodChannel('com.qingnovel.masiro/files');
@@ -85,8 +100,11 @@ class _ReaderLoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: AppLoadingIndicator()),
+    // 桌面端没有系统返回键，加载慢时也要能退出。
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(backgroundColor: Colors.transparent),
+      body: const Center(child: AppLoadingIndicator()),
     );
   }
 }
@@ -115,6 +133,20 @@ class _ChapterSearchHighlight {
   final Map<int, List<TextSearchRange>> ranges;
 }
 
+/// 方向键翻到下一页（true）还是上一页（false）；不是方向键时返回 null。
+///
+/// 从右往左翻页时下一页在左边，左右键随之互换；上下键不变。
+@visibleForTesting
+bool? arrowKeyTurnsNext(LogicalKeyboardKey key, {required bool rightToLeft}) {
+  return switch (key) {
+    LogicalKeyboardKey.arrowUp => false,
+    LogicalKeyboardKey.arrowDown => true,
+    LogicalKeyboardKey.arrowLeft => rightToLeft,
+    LogicalKeyboardKey.arrowRight => !rightToLeft,
+    _ => null,
+  };
+}
+
 /// 阅读状态里会影响正文排版的部分：任何一项变化都要重建缓存的正文。
 ///
 /// 漏掉某一项时，上下滚动模式会一直显示旧正文（字号曾因此无法调整）。
@@ -126,12 +158,14 @@ int readerBodyStateKey(ReaderScreenLoadedState state) {
     state.chapterDetail.content,
     state.fontSize,
     settings.direction,
+    settings.verticalWriting,
     settings.allowTextSelection,
     settings.lineHeight,
     settings.horizontalMargin,
     settings.verticalMargin,
     settings.firstLineIndent,
     settings.showOriginalBlank,
+    settings.showEndComments,
   );
 }
 
@@ -144,6 +178,9 @@ class ReaderScreen extends StatefulWidget {
   final ReadPosition? initialTtsPosition;
   final bool resumeTts;
 
+  /// 从小说详情页打开：下面一层就是详情页。
+  final bool openedFromNovel;
+
   const ReaderScreen({
     super.key,
     required this.novelId,
@@ -153,6 +190,7 @@ class ReaderScreen extends StatefulWidget {
     this.initialTtsPageIndex,
     this.initialTtsPosition,
     this.resumeTts = false,
+    this.openedFromNovel = false,
   });
 
   @override
@@ -181,6 +219,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   DateTime? _lastTtsTextTapAt;
   int? _pendingInitialTtsPage;
   bool _resumeTtsAttempted = false;
+
+  /// 选过「仍然朗读」的语言，本次运行不再提醒。
+  static final Set<ReaderSpeechLanguage> _acceptedMissingVoices = {};
   bool _ttsExitHandled = false;
 
   Size? _lastMetricsSize;
@@ -295,18 +336,51 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
   }
 
+  bool _systemBarsHidden = false;
+
+  /// 阅读时隐藏 Android 的状态栏和导航栏（任务栏），从屏幕边缘滑动可暂时呼出。
+  void _hideSystemBars() {
+    if (!isAndroid) {
+      return;
+    }
+    _systemBarsHidden = true;
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
+    );
+  }
+
+  void _showSystemBars() {
+    if (!_systemBarsHidden) {
+      return;
+    }
+    _systemBarsHidden = false;
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  }
+
   @override
   void didPush() {
+    _hideSystemBars();
     TtsOverlayController.setMode(TtsOverlayMode.reader);
   }
 
   @override
   void didPushNext() {
+    // 弹窗和底部面板不会推动本页的 secondaryAnimation；只有真正换到
+    // 别的页面时才恢复系统栏。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final covering = _ttsRoute?.secondaryAnimation?.status;
+      if (mounted &&
+          covering != null &&
+          covering != AnimationStatus.dismissed) {
+        _showSystemBars();
+      }
+    });
     TtsOverlayController.setMode(TtsOverlayMode.hidden);
   }
 
   @override
   void didPopNext() {
+    _hideSystemBars();
     TtsOverlayController.setMode(TtsOverlayMode.reader);
   }
 
@@ -393,29 +467,32 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// 首行缩进处理后的内容缓存（每章 + 开关组合一次）。
   int? _contentCacheSource;
   bool? _contentCacheIndent;
-  bool? _contentCacheNarrow;
+  bool? _contentCacheVertical;
   ChapterContent? _contentCache;
 
-  /// 首行缩进 + 窄屏注音换行处理后的内容（同一章只算一次）。
+  /// 首行缩进、卷名页、直排标点处理后的内容（同一章只算一次）。
   ChapterContent _preparedContent(
-    ChapterContent content, {
-    required bool indent,
-    required bool narrow,
+    ChapterDetail detail, {
+    required ReaderSettings settings,
   }) {
+    final content = detail.content;
+    final indent = settings.firstLineIndent;
+    final vertical = settings.isVerticalWriting;
     final source = identityHashCode(content);
     if (_contentCacheSource == source &&
         _contentCacheIndent == indent &&
-        _contentCacheNarrow == narrow &&
+        _contentCacheVertical == vertical &&
         _contentCache != null) {
       return _contentCache!;
     }
-    var prepared = applyFirstLineIndent(content, indent);
-    if (narrow) {
-      prepared = applyRubyLineBreaks(prepared);
+    var prepared =
+        applyVolumeTitle(detail, applyFirstLineIndent(content, indent));
+    if (vertical) {
+      prepared = applyVerticalPunctuation(prepared);
     }
     _contentCacheSource = source;
     _contentCacheIndent = indent;
-    _contentCacheNarrow = narrow;
+    _contentCacheVertical = vertical;
     _contentCache = prepared;
     return prepared;
   }
@@ -448,7 +525,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   final Map<int, GlobalKey<ChapterContentScrollState>> _scrollKeys = {};
 
   /// 上下滚动模式的章节进度（0~1）。
-  double _verticalProgress = 0;
+  ///
+  /// 滚动时变化很频繁，只通知进度条自己；不能用 setState，否则每滚一点
+  /// 都会重建整个阅读页。
+  final _verticalProgress = ValueNotifier<double>(0);
 
   /// 拖动竖向进度条后短暂忽略滚动回传的进度，避免滑块被拉回原处。
   DateTime? _suppressVerticalProgress;
@@ -556,7 +636,9 @@ class _ReaderScreenState extends State<ReaderScreen>
       pull: _vPull,
     );
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
+    KeyboardNavigation.addPageHandler(_onPageKey);
     ReaderTtsService.instance.addListener(_onTtsStateChanged);
+    ReaderTtsEntry.attach(_startTtsFromOutside);
     TtsOverlayController.setMode(TtsOverlayMode.reader);
     _pendingInitialTtsPage = widget.initialTtsPageIndex;
     if (ReaderTtsService.instance.isActive) {
@@ -584,38 +666,116 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
   }
 
-  /// 硬件键：方向键翻页（上/左=上一页，下/右=下一页，所有平台），
-  /// 以及部分平台把音量键转成逻辑键时的兜底。
+  /// 键盘操作：方向键、PageUp/PageDown 翻页（见 [arrowKeyTurnsNext]），
+  /// Enter/空格呼出顶栏底栏并把焦点放进去，此后方向键在栏内移动；Esc 收起。
+  bool _onPageKey(KeyEvent event) {
+    if (!mounted) {
+      return false;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isAltPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isShiftPressed) {
+      return false;
+    }
+    final state = _blocRef?.state;
+    // 设置页/搜索/弹窗等不是当前路由时不抢按键。
+    final route = ModalRoute.of(context);
+    if (state is! ReaderScreenLoadedState ||
+        (route != null && !route.isCurrent)) {
+      return false;
+    }
+    // 正在输入时让方向键移动光标，不翻页。
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext?.findAncestorStateOfType<EditableTextState>() != null) {
+      return false;
+    }
+    final detail = state.chapterDetail;
+    // 付费、等级不足等提示页没有正文可翻，按钮走通用导航。
+    final hasPages = detail.paymentInfo == null &&
+        detail.content.elements.isNotEmpty;
+    final onControl = KeyboardNavigation.hasFocusedControl &&
+        (state.isHudVisible || !hasPages);
+    final key = event.logicalKey;
+
+    if (key == LogicalKeyboardKey.escape) {
+      // 选中文字时交给返回逻辑先取消选中。
+      if (!state.isHudVisible || _hasTextSelection) {
+        return false;
+      }
+      if (event is KeyDownEvent) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        _blocRef?.add(ReaderScreenHudToggled());
+      }
+      return true;
+    }
+    // 电子阅读器的翻页键送来的是 PageUp/PageDown 或「上一项/下一项」。
+    if (key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.pageUp ||
+        key == LogicalKeyboardKey.navigateNext ||
+        key == LogicalKeyboardKey.navigatePrevious) {
+      if (!hasPages) {
+        return false;
+      }
+      _turnByKey(
+        key == LogicalKeyboardKey.pageDown ||
+            key == LogicalKeyboardKey.navigateNext,
+        fraction: 0.9,
+      );
+      return true;
+    }
+    if (onControl) {
+      return false;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.select ||
+        key == LogicalKeyboardKey.space) {
+      if (event is KeyDownEvent) {
+        unawaited(_openHudByKeyboard(state));
+      }
+      return true;
+    }
+    final next = arrowKeyTurnsNext(
+      key,
+      rightToLeft: state.readerSettings.direction.isRightToLeft,
+    );
+    if (next == null || !hasPages) {
+      return false;
+    }
+    _onVolumeKey(next);
+    return true;
+  }
+
+  Future<void> _openHudByKeyboard(ReaderScreenLoadedState state) async {
+    final bloc = _blocRef;
+    if (bloc == null) {
+      return;
+    }
+    if (!state.isHudVisible) {
+      bloc.add(ReaderScreenHudToggled());
+      await bloc.stream.firstWhere(
+        (next) => next is! ReaderScreenLoadedState || next.isHudVisible,
+        orElse: () => state,
+      );
+    }
+    if (!mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        KeyboardNavigation.focusFirstIn<TopBar>();
+      }
+    });
+  }
+
+  /// 部分平台把音量键转成逻辑键时的兜底。
   bool _onHardwareKey(KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return false;
     }
     final key = event.logicalKey;
-    final previous = key == LogicalKeyboardKey.arrowUp ||
-        key == LogicalKeyboardKey.arrowLeft;
-    final next = key == LogicalKeyboardKey.arrowDown ||
-        key == LogicalKeyboardKey.arrowRight;
-    if (previous || next) {
-      if (!mounted) {
-        return false;
-      }
-      // 设置页/搜索/弹窗等不是当前路由时不抢方向键。
-      final route = ModalRoute.of(context);
-      if (route != null && !route.isCurrent) {
-        return false;
-      }
-      // 正在输入时让方向键移动光标，不翻页。
-      final focus = FocusManager.instance.primaryFocus;
-      final focusContext = focus?.context;
-      if (focusContext != null &&
-          (focusContext.widget is EditableText ||
-              focusContext.findAncestorWidgetOfExactType<EditableText>() !=
-                  null)) {
-        return false;
-      }
-      _onVolumeKey(next);
-      return true;
-    }
     if (!_volumeKeysEnabled) {
       return false;
     }
@@ -958,29 +1118,58 @@ class _ReaderScreenState extends State<ReaderScreen>
     });
   }
 
+  /// 每章一份章末评论，翻走再翻回来不用重新载入。
+  final _endCommentsBlocs = <int, CommentsScreenBloc>{};
+
+  CommentsScreenBloc _endCommentsBloc(int chapterId) => _endCommentsBlocs
+      .putIfAbsent(chapterId, () => CommentsScreenBloc(chapterId: chapterId));
+
+  void _closeEndComments(ReaderScreenBloc bloc) {
+    final state = bloc.state;
+    if (state is! ReaderScreenLoadedState) {
+      return;
+    }
+    bloc.add(
+      ReaderScreenSettingsChanged(
+        settings: state.readerSettings.copyWith(showEndComments: false),
+      ),
+    );
+    context.localizations().readerEndCommentsClosed.toast();
+  }
+
   @override
   void dispose() {
+    _showSystemBars();
+    for (final bloc in _endCommentsBlocs.values) {
+      unawaited(bloc.close());
+    }
     appRouteObserver.unsubscribe(this);
     _ttsPageTimer?.cancel();
     unawaited(_handleReaderExit());
     ReaderTtsService.instance.removeListener(_onTtsStateChanged);
+    ReaderTtsEntry.detach(_startTtsFromOutside);
     _einkFlash.dispose();
     _historyTimer?.cancel();
     if (_historySignature.isNotEmpty) {
       unawaited(_writeReadingHistory());
     }
     HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    KeyboardNavigation.removePageHandler(_onPageKey);
     VolumeKeys.detach();
     WidgetsBinding.instance.removeObserver(this);
     _rotateTimer?.cancel();
     readerPaperRevision.removeListener(_onPaperChanged);
     readerFontFamilyNotifier.removeListener(_onReaderFontChanged);
     _vPull.dispose();
+    _verticalProgress.dispose();
     super.dispose();
   }
 
   /// 音量键：上=上一页，下=下一页（左右与上下模式都支持）。
-  void _onVolumeKey(bool next) {
+  void _onVolumeKey(bool next) => _turnByKey(next);
+
+  /// 左右模式翻一页；上下模式滚动 [fraction] 屏。
+  void _turnByKey(bool next, {double fraction = 1 / 3}) {
     final state = _blocRef?.state;
     if (state is! ReaderScreenLoadedState) {
       return;
@@ -989,7 +1178,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (state.readerSettings.direction.isHorizontal) {
       _keyForChapter(chapterId).currentState?.turnPage(next, edge: true);
     } else {
-      _scrollKeyFor(chapterId).currentState?.scrollByPage(next);
+      _scrollKeyFor(chapterId).currentState?.scrollByPage(
+            next,
+            fraction: fraction,
+          );
     }
   }
 
@@ -1092,7 +1284,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _syncTtsOverlayStyle(context);
     final theme = _paperTheme(context);
     _buildTick++;
-    if (getIt.isRegistered<Logger>()) {
+    // 日志是同步写文件，正式版不能在每次重建时写。
+    if (showDebugTools && getIt.isRegistered<Logger>()) {
       getIt<Logger>().i('reader-frame: outer=$_buildTick bloc=$_blocTick');
     }
     if (showDebugTools) {
@@ -1133,7 +1326,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                 _selectionKey.currentState?.clearSelection();
                 return;
               }
-              unawaited(_backToPrevScreen(context));
+              unawaited(_confirmExit(context));
             },
             child: BlocBuilder<ReaderScreenBloc, ReaderScreenState>(
               builder: (context, state) {
@@ -1281,27 +1474,41 @@ class _ReaderScreenState extends State<ReaderScreen>
       left: false,
       right: false,
       bottom: false,
-      child: EasyRefresh(
-        header: classicHeader(context),
-        onRefresh: () => _retryCurrentChapter(context),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 40),
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
+      child: Stack(
+        children: [
+          EasyRefresh(
+            header: classicHeader(context),
+            onRefresh: () => _retryCurrentChapter(context),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 40),
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
                   ),
                 ),
+              ],
+            ),
+          ),
+          // 错误页没有顶栏，桌面端又没有系统返回键，必须自带返回按钮。
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: BackButton(
+                onPressed: () => unawaited(_backToPrevScreen(context)),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1426,10 +1633,11 @@ class _ReaderScreenState extends State<ReaderScreen>
           bottom: !state.readerSettings.direction.isHorizontal,
           child: SizedBox.expand(
           child: AnimatedSwitcher(
-            duration: motionDuration(
-              context,
-              const Duration(milliseconds: 260),
-            ),
+            // 翻页动画选了「无动画」时，翻到上一章、下一章也直接切换。
+            duration: state.readerSettings.direction.isHorizontal &&
+                    state.readerSettings.pageTurn == ReaderPageTurn.instant
+                ? Duration.zero
+                : motionDuration(context, const Duration(milliseconds: 260)),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
             // 过渡中的旧内容只负责淡出，绝对不能接收手势：
@@ -1488,6 +1696,7 @@ class _ReaderScreenState extends State<ReaderScreen>
               ttsActive: tts.isActive,
               onCollapse: () => _toggleHud(context),
               onSearch: () => _openChapterSearch(context, state),
+              onNovelDetail: () => unawaited(_openNovelDetail(context)),
             );
           },
         ),
@@ -1510,23 +1719,26 @@ class _ReaderScreenState extends State<ReaderScreen>
                       8
                   : 0,
             ),
-            child: _VerticalScrubber(
-              visible: isHudVisible,
-              backgroundColor: barColor,
-              foregroundColor: _paper.barForeground(context),
-              progress: _verticalProgress,
-              onSeek: (value) {
-                setState(() => _verticalProgress = value);
-              },
-              onSeekEnd: (value) {
-                _suppressVerticalProgress = DateTime.now().add(
-                  const Duration(milliseconds: 600),
-                );
-                setState(() => _verticalProgress = value);
-                _scrollKeyFor(chapterId)
-                    .currentState
-                    ?.seekToRatio(value);
-              },
+            child: RepaintBoundary(
+              child: ValueListenableBuilder<double>(
+                valueListenable: _verticalProgress,
+                builder: (context, progress, _) => _VerticalScrubber(
+                  visible: isHudVisible,
+                  backgroundColor: barColor,
+                  foregroundColor: _paper.barForeground(context),
+                  progress: progress,
+                  onSeek: (value) => _verticalProgress.value = value,
+                  onSeekEnd: (value) {
+                    _suppressVerticalProgress = DateTime.now().add(
+                      const Duration(milliseconds: 600),
+                    );
+                    _verticalProgress.value = value;
+                    _scrollKeyFor(chapterId)
+                        .currentState
+                        ?.seekToRatio(value);
+                  },
+                ),
+              ),
             ),
           ),
         BottomBar(
@@ -1567,7 +1779,9 @@ class _ReaderScreenState extends State<ReaderScreen>
             _onTtsManualBrowse();
             _keyForChapter(chapterId).currentState?.seekToPage(page);
           },
-          onChapterListClicked: () => _showChapterList(context, state),
+          onChapterListClicked: () =>
+              unawaited(_showChapterList(context, state)),
+          rightToLeft: state.readerSettings.direction.isRightToLeft,
         ),
       ],
       ),
@@ -1816,6 +2030,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       prevChapterId,
       nextChapterId,
       state.isHudVisible,
+      _likeStates[state.chapterDetail.chapterId],
       _restoreToken,
       _searchHighlight,
       _searchHighlight == null ? null : _searchHighlightColor(context),
@@ -1857,15 +2072,10 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
   }) {
     final bloc = context.read<ReaderScreenBloc>();
     final chapterDetail = state.chapterDetail;
+    // 注音保持行内：只有真的放不下时才需要换行，目前不做强制换行。
     final readerContent = _preparedContent(
-      chapterDetail.content,
-      indent: state.readerSettings.firstLineIndent,
-      // 手机（最短边 < 600）上每组注音独占一行；平板/桌面保持行内。
-      // 用最短边而不是宽度：横竖屏切换时判定不变，内容对象不变，
-      // 左右模式的旋转锚点才不会失效。
-      // 注音保持行内（与旧版一致）：只有真的放不下时才需要换行，
-      // 目前不做强制换行，避免「能放下也另起一行」与内容重复。
-      narrow: false,
+      chapterDetail,
+      settings: state.readerSettings,
     );
     final paymentInfo = chapterDetail.paymentInfo;
     final loadingStatus = state.loadingStatus;
@@ -2022,16 +2232,18 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       );
     }
     _lastDirectionName = directionName;
-    getIt<Logger>().i(
-      'reader-diag: build content chapter=$chapterId '
-      'dir=${state.readerSettings.direction.name} '
-      'statePos=(e${state.position.elementIndex},c${state.position.elementCharacterIndex},'
-      't${state.position.elementTopOffset.toStringAsFixed(1)}) '
-      'lastPos=(e${_lastPosition?.elementIndex},c${_lastPosition?.elementCharacterIndex},'
-      't${_lastPosition?.elementTopOffset.toStringAsFixed(1)}) '
-      'use=(e${position.elementIndex},c${position.elementCharacterIndex},'
-      't${position.elementTopOffset.toStringAsFixed(1)})',
-    );
+    if (showDebugTools) {
+      getIt<Logger>().i(
+        'reader-diag: build content chapter=$chapterId '
+        'dir=${state.readerSettings.direction.name} '
+        'statePos=(e${state.position.elementIndex},c${state.position.elementCharacterIndex},'
+        't${state.position.elementTopOffset.toStringAsFixed(1)}) '
+        'lastPos=(e${_lastPosition?.elementIndex},c${_lastPosition?.elementCharacterIndex},'
+        't${_lastPosition?.elementTopOffset.toStringAsFixed(1)}) '
+        'use=(e${position.elementIndex},c${position.elementCharacterIndex},'
+        't${position.elementTopOffset.toStringAsFixed(1)})',
+      );
+    }
 
     // 鸿蒙上出现过「请求成功但整页空白」的情况：内容元素为空时给出明确提示，
     // 而不是留一块白屏让人无法判断。
@@ -2049,7 +2261,20 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     final paymentDetail =
         paymentInfo != null ? PaymentDetail(paymentInfo: paymentInfo) : null;
 
+    final Widget? endComments =
+        state.readerSettings.showEndComments && paymentDetail == null
+            ? ChapterEndComments(
+                key: ValueKey('end-comments-$chapterId'),
+                bloc: _endCommentsBloc(chapterId),
+                chapterId: chapterId,
+                scrollable: state.readerSettings.direction.isHorizontal,
+                onTap: () => _toggleHud(context),
+                onClose: () => _closeEndComments(bloc),
+              )
+            : null;
+
     final scrollReader = ChapterContentScroll(
+      tail: endComments,
       key: _scrollKeyFor(chapterId),
       onProgressChanged: (progress) {
         final suppress = _suppressVerticalProgress;
@@ -2057,8 +2282,8 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
             DateTime.now().isBefore(suppress)) {
           return;
         }
-        if ((_verticalProgress - progress).abs() > 0.001 && mounted) {
-          setState(() => _verticalProgress = progress);
+        if (mounted && (_verticalProgress.value - progress).abs() > 0.001) {
+          _verticalProgress.value = progress;
         }
         if (_historyChapterId == chapterId) {
           _historyProgress = progress;
@@ -2086,7 +2311,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       onStepBoundary: (next) => _vPull.startTap(
         next,
         canSwitch: _canSwitchVertical(next),
-        animate: false,
+        animate: !reduceMotionOf(context),
       ),
       onPositionChange: (value) {
         _lastPosition = value;
@@ -2115,6 +2340,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       content = paymentDetail;
     } else if (direction.isHorizontal) {
       content = ChapterContentHorizontal(
+        tailPage: endComments,
         key: _keyForChapter(chapterId),
         openAtEnd: state.openAtEnd,
         restoreToken: _restoreToken,
@@ -2138,6 +2364,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
         lineHeight: state.readerSettings.lineHeight,
         content: readerContent,
         direction: direction,
+        verticalWriting: state.readerSettings.isVerticalWriting,
         padding: EdgeInsets.symmetric(
           horizontal: state.readerSettings.horizontalMargin,
           vertical: state.readerSettings.verticalMargin,
@@ -2252,7 +2479,14 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       // 左右是翻页，中间才是呼出顶栏底栏。这里如果再调用 _toggleHud，
       // 翻页点击会顺带把顶栏底栏呼出来。
       contentWidget = TapAwareSelection(
+        verticalWriting: state.readerSettings.direction.isHorizontal &&
+            state.readerSettings.isVerticalWriting,
+        mirroredColumns: !direction.isRightToLeft,
         key: _selectionKey,
+        // 直排把英文和数字换成了全角，复制时还原。
+        textFilter: state.readerSettings.isVerticalWriting
+            ? restoreHalfWidth
+            : null,
         onTap: state.readerSettings.direction.isHorizontal
             ? () {}
             : () {
@@ -2319,6 +2553,10 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
             ? Listener(
                 behavior: HitTestBehavior.opaque,
                 onPointerDown: (event) {
+                  if (ChapterEndComments.ownsPointer(event.pointer) ||
+                      LinkedRubyText.ownsPointer(event.pointer)) {
+                    return;
+                  }
                   if (_searchHighlight != null) {
                     _clearSearchHighlight();
                     return;
@@ -2384,9 +2622,13 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
                 visible: isHudVisible,
                 likeCount: _likeStates[chapterDetail.chapterId]?.count ??
                     chapterDetail.likeCount,
+                liked: _isLiked(chapterDetail),
                 onLike: () => _toggleLike(context, chapterDetail),
                 onShare: () => _shareChapter(context, chapterDetail),
-                onReward: () => _rewardChapter(context, chapterDetail),
+                // 解析不到收款人，说明这一章没有打赏入口。
+                onReward: chapterDetail.rewardUserId == null
+                    ? null
+                    : () => _rewardChapter(context, chapterDetail),
                 barColor: livePaper.hasBackground
                     ? livePaper.barColor(context)
                     : Theme.of(context).colorScheme.surface,
@@ -2498,6 +2740,52 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     );
   }
 
+  /// 托盘点「开始朗读」：和按顶栏的朗读按钮一样，从当前位置开始。
+  Future<void> _startTtsFromOutside() async {
+    final state = _blocRef?.state;
+    if (!mounted ||
+        state is! ReaderScreenLoadedState ||
+        ReaderTtsService.instance.isActive) {
+      return;
+    }
+    await _toggleTts(context, state);
+  }
+
+  /// 缺少语音包时提醒；返回是否继续朗读。
+  Future<bool> _confirmVoices(
+    BuildContext context,
+    Iterable<String> texts,
+    TtsSettings settings,
+  ) async {
+    final missing = (await findMissingSystemVoices(
+      texts,
+      settings.systemVoiceByLanguage,
+    ))
+        .difference(_acceptedMissingVoices);
+    if (missing.isEmpty) {
+      return true;
+    }
+    if (isDesktop) {
+      // 从托盘开始时窗口可能是隐藏的。
+      await ensureDesktopWindowVisible();
+    }
+    if (!context.mounted) {
+      return false;
+    }
+    switch (await showTtsVoiceMissingDialog(context, missing)) {
+      case TtsVoiceMissingChoice.readAnyway:
+        _acceptedMissingVoices.addAll(missing);
+        return true;
+      case TtsVoiceMissingChoice.appSettings:
+        if (context.mounted) {
+          unawaited(context.push(RoutePath.ttsSettings));
+        }
+        return false;
+      case null:
+        return false;
+    }
+  }
+
   Future<void> _toggleTts(
     BuildContext context,
     ReaderScreenLoadedState state, {
@@ -2509,15 +2797,35 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       await service.stop();
       return;
     }
+    final ttsSettings = await const TtsSettingsStore().load();
+    final ttsSource = ttsSettings.source;
+    if (!context.mounted) return;
+    final missing = [
+      if (SystemLibraries.isMissing(SystemLibrary.mpv)) SystemLibrary.mpv,
+      if (ttsSource == 'system' &&
+          SystemLibraries.isMissing(SystemLibrary.espeak))
+        SystemLibrary.espeak,
+    ];
+    if (missing.isNotEmpty) {
+      if (isDesktop) {
+        await ensureDesktopWindowVisible();
+      }
+      if (!context.mounted) return;
+      await showSystemLibraryDialog(
+        context,
+        missing: missing,
+        installCommand: SystemLibraries.installCommand(missing),
+      );
+      return;
+    }
     final detail = state.chapterDetail;
     if (detail.levelLimited || detail.paymentInfo != null) {
-      '当前章节暂不可朗读'.toast();
+      context.localizations().ttsChapterUnavailable.toast();
       return;
     }
     final preparedContent = _preparedContent(
-      detail.content,
-      indent: state.readerSettings.firstLineIndent,
-      narrow: false,
+      detail,
+      settings: state.readerSettings,
     );
     final pageBoundaries = state.readerSettings.direction.isHorizontal
         ? _horizontalKeys[detail.chapterId]
@@ -2525,8 +2833,17 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
                 ?.ttsPageBoundaries() ??
             const <TtsPageBoundary>[]
         : const <TtsPageBoundary>[];
-    if (ttsSegmentsForContent(preparedContent).isEmpty) {
-      '当前章节没有可朗读内容'.toast();
+    final segments = ttsSegmentsForContent(preparedContent);
+    if (segments.isEmpty) {
+      context.localizations().ttsNoText.toast();
+      return;
+    }
+    if (ttsSource == 'system' &&
+        !await _confirmVoices(
+          context,
+          segments.map((segment) => segment.text),
+          ttsSettings,
+        )) {
       return;
     }
     try {
@@ -2558,9 +2875,8 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     String? query,
   }) async {
     final content = _preparedContent(
-      state.chapterDetail.content,
-      indent: state.readerSettings.firstLineIndent,
-      narrow: false,
+      state.chapterDetail,
+      settings: state.readerSettings,
     );
     // 选中文字后打开搜索时，先结束当前选区。否则关闭搜索面板后正文仍在
     // AbsorbPointer 后面，看起来像页面无法触摸。
@@ -2647,39 +2963,21 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     if (created == null && updated == null) {
       return null;
     }
+    final l = context.localizations();
     final parts = <String>[];
     if (created != null) {
-      parts.add('创建 $created');
+      parts.add(l.readerCreatedAt(created));
     }
     if (updated != null) {
-      parts.add('更新 $updated');
+      parts.add(l.readerUpdatedAt(updated));
     }
     return parts.join('   ');
   }
 
-  /// 点赞 / 打赏都走站内页面：在 WebView 里点一下对应按钮，
-  /// 复用站点自己的登录态和接口。
-  void _openChapterAction(
-    BuildContext context,
-    ChapterDetail detail,
-    String action,
-  ) {
-    final url = 'https://masiro.me/admin/novelReading?cid=${detail.chapterId}';
-    final selector =
-        action == 'like' ? '.do-thumbs-up2' : '.btn-heart';
-    final script = _chapterActionScript(selector, action);
-    context.push(
-      RoutePath.webView,
-      extra: {
-        'url': url,
-        'title': action == 'like' ? '点赞' : '打赏',
-        'script': script,
-        'channel': 'MasiroDiag',
-        'popAfterScript': action == 'like',
-        'recordHistory': false,
-      },
-    );
-  }
+  bool _isLiked(ChapterDetail detail) =>
+      _likeStates[detail.chapterId]?.liked ??
+      (detail.liked ||
+          PreferencesRepository().isChapterLiked(detail.chapterId));
 
   /// 点赞 / 取消点赞。
   ///
@@ -2689,8 +2987,9 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     final chapterId = detail.chapterId;
     final repository = getIt<MasiroRepository>();
     final prefs = PreferencesRepository();
+    final l = context.localizations();
     final known = _likeStates[chapterId];
-    final wasLiked = known?.liked ?? prefs.isChapterLiked(chapterId);
+    final wasLiked = _isLiked(detail);
     final baseCount = known?.count ?? detail.likeCount;
 
     final result = await repository.setChapterThumbUp(
@@ -2704,7 +3003,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
 
     if (!result.ok && !result.alreadyDone) {
       // 真的失败（网络/登录）：本地状态保持不变
-      (result.msg ?? '点赞失败，请检查登录状态或网络').toast();
+      (result.msg ?? context.localizations().readerLikeFailed).toast();
       return;
     }
     if (result.alreadyDone) {
@@ -2720,7 +3019,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
           liked: !wasLiked,
         );
       });
-      (wasLiked ? '已取消点赞' : '已点赞').toast();
+      (wasLiked ? l.readerUnliked : l.readerLiked).toast();
       return;
     }
 
@@ -2734,80 +3033,16 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
         liked: !wasLiked,
       );
     });
-    (wasLiked ? '已取消点赞' : '已点赞').toast();
-  }
-
-  /// 站内操作的注入脚本：记录网络请求、等元素出现后点击、回报结果。
-  String _chapterActionScript(String selector, String action) {
-    return '''
-(function () {
-  try {
-    if (!window.__masiroHooked) {
-      window.__masiroHooked = true;
-      function log(s) { try { MasiroDiag.postMessage(s); } catch (e) {} }
-      var of = window.fetch;
-      if (of) {
-        window.fetch = function (input, init) {
-          try {
-            log('fetch ' + (init && init.method || 'GET') + ' ' +
-                (typeof input === 'string' ? input : (input && input.url)));
-            if (init && init.body) log('fetch-body ' + init.body);
-          } catch (e) {}
-          return of.apply(this, arguments);
-        };
-      }
-      var oo = XMLHttpRequest.prototype.open;
-      XMLHttpRequest.prototype.open = function (method, url) {
-        try { log('xhr ' + method + ' ' + url); } catch (e) {}
-        return oo.apply(this, arguments);
-      };
-      var oh = XMLHttpRequest.prototype.setRequestHeader;
-      XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
-        try { log('xhr-header ' + name + ': ' + value); } catch (e) {}
-        return oh.apply(this, arguments);
-      };
-      var os = XMLHttpRequest.prototype.send;
-      XMLHttpRequest.prototype.send = function (body) {
-        try { if (body) log('xhr-body ' + body); } catch (e) {}
-        return os.apply(this, arguments);
-      };
-      log('hook-installed');
-    }
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries++;
-      var el = document.querySelector('$selector');
-      if (el) {
-        clearInterval(timer);
-        try { MasiroDiag.postMessage('click $action'); } catch (e) {}
-        el.click();
-        setTimeout(function () {
-          try {
-            var n = document.querySelector('#likeShare .thumbs-up span');
-            MasiroDiag.postMessage('after $action count=' +
-                (n ? n.textContent.trim() : '?'));
-          } catch (e) {}
-        }, 3000);
-      } else if (tries > 40) {
-        clearInterval(timer);
-        try { MasiroDiag.postMessage('missing $selector'); } catch (e) {}
-      }
-    }, 500);
-  } catch (e) { try { MasiroDiag.postMessage('error ' + e); } catch (err) {} }
-})();
-''';
+    (wasLiked ? l.readerUnliked : l.readerLiked).toast();
   }
 
   /// 打赏：弹出与网页一致的税率表 + 金额输入，成功后提示站点返回的消息。
-
   Future<void> _rewardChapter(
     BuildContext context,
     ChapterDetail detail,
   ) async {
     final payUser = detail.rewardUserId;
     if (payUser == null) {
-      // 解析不到收款人（站点结构变化）时回退到网页打赏
-      _openChapterAction(context, detail, 'reward');
       return;
     }
     // 用根 navigator 的 context：避免弹窗继承阅读页的纸张主题
@@ -2831,7 +3066,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       return;
     }
     if (result.ok) {
-      (result.msg ?? '打赏成功！').toast();
+      (result.msg ?? context.localizations().rewardSuccess).toast();
     } else {
       (result.msg ?? context.localizations().rewardFailed).toast();
     }
@@ -2867,69 +3102,113 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     if (!context.mounted) {
       return;
     }
-    '已复制链接：$link'.toast();
+    context.localizations().readerLinkCopied(link).toast();
   }
 
   /// 底栏章节名点击后，列出本书全部章节供跳转。
-  void _showChapterList(
+  Future<void> _showChapterList(
     BuildContext context,
     ReaderScreenLoadedState state,
-  ) {
+  ) async {
     // 先取 bloc：Sheet 的 builder context 在 Provider 之上，取不到 ReaderScreenBloc。
     final bloc = context.read<ReaderScreenBloc>();
-    final chapters = state.chapterDetail.volumes
-        .expand((volume) => volume.chapters)
-        .toList();
     final currentId = state.chapterDetail.chapterId;
-    final currentIndex =
-        chapters.indexWhere((chapter) => chapter.id == currentId).clamp(0, 1 << 30);
-    final scrollController = ScrollController(
-      initialScrollOffset: currentIndex > 0 ? currentIndex * 48.0 : 0,
-    );
-    showModalBottomSheet<void>(
+    final chapterId = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheetContext).height * 0.6,
-          child: ListView.builder(
-            controller: scrollController,
-            itemCount: chapters.length,
-            itemBuilder: (itemContext, index) {
-              final chapter = chapters[index];
-              final isCurrent = chapter.id == currentId;
-              return ListTile(
-                dense: true,
-                selected: isCurrent,
-                title: Text(
-                  chapter.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  if (isCurrent) {
-                    return;
-                  }
-                  _lastReadChapterIdForPopResult = chapter.id;
-                  bloc.add(
-                    ReaderScreenChapterNavigated(
-                      chapterId: chapter.id,
-                      startAtBeginning: true,
-                    ),
-                  );
-                },
-              );
-            },
+          child: ChapterListSheet(
+            volumes: state.chapterDetail.volumes,
+            currentChapterId: currentId,
+            // 和详情页的章节列表共用同一个设置。
+            initialReversed: PreferencesRepository()
+                .novelChapterOrderReversed(widget.novelId),
+            onOrderChanged: (reversed) => unawaited(
+              PreferencesRepository()
+                  .setNovelChapterOrderReversed(widget.novelId, reversed),
+            ),
           ),
         ),
+      ),
+    );
+    if (chapterId == null || chapterId == currentId || bloc.isClosed) {
+      return;
+    }
+    _lastReadChapterIdForPopResult = chapterId;
+    bloc.add(
+      ReaderScreenChapterNavigated(
+        chapterId: chapterId,
+        startAtBeginning: true,
       ),
     );
   }
 
   void _toggleHud(BuildContext context) {
     context.read<ReaderScreenBloc>().add(ReaderScreenHudToggled());
+  }
+
+  bool _confirmingExit = false;
+
+  /// 系统返回键：正在阅读时先确认再退出；加载中和错误页直接退出。
+  /// 顶栏的返回按钮不经过这里，直接退出。
+  Future<void> _confirmExit(BuildContext context) async {
+    if (_confirmingExit) {
+      return;
+    }
+    if (_blocRef?.state is ReaderScreenLoadedState) {
+      _confirmingExit = true;
+      final l = context.localizations();
+      // 用根导航的 context，弹窗不带阅读页的纸张主题。
+      final confirmed = await showDialog<bool>(
+        context: Navigator.of(context, rootNavigator: true).overlay?.context ??
+            context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l.readerExitTitle),
+          content: Text(l.readerExitMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l.exit),
+            ),
+          ],
+        ),
+      );
+      _confirmingExit = false;
+      if (confirmed != true || !context.mounted) {
+        return;
+      }
+    }
+    await _backToPrevScreen(context);
+  }
+
+  /// 打开小说详情。从详情页进来的就退回去，否则用详情页替换阅读页，
+  /// 避免两个页面反复叠加。
+  Future<void> _openNovelDetail(BuildContext context) async {
+    if (widget.openedFromNovel) {
+      await _backToPrevScreen(context);
+      return;
+    }
+    if (_historyExiting) {
+      return;
+    }
+    _historyExiting = true;
+    _historyTimer?.cancel();
+    await _writeReadingHistory();
+    _historySignature = '';
+    if (context.mounted) {
+      context.pushReplacement(
+        RoutePath.novel,
+        extra: {'novelId': widget.novelId},
+      );
+    }
   }
 
   Future<void> _backToPrevScreen(BuildContext context) async {
@@ -3034,15 +3313,25 @@ class _VerticalScrubber extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-      child: RotatedBox(
-        // 旋转 90°：进度 0 在顶部，随阅读向下增长（之前 270° 会让它从底部往上走）。
-        quarterTurns: 1,
-        child: ReaderProgressBar(
-          color: foregroundColor,
-          ratio: progress,
-          dotCount: 32,
-          onChanged: onSeek,
-          onChangeEnd: onSeekEnd,
+      child: KeyboardControl(
+        axis: Axis.vertical,
+        onAdjust: (forward) {
+          if (forward ? progress >= 1 : progress <= 0) {
+            return false;
+          }
+          onSeekEnd((progress + (forward ? 0.05 : -0.05)).clamp(0.0, 1.0));
+          return true;
+        },
+        child: RotatedBox(
+          // 旋转 90°：进度 0 在顶部，随阅读向下增长（之前 270° 会让它从底部往上走）。
+          quarterTurns: 1,
+          child: ReaderProgressBar(
+            color: foregroundColor,
+            ratio: progress,
+            dotCount: 32,
+            onChanged: onSeek,
+            onChangeEnd: onSeekEnd,
+          ),
         ),
       ),
     );
@@ -3271,6 +3560,7 @@ class _ChapterSearchSheetState extends State<_ChapterSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = context.localizations();
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -3285,10 +3575,10 @@ class _ChapterSearchSheetState extends State<_ChapterSearchSheet> {
                 controller: _controller,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: '文内搜索',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: localizations.searchInChapter,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 onChanged: _search,
@@ -3300,8 +3590,8 @@ class _ChapterSearchSheetState extends State<_ChapterSearchSheet> {
                   ? Center(
                       child: Text(
                         _controller.text.isEmpty
-                            ? '输入关键词搜索本章'
-                            : '没有找到匹配内容',
+                            ? localizations.searchInChapterHint
+                            : localizations.searchInChapterEmpty,
                       ),
                     )
                   : ListView.separated(
@@ -3357,6 +3647,15 @@ class TapAwareSelection extends StatefulWidget {
   /// 选中状态变化（外层据此拦截返回键）。
   final ValueChanged<bool>? onSelectionChanged;
 
+  /// 复制、搜索、分享之前对选中文字的处理。
+  final String Function(String text)? textFilter;
+
+  /// 正文是直排：手柄的拖动方向要转回来。
+  final bool verticalWriting;
+
+  /// 直排的列从左往右排。
+  final bool mirroredColumns;
+
   const TapAwareSelection({
     super.key,
     required this.child,
@@ -3365,6 +3664,9 @@ class TapAwareSelection extends StatefulWidget {
     this.onSelectionTap,
     this.onWebSearch,
     this.onSelectionChanged,
+    this.textFilter,
+    this.verticalWriting = false,
+    this.mirroredColumns = false,
   });
 
   @override
@@ -3373,7 +3675,8 @@ class TapAwareSelection extends StatefulWidget {
 
 class TapAwareSelectionState extends State<TapAwareSelection> {
   // 固定 key：不再通过重建 SelectionArea 清选区
-  final _selectionKey = UniqueKey();
+  final _selectionKey = GlobalKey<SelectionAreaState>();
+  LongPressGestureRecognizer? _mouseLongPress;
   var _hasSelection = false;
   var _everSelected = false;
   Offset? _downPosition;
@@ -3386,6 +3689,30 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
   /// 当前选中的文字（不依赖剪贴板：鸿蒙上读剪贴板会拿到空值，
   /// 导致文内搜索/网络搜索/分享都变成「没有文字」而直接返回）。
   String _selectedText = '';
+
+  late final _verticalDelegate =
+      VerticalSelectionDelegate(mirrored: widget.mirroredColumns);
+
+  /// 本次按下落在正文上（而不是选取手柄上）。
+  var _contentPointer = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
+  }
+
+  /// 全局路由在正文的 Listener 之后执行，因此能分清按在正文还是手柄上。
+  void _onGlobalPointer(PointerEvent event) {
+    if (event is! PointerDownEvent || !widget.verticalWriting) {
+      return;
+    }
+    if (event.pointer == _contentPointer || !_hasSelection) {
+      _verticalDelegate.endHandleDrag();
+    } else {
+      _verticalDelegate.beginHandleDrag();
+    }
+  }
 
   /// 供外层（系统返回）调用：清掉当前选中。
   void clearSelection() {
@@ -3409,10 +3736,58 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
   }
 
   @override
+  void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
+    _verticalDelegate.dispose();
+    _mouseLongPress?.dispose();
+    super.dispose();
+  }
+
+  /// 鼠标长按选字。SelectableRegion 的长按只认触摸和手写笔，这里给鼠标
+  /// 加一个识别器，直接沿用它自己的长按处理（选词、拖动延伸、弹出菜单）。
+  void _trackMouseLongPress(PointerDownEvent event) {
+    if (event.kind != PointerDeviceKind.mouse ||
+        event.buttons != kPrimaryButton ||
+        _everSelected ||
+        _hasSelection) {
+      return;
+    }
+    final region = _selectionKey.currentState?.selectableRegion;
+    if (region == null) {
+      return;
+    }
+    GestureRecognizerFactory? factory;
+    void visit(Element element) {
+      if (factory != null) {
+        return;
+      }
+      final widget = element.widget;
+      if (widget is RawGestureDetector) {
+        factory = widget.gestures[LongPressGestureRecognizer];
+      }
+      element.visitChildren(visit);
+    }
+
+    region.context.visitChildElements(visit);
+    final longPress = factory;
+    if (longPress == null) {
+      return;
+    }
+    final recognizer = _mouseLongPress ??= LongPressGestureRecognizer(
+      debugOwner: this,
+      supportedDevices: const {PointerDeviceKind.mouse},
+    );
+    longPress.initializer(recognizer);
+    recognizer.addPointer(event);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (event) {
+        _contentPointer = event.pointer;
+        _trackMouseLongPress(event);
         _downPosition = event.position;
         _downTimeStamp = event.timeStamp;
         _selectionDuringPointer = false;
@@ -3453,6 +3828,10 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
           clearSelection();
           return;
         }
+        if (ChapterEndComments.ownsPointer(event.pointer) ||
+            LinkedRubyText.ownsPointer(event.pointer)) {
+          return;
+        }
         widget.onTap();
       },
       child: Stack(
@@ -3462,7 +3841,17 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
           // 「取消选中」和「呼出顶栏/翻页」。
           AbsorbPointer(
             absorbing: _everSelected || _hasSelection,
-            child: SelectionArea(
+            child: Actions(
+              // Ctrl+C 也走 textFilter。
+              actions: widget.textFilter == null
+                  ? const {}
+                  : {
+                      CopySelectionTextIntent:
+                          CallbackAction<CopySelectionTextIntent>(
+                        onInvoke: (_) => _copySelectedText(),
+                      ),
+                    },
+              child: SelectionArea(
         key: _selectionKey,
         contextMenuBuilder: (context, state) =>
             _buildContextMenu(context, state),
@@ -3476,7 +3865,7 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
           final has = text.isNotEmpty;
           if (has) {
             _everSelected = true;
-            _selectedText = text;
+            _selectedText = widget.textFilter?.call(text) ?? text;
             if (_downPosition != null) {
               _selectionDuringPointer = true;
             }
@@ -3486,9 +3875,12 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
             widget.onSelectionChanged?.call(has);
           }
         },
-        child: RepaintBoundary(
-          child: widget.child,
+        child: SelectionContainer(
+          // 始终包一层，切换横排、直排时不会重建正文。
+          delegate: _verticalDelegate..mirrored = widget.mirroredColumns,
+          child: RepaintBoundary(child: widget.child),
         ),
+              ),
             ),
           ),
           if (_everSelected || _hasSelection)
@@ -3504,6 +3896,12 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
         ],
       ),
     );
+  }
+
+  Future<void> _copySelectedText() async {
+    if (_selectedText.isNotEmpty) {
+      await Clipboard.setData(ClipboardData(text: _selectedText));
+    }
   }
 
   /// 选中文字的菜单：复制 / 全选 / 文内搜索（鸿蒙再加系统分享）。
@@ -3527,6 +3925,7 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
 
     // 阅读页的 Theme 被纸张色覆盖过，选中菜单会跟着变成纸色（偏黄）。
     // 这里按应用主题（种子色）重建一层，让菜单恢复成软件主题色。
+    final localizations = context.localizations();
     final base = Theme.of(context);
     final scheme = ColorScheme.fromSeed(
       seedColor: base.colorScheme.primary,
@@ -3545,17 +3944,24 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
       anchors: state.contextMenuAnchors,
       buttonItems: [
         ContextMenuButtonItem(
-          label: '复制',
-          // ignore: deprecated_member_use
-          onPressed: () => state.copySelection(SelectionChangedCause.toolbar),
+          label: localizations.copyText,
+          onPressed: () {
+            if (widget.textFilter != null) {
+              state.hideToolbar();
+              _copySelectedText();
+              return;
+            }
+            // ignore: deprecated_member_use
+            state.copySelection(SelectionChangedCause.toolbar);
+          },
         ),
         ContextMenuButtonItem(
-          label: '全选',
+          label: localizations.selectAll,
           onPressed: () => state.selectAll(SelectionChangedCause.toolbar),
         ),
         if (widget.onSearchSelection != null)
           ContextMenuButtonItem(
-            label: '文内搜索',
+            label: localizations.searchInChapter,
             onPressed: () async {
               state.hideToolbar();
               final text = await selectedText();
@@ -3566,7 +3972,7 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
           ),
         if (widget.onWebSearch != null)
           ContextMenuButtonItem(
-            label: '网络搜索',
+            label: localizations.searchWeb,
             onPressed: () async {
               state.hideToolbar();
               final text = await selectedText();
@@ -3576,14 +3982,13 @@ class TapAwareSelectionState extends State<TapAwareSelection> {
             },
           ),
         ContextMenuButtonItem(
-            label: '分享',
+            label: localizations.share,
             onPressed: () async {
               state.hideToolbar();
-              final text = await selectedText();
-              if (text.isEmpty) {
-                return;
-              }
-              await trySystemShare(text);
+              await shareText(
+                await selectedText(),
+                copiedMessage: localizations.copied,
+              );
             },
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_desktop_notifications/flutter_desktop_notifications.dart';
 import 'package:masiro/misc/app_target.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/tray_icon.dart';
 import 'package:masiro/tts/tts_log.dart';
@@ -38,7 +39,7 @@ class DesktopNotificationService {
   Timer? _syncTimer;
   bool _syncActive = false;
   bool _syncShown = false;
-  String _syncBody = 'WebDAV 同步中';
+  String _syncBody = '';
 
   String? _lastDownloadText;
   int? _lastDownloadPercent;
@@ -123,7 +124,7 @@ class DesktopNotificationService {
     }
     _syncActive = true;
     _syncShown = false;
-    _syncBody = 'WebDAV 同步中';
+    _syncBody = currentLocalizations().desktopSyncing;
     _syncTimer?.cancel();
     _syncTimer = Timer(const Duration(seconds: 2), () {
       if (_syncActive) {
@@ -137,9 +138,9 @@ class DesktopNotificationService {
       return;
     }
     _syncBody = switch (direction) {
-      'upload' => 'WebDAV 同步中：上传',
-      'download' => 'WebDAV 同步中：下载',
-      _ => 'WebDAV 同步中',
+      'upload' => currentLocalizations().desktopSyncUploading,
+      'download' => currentLocalizations().desktopSyncDownloading,
+      _ => currentLocalizations().desktopSyncing,
     };
     if (_syncShown) {
       await _showSyncNow();
@@ -151,7 +152,7 @@ class DesktopNotificationService {
     _syncTimer?.cancel();
     _syncTimer = null;
     _syncShown = false;
-    _syncBody = 'WebDAV 同步中';
+    _syncBody = currentLocalizations().desktopSyncing;
     if (isDesktop && !isOhos) {
       await _cancel(_syncId);
     }
@@ -170,7 +171,7 @@ class DesktopNotificationService {
       await notifier.show(
         NotificationMessage.fromPluginTemplate(
           _syncId,
-          'WebDAV 同步',
+          currentLocalizations().desktopSyncTitle,
           _syncBody,
           launch: AppTarget.syncTasks,
           group: _groupId,
@@ -235,13 +236,13 @@ class DesktopNotificationService {
       await _ensureWindowsTtsCard();
       try {
         await _windowsTtsCardChannel.invokeMethod<void>('show', <String, Object>{
-          'title': title.isEmpty ? '真白萌听书' : title,
+          'title': title.isEmpty ? currentLocalizations().ttsDefaultTitle : title,
           'chapter': chapter,
           'rate': rate,
           'playing': playing,
         });
         await _showWindowsTtsMirror(
-          title: title.isEmpty ? '真白萌听书' : title,
+          title: title.isEmpty ? currentLocalizations().ttsDefaultTitle : title,
           chapter: chapter,
           rate: rate,
           playing: playing,
@@ -263,7 +264,7 @@ class DesktopNotificationService {
       await notifier.show(
         NotificationMessage.fromPluginTemplate(
           _ttsId,
-          title.isEmpty ? '真白萌听书' : title,
+          title.isEmpty ? currentLocalizations().ttsDefaultTitle : title,
           body,
           launch: 'masiro://tts/resume',
           group: _groupId,
@@ -272,19 +273,19 @@ class DesktopNotificationService {
           audio: const NotificationAudio.silent(),
           actions: <NotificationAction>[
             NotificationAction(
-              content: playing ? '暂停' : '播放',
+              content: playing ? currentLocalizations().ttsPause : currentLocalizations().ttsPlay,
               arguments: 'tts:toggle',
             ),
-            const NotificationAction(
-              content: '减速',
+            NotificationAction(
+              content: currentLocalizations().ttsSlower,
               arguments: 'tts:speedDown',
             ),
-            const NotificationAction(
-              content: '加速',
+            NotificationAction(
+              content: currentLocalizations().ttsFaster,
               arguments: 'tts:speedUp',
             ),
-            const NotificationAction(
-              content: '停止',
+            NotificationAction(
+              content: currentLocalizations().ttsStop,
               arguments: 'tts:stop',
             ),
           ],
@@ -331,7 +332,7 @@ class DesktopNotificationService {
       await notifier.show(
         NotificationMessage.fromPluginTemplate(
           _downloadId,
-          '离线下载',
+          currentLocalizations().desktopDownloadTitle,
           text,
           launch: AppTarget.downloads,
           group: _groupId,
@@ -367,7 +368,7 @@ class DesktopNotificationService {
     final notifier = _notifier;
     if (notifier == null) return;
     final rateText = '${rate.toStringAsFixed(1)}×';
-    final stateText = playing ? '播放中' : '已暂停';
+    final stateText = playing ? currentLocalizations().ttsPlaying : currentLocalizations().ttsPaused;
     final body = chapter.isEmpty
         ? '$rateText · $stateText'
         : '$chapter · $rateText · $stateText';

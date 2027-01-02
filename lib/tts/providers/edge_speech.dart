@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:masiro/misc/current_localizations.dart';
+
 import '../core/reader_language_segments.dart';
 import '../core/reader_speech_session.dart';
 import '../core/reader_tts_core.dart';
@@ -184,11 +186,11 @@ class EdgeSpeechClient {
 
   static ({String path, Uint8List audio}) binaryAudio(List<int> data) {
     if (data.length < 2) {
-      throw const EdgeSpeechException('在线语音返回了不完整的数据');
+      throw EdgeSpeechException(currentLocalizations().ttsErrorOnlineData);
     }
     final length = (data[0] << 8) | data[1];
     if (length <= 0 || length + 2 > data.length) {
-      throw const EdgeSpeechException('在线语音数据头无效');
+      throw EdgeSpeechException(currentLocalizations().ttsErrorOnlineData);
     }
     final header = utf8.decode(data.sublist(2, length + 2));
     final path =
@@ -215,7 +217,7 @@ class EdgeSpeechClient {
         }
       }
     }
-    throw lastError ?? const EdgeSpeechException('在线语音加载失败');
+    throw lastError ?? EdgeSpeechException(currentLocalizations().ttsErrorOnlineLoad);
   }
 
   Future<Uint8List> _synthesizeOnce(
@@ -225,7 +227,7 @@ class EdgeSpeechClient {
   }) async {
     final spoken = text.trim();
     if (spoken.isEmpty) {
-      throw const EdgeSpeechException('这一段没有可朗读的文本');
+      throw EdgeSpeechException(currentLocalizations().ttsErrorNoText);
     }
     final client = HttpClient()
       ..userAgent = null
@@ -269,11 +271,11 @@ class EdgeSpeechClient {
         if (event is List<int>) {
           final frame = binaryAudio(event);
           if (frame.path != 'audio') {
-            throw const EdgeSpeechException('在线语音返回了未知的数据类型');
+            throw EdgeSpeechException(currentLocalizations().ttsErrorOnlineData);
           }
           audio.add(frame.audio);
           if (audio.length > 8 * 1024 * 1024) {
-            throw const EdgeSpeechException('单段语音超过缓存上限');
+            throw EdgeSpeechException(currentLocalizations().ttsErrorTooLong);
           }
         } else if (event is String &&
             RegExp(r'(?:^|\r\n)Path:turn.end(?:\r\n|$)').hasMatch(event)) {
@@ -282,13 +284,13 @@ class EdgeSpeechClient {
         }
       }
       if (!ended || audio.length < 100) {
-        throw const EdgeSpeechException('在线音源没有读完这一段，请检查网络后重试');
+        throw EdgeSpeechException(currentLocalizations().ttsErrorOnlineCut);
       }
       return audio.takeBytes();
     } on EdgeSpeechException {
       rethrow;
     } catch (_) {
-      throw const EdgeSpeechException('在线音源连接失败，请检查网络后重试');
+      throw EdgeSpeechException(currentLocalizations().ttsErrorOnlineConnect);
     } finally {
       client.close(force: true);
       try {

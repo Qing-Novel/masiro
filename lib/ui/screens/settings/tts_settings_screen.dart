@@ -3,6 +3,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:masiro/l10n/app_localizations.dart';
+import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/system_library.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/tts/providers/edge_speech.dart';
 import 'package:masiro/tts/providers/tts_synthesizers.dart';
@@ -10,6 +13,8 @@ import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_custom_config.dart';
 import 'package:masiro/tts/tts_platform.dart';
 import 'package:masiro/tts/tts_settings_store.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
+import 'package:masiro/ui/widgets/system_library_dialog.dart';
 
 const _ttsSwitchLoadingTag = 'masiro-tts-switch-loading';
 
@@ -23,12 +28,22 @@ class TtsSettingsScreen extends StatefulWidget {
 class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
   static const _store = TtsSettingsStore();
   static const _languages = <String>['chinese', 'japanese', 'korean', 'other'];
-  static const _languageLabels = <String, String>{
-    'chinese': '中文',
-    'japanese': '日文',
-    'korean': '韩文',
-    'other': '英文 / 其他',
-  };
+
+  AppLocalizations get _l => context.localizations();
+
+  String _languageLabel(String language) => switch (language) {
+        'chinese' => _l.ttsLangChinese,
+        'japanese' => _l.ttsLangJapanese,
+        'korean' => _l.ttsLangKorean,
+        _ => _l.ttsLangOther,
+      };
+
+  String _edgeVoiceLabel(EdgeVoice voice) {
+    final name = voice.label.split(' · ').first;
+    final gender =
+        voice.label.endsWith('女声') ? _l.ttsVoiceFemale : _l.ttsVoiceMale;
+    return '$name · $gender';
+  }
 
   TtsSettings? _settings;
   List<SystemTtsVoiceOption> _systemVoices = const [];
@@ -220,10 +235,10 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('听书与 TTS'),
+        title: Text(_l.ttsTitle),
       ),
       body: settings == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
@@ -251,28 +266,28 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('语音来源', style: Theme.of(context).textTheme.titleMedium),
+            Text(_l.ttsSource, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             SegmentedButton<String>(
               showSelectedIcon: false,
               expandedInsets: EdgeInsets.zero,
               segments: [
-                const ButtonSegment(
+                ButtonSegment(
                   value: 'online',
                   label: Text(
-                    '在线自然音',
+                    _l.ttsSourceOnline,
                     maxLines: 1,
                     softWrap: false,
                   ),
                 ),
                 if (isTtsSystemSupported)
-                  const ButtonSegment(
+                  ButtonSegment(
                     value: 'system',
-                    label: Text('系统引擎', maxLines: 1, softWrap: false),
+                    label: Text(_l.ttsSourceSystem, maxLines: 1, softWrap: false),
                   ),
-                const ButtonSegment(
+                ButtonSegment(
                   value: 'custom',
-                  label: Text('自定义', maxLines: 1, softWrap: false),
+                  label: Text(_l.ttsSourceCustom, maxLines: 1, softWrap: false),
                 ),
               ],
               selected: {settings.source},
@@ -284,9 +299,9 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
             const SizedBox(height: 10),
             Text(
               switch (settings.source) {
-                'system' => '使用本机系统 TTS，正文不发送到在线语音服务；需要设备安装对应语音包。',
-                'custom' => '使用你填写的 SSML 语音服务。服务地址、音色、密钥等信息会随 WebDAV 和完整备份同步。',
-                _ => '免密钥在线自然音，中日韩自动切换音色。正文会发送到在线语音服务；没有网络时会失败。',
+                'system' => _l.ttsSourceSystemHint,
+                'custom' => _l.ttsSourceCustomHint,
+                _ => _l.ttsSourceOnlineHint,
               },
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -299,11 +314,11 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
   Widget _readerExitCard(TtsSettings settings) {
     return Card(
       child: SwitchListTile(
-        title: const Text('退出阅读页后继续播放'),
+        title: Text(_l.ttsKeepPlaying),
         subtitle: Text(
           settings.playAfterLeavingReader
-              ? '退出阅读页后继续听书，悬浮条隐藏，可用系统媒体通知控制。'
-              : '退出阅读页时停止听书。',
+              ? _l.ttsKeepPlayingOn
+              : _l.ttsKeepPlayingOff,
         ),
         value: settings.playAfterLeavingReader,
         onChanged: (value) => _update(
@@ -324,7 +339,7 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '朗读语速',
+                    _l.ttsRate,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -365,9 +380,9 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('在线音色', style: Theme.of(context).textTheme.titleMedium),
+            Text(_l.ttsOnlineVoices, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
-            const Text('每行对应正文语言；默认会按语言自动选择。'),
+            Text(_l.ttsOnlineVoicesHint),
             const SizedBox(height: 12),
             for (final language in _languages) ...[
               _edgeVoiceField(settings, language),
@@ -388,14 +403,14 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
     return DropdownButtonFormField<String>(
       value: value.isEmpty ? null : value,
       decoration: InputDecoration(
-        labelText: _languageLabels[language],
+        labelText: _languageLabel(language),
         border: const OutlineInputBorder(),
       ),
       items: [
         for (final voice in voices)
           DropdownMenuItem(
             value: voice.id,
-            child: Text(voice.label),
+            child: Text(_edgeVoiceLabel(voice)),
           ),
       ],
       onChanged: (selected) {
@@ -419,17 +434,20 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('系统引擎', style: Theme.of(context).textTheme.titleMedium),
+            Text(_l.ttsSourceSystem, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             if (_systemEngines.isNotEmpty)
               DropdownButtonFormField<String>(
-                value: engineValue.isEmpty ? null : engineValue,
-                decoration: const InputDecoration(
-                  labelText: '语音引擎',
-                  border: OutlineInputBorder(),
+                value: engineValue,
+                decoration: InputDecoration(
+                  labelText: _l.ttsEngine,
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('系统默认')),
+                  DropdownMenuItem(
+                    value: '',
+                    child: Text(_l.readerFontSystem),
+                  ),
                   for (final engine in _systemEngines)
                     DropdownMenuItem(
                       value: engine.package,
@@ -442,9 +460,11 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
               ),
             const SizedBox(height: 8),
             if (_loadingSystem)
-              const LinearProgressIndicator()
+              const AppLinearLoadingIndicator()
             else if (_systemVoices.isEmpty)
-              const Text('没有读取到系统语音列表，将使用系统默认语音。')
+              SystemLibraries.isMissing(SystemLibrary.espeak)
+                  ? _missingEspeak()
+                  : Text(_l.ttsNoVoiceList)
             else
               for (final language in _languages) ...[
                 _systemVoiceField(settings, language),
@@ -456,6 +476,27 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
     );
   }
 
+  /// Linux 没装 espeak 时系统语音不能用：直接给出安装方法。
+  Widget _missingEspeak() {
+    const missing = [SystemLibrary.espeak];
+    final l = context.localizations();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.systemLibraryEspeak),
+        TextButton.icon(
+          onPressed: () => showSystemLibraryDialog(
+            context,
+            missing: missing,
+            installCommand: SystemLibraries.installCommand(missing),
+          ),
+          icon: const Icon(Icons.download_outlined),
+          label: Text(l.systemLibraryShowInstall),
+        ),
+      ],
+    );
+  }
+
   Widget _systemVoiceField(TtsSettings settings, String language) {
     final voices = _voicesForLanguage(language);
     final selectedName = settings.systemVoiceByLanguage[language] ?? '';
@@ -463,13 +504,14 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         ? selectedName
         : '';
     return DropdownButtonFormField<String>(
-      value: value.isEmpty ? null : value,
+      // 传 null 会在选回「自动」后变成空白，要传列表里的 ''。
+      value: value,
       decoration: InputDecoration(
-        labelText: _languageLabels[language],
+        labelText: _languageLabel(language),
         border: const OutlineInputBorder(),
       ),
       items: [
-        const DropdownMenuItem(value: '', child: Text('自动')),
+        DropdownMenuItem(value: '', child: Text(_l.ttsVoiceAuto)),
         for (final voice in voices)
           DropdownMenuItem(value: voice.name, child: Text(voice.label)),
       ],
@@ -505,47 +547,44 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('自定义 SSML 语音', style: Theme.of(context).textTheme.titleMedium),
+            Text(_l.ttsCustomTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            const Text(
-              '以下所有字段（包括服务地址、密钥、音色）都会保存在本机设置中，'
-              '并进入 WebDAV 同步和完整备份。',
-            ),
+            Text(_l.ttsCustomHint),
             const SizedBox(height: 12),
             TextFormField(
               controller: _endpointController,
-              decoration: const InputDecoration(
-                labelText: '服务地址（HTTPS）',
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomEndpoint,
                 hintText: 'https://.../cognitiveservices/v1',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => _updateCustom(custom.copyWith(endpoint: value)),
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _customVoiceController,
-              decoration: const InputDecoration(
-                labelText: '音色 ID',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomVoiceId,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => _updateCustom(custom.copyWith(voiceId: value)),
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _customLocaleController,
-              decoration: const InputDecoration(
-                labelText: '语言 / Locale',
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomLocale,
                 hintText: 'zh-CN',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => _updateCustom(custom.copyWith(locale: value)),
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _customDisplayNameController,
-              decoration: const InputDecoration(
-                labelText: '显示名称',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomName,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) =>
                   _updateCustom(custom.copyWith(displayName: value)),
@@ -553,20 +592,20 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
             const SizedBox(height: 10),
             DropdownButtonFormField<TtsCustomAuthMode>(
               value: custom.authMode,
-              decoration: const InputDecoration(
-                labelText: '认证方式',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomAuth,
+                border: const OutlineInputBorder(),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: TtsCustomAuthMode.none,
-                  child: Text('无认证'),
+                  child: Text(_l.ttsCustomAuthNone),
                 ),
                 DropdownMenuItem(
                   value: TtsCustomAuthMode.azureKey,
-                  child: Text('Azure 语音密钥（Ocp-Apim-Subscription-Key）'),
+                  child: Text(_l.ttsCustomAuthAzure),
                 ),
-                DropdownMenuItem(
+                const DropdownMenuItem(
                   value: TtsCustomAuthMode.bearer,
                   child: Text('Bearer Token'),
                 ),
@@ -580,9 +619,9 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
             TextFormField(
               controller: _customCredentialController,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: '访问密钥',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomKey,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) =>
                   _updateCustom(custom.copyWith(credential: value)),
@@ -590,17 +629,17 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
             const SizedBox(height: 10),
             TextFormField(
               controller: _customFormatController,
-              decoration: const InputDecoration(
-                labelText: '音频格式',
+              decoration: InputDecoration(
+                labelText: _l.ttsCustomFormat,
                 hintText: 'audio-24khz-48kbitrate-mono-mp3',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) =>
                   _updateCustom(custom.copyWith(audioFormat: value)),
             ),
             const SizedBox(height: 8),
             Text(
-              '当前状态：${custom.isConfigured ? '已配置，可从当前章节开始朗读' : '未配置完成'}',
+              custom.isConfigured ? _l.ttsCustomReady : _l.ttsCustomIncomplete,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -629,14 +668,14 @@ class _TtsSwitchLoadingPill extends StatelessWidget {
               const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(
+                child: AppLoadingIndicator(
                   strokeWidth: 2,
                   color: Colors.white,
                 ),
               ),
               const SizedBox(width: 10),
               Text(
-                '正在加载语音…',
+                context.localizations().ttsLoadingVoice,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
                     ),

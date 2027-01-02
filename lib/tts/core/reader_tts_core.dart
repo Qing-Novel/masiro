@@ -97,7 +97,11 @@ bool _isClosingPunctuation(int unit) =>
     unit == 0x0027; // '
 
 bool _isSpeakableUnit(int unit) {
-  if (unit <= 0x20 || unit == 0x3000 || (unit >= 0x7f && unit <= 0x9f)) {
+  // 0xa0 是 &nbsp;，站点常用它当空行；0xfeff 是零宽空格。
+  if (unit <= 0x20 ||
+      unit == 0x3000 ||
+      unit == 0xfeff ||
+      (unit >= 0x7f && unit <= 0xa0)) {
     return false;
   }
   return true;
@@ -109,8 +113,10 @@ bool _containsSpeech(String text, int from, int to) {
     if ((unit >= 0x30 && unit <= 0x39) ||
         (unit >= 0x41 && unit <= 0x5a) ||
         (unit >= 0x61 && unit <= 0x7a) ||
-        unit >= 0x80) {
-      if (!((unit >= 0x2000 && unit <= 0x206f) ||
+        unit >= 0xc0) {
+      // 0xc0 以下的非 ASCII 只有空白和「·」这类符号，单独成段时合成不出声音。
+      if (!(unit == 0xfeff ||
+          (unit >= 0x2000 && unit <= 0x206f) ||
           (unit >= 0x3000 && unit <= 0x303f) ||
           (unit >= 0xff00 && unit <= 0xff65))) {
         return true;

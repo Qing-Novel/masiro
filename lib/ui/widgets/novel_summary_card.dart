@@ -93,6 +93,9 @@ class NovelSummaryCard extends StatelessWidget {
                           width: coverWidth,
                           height: coverHeight,
                           fit: BoxFit.cover,
+                          decodeWidth: (coverWidth *
+                                  MediaQuery.devicePixelRatioOf(context))
+                              .ceil(),
                         ),
                 ),
               ),
@@ -129,7 +132,7 @@ class NovelSummaryCard extends StatelessWidget {
                     if (updatedAt != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        updatedAt!.isEmpty ? '暂无更新' : updatedAt!,
+                        updatedAt!.isEmpty ? context.localizations().noUpdates : updatedAt!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall,

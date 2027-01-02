@@ -190,7 +190,7 @@ check_contains(
     "只有首页触发连按两次退出",
 )
 check_contains(
-    "lib/data/repository/user_repository.dart",
+    "lib/data/network/account_http_client.dart",
     "User-Agent",
     "自动签到请求带 User-Agent（避免 403）",
 )
@@ -283,6 +283,11 @@ check_contains(
 print("== 3.1 稳定性约束（破坏性场景） ==")
 check_contains(
     "lib/data/repository/user_repository.dart",
+    "createAccountDio",
+    "签到使用按账号的网络客户端",
+)
+check_contains(
+    "lib/data/network/account_http_client.dart",
     "connectTimeout",
     "签到请求有连接超时（弱网不无限等待）",
 )
@@ -470,6 +475,22 @@ for release_workflow in [
         "MASIRO_DEBUG_TOOLS",
         f"{release_workflow} 不得给 release 包注入调试工具",
     )
+
+print("== 无 WebView 版 ==")
+sys.path.insert(0, os.path.join(ROOT, "tool"))
+sys.dont_write_bytecode = True
+from prepare_no_webview import COPY, OVERLAY, uncovered_webview_files  # noqa: E402
+
+uncovered = uncovered_webview_files()
+if uncovered:
+    bad(
+        "引用 WebView 的文件都有无 WebView 替代",
+        f"{', '.join(uncovered)} 需要在 tool/prepare_no_webview.py 里处理",
+    )
+else:
+    ok("引用 WebView 的文件都有无 WebView 替代")
+for template in COPY:
+    check_file_exists(f"{OVERLAY.relative_to(ROOT)}/{template}", f"模板存在：{template}")
 
 print("== 5. 版本一致性 ==")
 pubspec = read("pubspec.yaml")

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/router.dart';
 
@@ -23,9 +24,9 @@ class DownloadedNovelScreen extends StatelessWidget {
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
-              title: const Text('已下载'),
+              title: Text(context.localizations().chapterDownloaded),
             ),
-            body: const Center(child: Text('没有找到下载记录')),
+            body: Center(child: Text(context.localizations().downloadNotFound)),
           );
         }
         return Scaffold(
@@ -41,7 +42,7 @@ class DownloadedNovelScreen extends StatelessWidget {
             ),
           ),
           body: task.chapterIds.isEmpty
-              ? const Center(child: Text('还没有下载章节'))
+              ? Center(child: Text(context.localizations().downloadNoChapters))
               : ListView.builder(
                   itemCount: task.chapterIds.length,
                   itemBuilder: (context, index) {
@@ -50,7 +51,7 @@ class DownloadedNovelScreen extends StatelessWidget {
                         task.completedChapterIds.contains(chapterId);
                     final includeImages = task.chapterModes[chapterId] ?? false;
                     final title =
-                        task.chapterTitles[chapterId] ?? '章节 $chapterId';
+                        task.chapterTitles[chapterId] ?? context.localizations().chapterFallback(chapterId);
                     return ListTile(
                       leading: Icon(
                         completed
@@ -64,8 +65,8 @@ class DownloadedNovelScreen extends StatelessWidget {
                       ),
                       subtitle: Text(
                         completed
-                            ? (includeImages ? '文字+图' : '仅文字')
-                            : '未下载',
+                            ? (includeImages ? context.localizations().downloadTextAndImages : context.localizations().downloadTextOnly)
+                            : context.localizations().downloadNotDownloaded,
                       ),
                       onTap: completed
                           ? () => context.push(

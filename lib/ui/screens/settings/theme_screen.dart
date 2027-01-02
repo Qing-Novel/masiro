@@ -111,14 +111,14 @@ class _UiFontCardState extends State<_UiFontCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ListTile(
-            leading: Icon(Icons.text_fields_rounded),
-            title: Text('界面字体'),
+          ListTile(
+            leading: const Icon(Icons.text_fields_rounded),
+            title: Text(context.localizations().uiFont),
           ),
-          for (final entry in const {
-            'system': '系统默认',
-            'reader': '使用阅读自定义字体',
-            'custom': '导入的界面字体',
+          for (final entry in {
+            'system': context.localizations().readerFontSystem,
+            'reader': context.localizations().uiFontUseReader,
+            'custom': context.localizations().uiFontImported,
           }.entries)
             RadioListTile<String>(
               dense: true,
@@ -127,7 +127,7 @@ class _UiFontCardState extends State<_UiFontCard> {
               groupValue: _family,
               title: Text(entry.value),
               subtitle: entry.key == 'reader' && !supports
-                  ? const Text('（还没有导入阅读字体）')
+                  ? Text(context.localizations().uiFontNoReaderFont)
                   : null,
               // ignore: deprecated_member_use
               onChanged: (value) {
@@ -139,14 +139,14 @@ class _UiFontCardState extends State<_UiFontCard> {
           ListTile(
             dense: true,
             leading: const Icon(Icons.file_open_outlined),
-            title: const Text('导入界面字体文件（.ttf / .otf）'),
+            title: Text(context.localizations().uiFontImport),
             onTap: _import,
           ),
           if (_prefs.uiFontFilePath != null)
             ListTile(
               dense: true,
               leading: const Icon(Icons.delete_outline),
-              title: const Text('删除已导入的界面字体'),
+              title: Text(context.localizations().uiFontRemove),
               onTap: _remove,
             ),
           const SizedBox(height: 8),

@@ -6,12 +6,16 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
+import 'package:masiro/misc/current_localizations.dart';
+import 'package:masiro/misc/system_library.dart';
 import 'package:masiro/tts/core/reader_language_segments.dart';
 import 'package:masiro/tts/core/reader_speech_session.dart';
 import 'package:masiro/tts/core/reader_tts_core.dart';
 import 'package:masiro/tts/providers/edge_speech.dart';
+import 'package:masiro/tts/providers/linux_speech.dart';
 import 'package:masiro/tts/tts_custom_config.dart';
 import 'package:masiro/tts/tts_log.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TtsSynthesisException implements Exception {
   const TtsSynthesisException(this.message);
@@ -24,10 +28,14 @@ class SystemTtsVoiceOption {
   const SystemTtsVoiceOption({
     required this.name,
     required this.locale,
+    this.installed = true,
   });
 
   final String name;
   final String locale;
+
+  /// Android 会列出还没下载的语音。
+  final bool installed;
 
   String get label => '$name ($locale)';
 }
@@ -110,6 +118,9 @@ class SystemTtsBridge {
             result.add(SystemTtsVoiceOption(
               name: name.trim(),
               locale: locale.trim(),
+              installed: !'${item['features'] ?? ''}'
+                  .split('\t')
+                  .contains('notInstalled'),
             ));
           }
         }
@@ -121,6 +132,19 @@ class SystemTtsBridge {
       return result;
     } catch (_) {
       return const [];
+    }
+  }
+
+  /// 打开系统的文字转语音设置，用来安装语音包。
+  static Future<void> openSystemSettings() async {
+    try {
+      if (Platform.isAndroid) {
+        await _engineChannel.invokeMethod<void>('openTtsSettings');
+      } else if (Platform.isWindows) {
+        await launchUrl(Uri.parse('ms-settings:speech'));
+      }
+    } catch (error) {
+      TtsLog.e('open system tts settings failed', error: error);
     }
   }
 
@@ -271,15 +295,15 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
           TtsLog.i('system-tts synth ok attempt=${attempt + 1} bytes=${await ready.length()}');
           return ready;
         }
-        lastError = const TtsSynthesisException('系统语音合成没有生成有效的音频文件');
+        lastError = TtsSynthesisException(currentLocalizations().ttsErrorSystemNoAudio);
         TtsLog.e('system-tts attempt=${attempt + 1} invalid/missing file');
       } on PlatformException catch (error) {
         lastError = TtsSynthesisException(
-          '系统语音合成失败：${error.message ?? error.code}',
+          currentLocalizations().ttsErrorSystem(error.message ?? error.code),
         );
         TtsLog.e('system-tts attempt=${attempt + 1} platform error', error: error);
       } catch (error) {
-        lastError = TtsSynthesisException('系统语音合成失败：$error');
+        lastError = TtsSynthesisException(currentLocalizations().ttsErrorSystem(error));
         TtsLog.e('system-tts attempt=${attempt + 1} failed', error: error);
       }
       if (attempt < 2) {
@@ -288,7 +312,7 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
     }
     throw lastError is TtsSynthesisException
         ? lastError
-        : TtsSynthesisException('系统语音合成失败：$lastError');
+        : TtsSynthesisException(currentLocalizations().ttsErrorSystem('$lastError'));
   }
 
   Future<File> _synthesizeLinux(
@@ -298,11 +322,10 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
   ) async {
     final exe = await _linuxTtsExecutable();
     if (exe == null) {
-      throw const TtsSynthesisException(
-        'Linux 系统语音合成需要安装 espeak-ng 或 espeak',
+      throw TtsSynthesisException(
+        currentLocalizations().ttsErrorNeedEspeak,
       );
     }
-    final selectedVoice = _selectedSystemVoice(text, config);
     final file = File(cachePath);
     await file.parent.create(recursive: true);
     if (await file.exists()) {
@@ -316,8 +339,14 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
       '-s',
       '${(175 * config.rate.clamp(0.5, 3.0)).round().clamp(80, 450)}',
     ];
-    if (selectedVoice.isNotEmpty) args.addAll(<String>['-v', selectedVoice]);
-    args.add(text);
+    args.addAll(
+      linuxSpeechArguments(
+        text,
+        voiceByLanguage: _stringMap(config.options['voiceByLanguage']),
+        // 旧版 espeak 没有 cmn 这个名字。
+        chineseVoice: exe == 'espeak' ? 'zh' : 'cmn',
+      ),
+    );
     final result = await Process.run(
       exe,
       args,
@@ -326,7 +355,7 @@ class SystemTtsSynthesizer implements SpeechAudioSynthesizer {
     ).timeout(const Duration(seconds: 20));
     if (result.exitCode != 0 || !await file.exists() || await file.length() <= 44) {
       throw TtsSynthesisException(
-        'Linux 系统语音合成失败：${result.stderr.toString().trim()}',
+        currentLocalizations().ttsErrorSystem(result.stderr.toString().trim()),
       );
     }
     return file;
@@ -370,7 +399,7 @@ $voiceArg
     ).timeout(const Duration(seconds: 30));
     if (result.exitCode != 0 || !await file.exists() || await file.length() <= 44) {
       throw TtsSynthesisException(
-        'Windows 系统语音合成失败：${result.stderr.toString().trim()}',
+        currentLocalizations().ttsErrorSystem(result.stderr.toString().trim()),
       );
     }
     return file;
@@ -498,14 +527,14 @@ $voiceArg
       await tts.synthesizeToFile(text, cachePath, true);
     } on PlatformException catch (error) {
       throw TtsSynthesisException(
-        '系统语音合成失败：${error.message ?? error.code}',
+        currentLocalizations().ttsErrorSystem(error.message ?? error.code),
       );
     } catch (error) {
-      throw TtsSynthesisException('系统语音合成失败：$error');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorSystem(error));
     }
     final file = File(cachePath);
     if (!await file.exists() || await file.length() == 0) {
-      throw const TtsSynthesisException('系统语音合成没有生成音频文件');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorSystemNoAudio);
     }
     return file;
   }
@@ -513,18 +542,8 @@ $voiceArg
 
 Future<String?> _linuxTtsExecutable() async {
   for (final name in <String>['espeak-ng', 'espeak']) {
-    try {
-      final result = await Process.run(
-        'which',
-        <String>[name],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
-      ).timeout(const Duration(seconds: 3));
-      if (result.exitCode == 0 && result.stdout.toString().trim().isNotEmpty) {
-        return result.stdout.toString().trim();
-      }
-    } catch (_) {
-      // 尝试下一个可执行文件。
+    if (hasExecutable(name)) {
+      return name;
     }
   }
   return null;
@@ -548,7 +567,14 @@ Future<List<SystemTtsVoiceOption>> _linuxSystemTtsVoices() async {
       if (parts.length < 3) continue;
       final language = parts[1].trim();
       if (language.isEmpty) continue;
-      voices.add(SystemTtsVoiceOption(name: language, locale: language));
+      // 同一语言可能列出多种读法，这里只能按语言代码选，不重复列出。
+      if (voices.any((voice) => voice.name == language)) continue;
+      voices.add(
+        SystemTtsVoiceOption(
+          name: language,
+          locale: linuxVoiceLocale(language),
+        ),
+      );
     }
     voices.sort((a, b) => a.name.compareTo(b.name));
     return voices;
@@ -588,13 +614,13 @@ class CustomTtsSynthesizer implements SpeechAudioSynthesizer {
         uri.scheme.toLowerCase() != 'https' ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty) {
-      throw const TtsSynthesisException('自定义 TTS 地址必须是 HTTPS 地址');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorCustomHttps);
     }
     if (voice.isEmpty || locale.isEmpty) {
-      throw const TtsSynthesisException('自定义 TTS 需要填写音色和语言');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorCustomVoice);
     }
     if (config.authMode != TtsCustomAuthMode.none && apiKey.isEmpty) {
-      throw const TtsSynthesisException('自定义 TTS 需要填写访问密钥');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorCustomKey);
     }
     final ratePercent = ((speechConfig.rate.clamp(0.5, 3.0) - 1.0) * 100).round();
     final rateValue = '${ratePercent >= 0 ? '+' : ''}$ratePercent%';
@@ -625,16 +651,16 @@ class CustomTtsSynthesizer implements SpeechAudioSynthesizer {
           .timeout(const Duration(seconds: 30));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw TtsSynthesisException(
-          '自定义语音服务返回 HTTP ${response.statusCode}',
+          currentLocalizations().ttsErrorCustomHttp(response.statusCode),
         );
       }
       final contentType =
           response.headers['content-type']?.toLowerCase() ?? '';
       if (!contentType.startsWith('audio/')) {
-        throw const TtsSynthesisException('自定义语音服务没有返回音频');
+        throw TtsSynthesisException(currentLocalizations().ttsErrorCustomNoAudio);
       }
       if (response.bodyBytes.isEmpty) {
-        throw const TtsSynthesisException('自定义语音服务返回了空音频');
+        throw TtsSynthesisException(currentLocalizations().ttsErrorCustomNoAudio);
       }
       final file = File(cachePath);
       await file.parent.create(recursive: true);
@@ -643,9 +669,9 @@ class CustomTtsSynthesizer implements SpeechAudioSynthesizer {
     } on TtsSynthesisException {
       rethrow;
     } on TimeoutException {
-      throw const TtsSynthesisException('自定义语音服务请求超时');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorCustomTimeout);
     } catch (error) {
-      throw TtsSynthesisException('自定义语音服务请求失败：$error');
+      throw TtsSynthesisException(currentLocalizations().ttsErrorCustomFailed(error));
     }
   }
 }

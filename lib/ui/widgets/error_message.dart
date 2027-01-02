@@ -23,9 +23,25 @@ class ErrorMessage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: SelectionArea(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (failure?.type == FailureType.server) ...[
+                  // 图片随应用打包，站点完全连不上时也能显示。
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/icon/icon.png',
+                      width: 96,
+                      height: 96,
+                      cacheWidth: 288,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                Text(text, textAlign: TextAlign.center),
+              ],
             ),
           ),
         ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/router.dart';
 
 /// 设置页里的「屏蔽列表」入口。
@@ -41,8 +42,8 @@ class _BlockedNovelsCardState extends State<BlockedNovelsCard> {
       clipBehavior: Clip.hardEdge,
       child: ListTile(
         leading: const Icon(Icons.block_rounded),
-        title: const Text('屏蔽列表'),
-        subtitle: Text('已屏蔽 ${_store.entries.length} 本小说'),
+        title: Text(context.localizations().blockList),
+        subtitle: Text(context.localizations().blockListCount(_store.entries.length)),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => context.push(RoutePath.blockedNovels),
       ),

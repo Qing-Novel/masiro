@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -37,10 +38,14 @@ import 'package:masiro/ui/screens/novel/download_chapter_sheet.dart';
 import 'package:masiro/ui/screens/novel/expandable_brief.dart';
 import 'package:masiro/ui/screens/novel/novel_header.dart';
 import 'package:masiro/ui/screens/novel/volume_list.dart';
+import 'package:masiro/ui/widgets/cached_content_notice.dart';
 import 'package:masiro/ui/widgets/detail_cover_background.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/refreshable_error_view.dart';
 import 'package:masiro/ui/widgets/share_icon_button.dart';
+
+/// 作品信息与简介共用宽度的下限。
+const double _minDetailWidth = 600;
 
 class NovelScreen extends StatefulWidget {
   final int novelId;
@@ -122,25 +127,11 @@ class _NovelScreenState extends State<NovelScreen> {
     );
   }
 
-  List<Volume> _displayVolumes(List<Volume> volumes) {
-    if (!_chapterOrderReversed) {
-      return volumes;
-    }
-    return [
-      for (final volume in volumes.reversed)
-        Volume(
-          id: volume.id,
-          title: volume.title,
-          chapters: volume.chapters.reversed.toList(),
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!_blacklistReady) {
       return const Material(
-        child: SafeArea(child: Center(child: CircularProgressIndicator())),
+        child: SafeArea(child: Center(child: AppLoadingIndicator())),
       );
     }
     if (NovelBlacklistStore.instance.contains(widget.novelId)) {
@@ -154,9 +145,11 @@ class _NovelScreenState extends State<NovelScreen> {
           builder: (context, state) {
             switch (state) {
               case NovelScreenInitialState():
-                return const SafeArea(child: Center(child: AppLoadingIndicator()));
+                return _buildPlainScreen(
+                  const Center(child: AppLoadingIndicator()),
+                );
               case NovelScreenErrorState():
-                return SafeArea(child: buildErrorScreen(context, state));
+                return _buildPlainScreen(buildErrorScreen(context, state));
               case NovelScreenLoadedState():
                 return buildLoadedScreen(context, state);
             }
@@ -166,11 +159,19 @@ class _NovelScreenState extends State<NovelScreen> {
     );
   }
 
+  /// 加载中/失败页：桌面端没有系统返回键，用顶栏提供返回按钮。
+  Widget _buildPlainScreen(Widget body) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(top: false, child: body),
+    );
+  }
+
   Widget _buildBlockedScreen() {
     final entry = NovelBlacklistStore.instance.entryFor(widget.novelId);
     final title = entry?.title ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('已屏蔽')),
+      appBar: AppBar(title: Text(context.localizations().blocked)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -180,12 +181,12 @@ class _NovelScreenState extends State<NovelScreen> {
               const Icon(Icons.block_rounded, size: 56),
               const SizedBox(height: 16),
               Text(
-                title.isEmpty ? '这本小说已被屏蔽' : '《$title》已被屏蔽',
+                title.isEmpty ? context.localizations().blockedThisNovel : context.localizations().blockedNovelTitle(title),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              const Text('取消屏蔽后可重新查看。'),
+              Text(context.localizations().blockedHint),
               const SizedBox(height: 20),
               FilledButton.tonal(
                 onPressed: () {
@@ -197,7 +198,7 @@ class _NovelScreenState extends State<NovelScreen> {
                     }),
                   );
                 },
-                child: const Text('取消屏蔽'),
+                child: Text(context.localizations().unblock),
               ),
             ],
           ),
@@ -240,6 +241,14 @@ class _NovelScreenState extends State<NovelScreen> {
         novelDetail,
         topExtensionEnabled,
       ),
+      bottomNavigationBar: state.refreshFailure == null
+          ? null
+          : CachedContentNotice(
+              failure: state.refreshFailure!,
+              savedAt: state.savedAt,
+              onRetry: () =>
+                  context.read<NovelScreenBloc>().add(NovelScreenRefreshed()),
+            ),
       body: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
@@ -315,7 +324,7 @@ class _NovelScreenState extends State<NovelScreen> {
       title: Text(localizations.detail),
       actions: [
         IconButton(
-          tooltip: '下载',
+          tooltip: context.localizations().download,
           onPressed: () => _openDownloadDialog(context, novelDetail),
           icon: const Icon(Icons.download_rounded),
         ),
@@ -383,10 +392,10 @@ class _NovelScreenState extends State<NovelScreen> {
       if (!context.mounted) {
         return;
       }
-      (started ? '已加入下载' : '这些章节已经下载').toast();
+      (started ? context.localizations().downloadAdded : context.localizations().downloadAlreadyDone).toast();
     } catch (_) {
       if (context.mounted) {
-        '加入下载失败'.toast();
+        context.localizations().downloadAddFailed.toast();
       }
     }
   }
@@ -408,7 +417,7 @@ class _NovelScreenState extends State<NovelScreen> {
     if (!context.mounted) {
       return;
     }
-    '已复制链接：$link'.toast();
+    context.localizations().readerLinkCopied(link).toast();
   }
 
   /// 记录到本地打开记录（只在本页首次加载完成时写一次）。
@@ -437,8 +446,8 @@ class _NovelScreenState extends State<NovelScreen> {
     }
   }
 
-  /// 上次读到的章节标题（找不到就返回 null）。
-  String? _lastReadChapterTitle(NovelDetail detail) {
+  /// 上次读到的章节标题与已读比例（找不到就返回 null）。
+  String? _lastReadChapterTitle(NovelDetail detail, double? progress) {
     final targetId = detail.lastReadChapterId;
     if (targetId <= 0) {
       return null;
@@ -446,7 +455,9 @@ class _NovelScreenState extends State<NovelScreen> {
     for (final volume in detail.volumes) {
       for (final chapter in volume.chapters) {
         if (chapter.id == targetId) {
-          return chapter.title;
+          return progress == null
+              ? chapter.title
+              : '${chapter.title} · ${(progress.clamp(0, 1) * 100).round()}%';
         }
       }
     }
@@ -538,7 +549,10 @@ class _NovelScreenState extends State<NovelScreen> {
                   child: SizedBox(
                     width: sharedWidth,
                     child: VolumeList(
-                      volumes: _displayVolumes(volumes),
+                      volumes: orderedVolumes(
+                        volumes,
+                        reversed: _chapterOrderReversed,
+                      ),
                       lastReadChapterId: lastReadChapterId,
                       reversed: _chapterOrderReversed,
                       onToggleOrder: _toggleChapterOrder,
@@ -602,7 +616,10 @@ class _NovelScreenState extends State<NovelScreen> {
     double contentWidth,
   ) {
     final briefWidth = _measureBriefWidth(context, brief, contentWidth);
-    return briefWidth > 0 ? briefWidth : contentWidth;
+    // 简介很短时不能把上面的作品信息也挤窄。
+    return briefWidth > 0
+        ? math.max(briefWidth, math.min(contentWidth, _minDetailWidth))
+        : contentWidth;
   }
 
   double _measureBriefWidth(
@@ -642,6 +659,9 @@ class _NovelScreenState extends State<NovelScreen> {
     required double contentWidth,
     required double sharedWidth,
   }) {
+    final state = context.read<NovelScreenBloc>().state;
+    final chapterProgress =
+        state is NovelScreenLoadedState ? state.chapterProgress : null;
     final header = novelDetail.header;
     _measureHeader();
     final centeringLeft = coverBackground
@@ -665,8 +685,10 @@ class _NovelScreenState extends State<NovelScreen> {
               width: sharedWidth,
               child: NovelHeader(
                 key: _novelHeaderKey,
+                novelId: widget.novelId,
                 header: header,
-                lastReadChapterTitle: _lastReadChapterTitle(novelDetail),
+                lastReadChapterTitle: 
+                    _lastReadChapterTitle(novelDetail, chapterProgress),
                 onCoverBackground: coverBackground,
               ),
             ),
@@ -811,9 +833,17 @@ class _NovelScreenState extends State<NovelScreen> {
         'chapterId': chapterId,
         'novelTitle': novelTitle,
         'coverUrl': coverUrl,
+        'fromNovel': true,
       },
     );
     bloc.add(NovelScreenChapterRead(chapterId: lastReadChapterId ?? chapterId));
+    if (mounted) {
+      // 阅读页的目录里也能切换顺序。
+      setState(() {
+        _chapterOrderReversed =
+            PreferencesRepository().novelChapterOrderReversed(widget.novelId);
+      });
+    }
   }
 
   void _backToPrevScreen(BuildContext context) {

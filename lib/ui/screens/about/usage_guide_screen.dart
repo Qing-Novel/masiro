@@ -1,4 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:masiro/misc/context.dart';
+import 'package:masiro/ui/screens/about/usage_guide_translations.dart';
+
+/// 各语言的使用说明（标题、条目），顺序与简体原文一致。
+List<(String, List<String>)> usageGuideSections(Locale locale) {
+  if (locale.languageCode != 'zh') {
+    return usageGuideEnglish;
+  }
+  if (locale.scriptCode == 'Hant') {
+    return usageGuideTraditional;
+  }
+  return [
+    for (final section in UsageGuideScreen._sections)
+      (section.title, section.bullets),
+  ];
+}
 
 /// 关于页里的软件使用说明。按功能分区，全部内容随应用离线提供。
 class UsageGuideScreen extends StatelessWidget {
@@ -130,6 +146,16 @@ class UsageGuideScreen extends StatelessWidget {
       ],
     ),
     _GuideSection(
+      icon: Icons.keyboard_outlined,
+      title: '键盘操作',
+      bullets: <String>[
+        '方向键移动焦点或滚动页面，Enter / 空格点击，菜单键或 Shift+F10 相当于长按。',
+        'PageUp / PageDown 翻屏，Home / End 到顶部和底部，F5 刷新，Esc 或 Alt+← 返回。',
+        'F6 在导航列表与内容之间切换，Ctrl+1～4 直接切到首页、论坛、收藏、更多。',
+        '阅读页：方向键翻页，Enter 或空格呼出顶栏和底栏，Esc 收起。',
+      ],
+    ),
+    _GuideSection(
       icon: Icons.download_outlined,
       title: '离线下载',
       bullets: <String>[
@@ -240,7 +266,7 @@ class UsageGuideScreen extends StatelessWidget {
         '收藏排序、收藏筛选、主题等本机设置都从同一个设置入口维护。',
         '详情页显示：外观中可开启封面背景（默认开启）、封面背景延伸到状态栏和顶栏。',
         '版本更新弹窗：数据与维护中可重置“更新内容弹窗”状态；重置后当前版本不补弹，下个新版本首次打开时重新显示。',
-        '缓存清理：图片缓存、背景图片、离线小说缓存；图片缓存分“其他图片缓存”和“头像缓存”，可单独清理。',
+        '缓存清理：图片缓存、背景图片、读过自动保存的章节；手动下载的小说不算缓存，在下载管理里删除；图片缓存分“其他图片缓存”和“头像缓存”，可单独清理。',
         '图片缓存可开启自动清理（6 小时到 30 天可选）；头像缓存默认不受自动清理影响。',
         '关于：版本号、项目主页、站点主页、更新日志、开源许可、使用说明和检查更新；检查更新支持 GitHub 下载与软件内下载。',
       ],
@@ -273,40 +299,37 @@ class UsageGuideScreen extends StatelessWidget {
     ),
   ];
 
-  String _title(BuildContext context) {
-    final language = Localizations.localeOf(context).languageCode;
-    return language == 'zh' ? '使用说明' : 'User Guide';
-  }
 
   @override
   Widget build(BuildContext context) {
+    final sections = usageGuideSections(Localizations.localeOf(context));
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(_title(context)),
+        title: Text(context.localizations().usageGuide),
       ),
       body: SafeArea(
         child: ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          itemCount: _sections.length,
+          itemCount: sections.length,
           itemBuilder: (context, index) {
-            final section = _sections[index];
+            final (title, bullets) = sections[index];
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               clipBehavior: Clip.antiAlias,
               child: ExpansionTile(
-                leading: Icon(section.icon),
-                title: Text(section.title),
+                leading: Icon(_sections[index].icon),
+                title: Text(title),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final bullet in section.bullets)
+                        for (final bullet in bullets)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Row(

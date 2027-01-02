@@ -34,11 +34,7 @@ class ProfileCard extends StatelessWidget {
         child: Column(
           children: [
             Tooltip(
-              message: Localizations.localeOf(context)
-                      .languageCode
-                      .startsWith('zh')
-                  ? '个人主页'
-                  : 'Profile',
+              message: context.localizations().profile,
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onAvatarTap,

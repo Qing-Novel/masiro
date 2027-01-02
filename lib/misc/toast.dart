@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
 
 extension StringToast on String {
@@ -117,9 +118,9 @@ class _UndoToast extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
-                      '撤销',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    child: Text(
+                      currentLocalizations().undo,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],

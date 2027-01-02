@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 /// 更新日志：直接读 GitHub Releases（版本号 / 发布日期 / 说明）。
@@ -56,14 +57,13 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(zh ? '更新日志' : 'Changelog'),
+        title: Text(context.localizations().changelog),
       ),
       body: SafeArea(
         child: FutureBuilder<List<_Release>>(
@@ -77,7 +77,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    zh ? '获取更新日志失败，请检查网络' : 'Failed to load changelog',
+                    context.localizations().failedToLoadChangelog,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -85,7 +85,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
             }
             final releases = snapshot.data!;
             if (releases.isEmpty) {
-              return Center(child: Text(zh ? '暂无更新日志' : 'No changelog yet'));
+              return Center(child: Text(context.localizations().noChangelogYet));
             }
             return ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -107,7 +107,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
                       width: double.infinity,
                       child: SelectableText(
                         r.notes.isEmpty
-                            ? (zh ? '（无说明）' : '(no notes)')
+                            ? context.localizations().noNotes
                             : r.notes,
                       ),
                     ),

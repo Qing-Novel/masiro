@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart' as ja;
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../tts_log.dart';
@@ -13,31 +14,31 @@ import '../core/reader_speech_session.dart'
 
 ReaderAudioHandler? activeReaderAudioHandler;
 
-const MediaControl _ttsPlayControl = MediaControl(
-  androidIcon: 'drawable/tts_control_play',
-  label: '播放',
-  action: MediaAction.play,
-);
-const MediaControl _ttsPauseControl = MediaControl(
-  androidIcon: 'drawable/tts_control_pause',
-  label: '暂停',
-  action: MediaAction.pause,
-);
-const MediaControl _ttsPreviousControl = MediaControl(
-  androidIcon: 'drawable/tts_control_previous',
-  label: '上一段',
-  action: MediaAction.skipToPrevious,
-);
-const MediaControl _ttsNextControl = MediaControl(
-  androidIcon: 'drawable/tts_control_next',
-  label: '下一段',
-  action: MediaAction.skipToNext,
-);
-const MediaControl _ttsStopControl = MediaControl(
-  androidIcon: 'drawable/tts_control_stop',
-  label: '停止',
-  action: MediaAction.stop,
-);
+MediaControl get _ttsPlayControl => MediaControl(
+      androidIcon: 'drawable/tts_control_play',
+      label: currentLocalizations().ttsPlay,
+      action: MediaAction.play,
+    );
+MediaControl get _ttsPauseControl => MediaControl(
+      androidIcon: 'drawable/tts_control_pause',
+      label: currentLocalizations().ttsPause,
+      action: MediaAction.pause,
+    );
+MediaControl get _ttsPreviousControl => MediaControl(
+      androidIcon: 'drawable/tts_control_previous',
+      label: currentLocalizations().ttsPreviousSegment,
+      action: MediaAction.skipToPrevious,
+    );
+MediaControl get _ttsNextControl => MediaControl(
+      androidIcon: 'drawable/tts_control_next',
+      label: currentLocalizations().ttsNextSegment,
+      action: MediaAction.skipToNext,
+    );
+MediaControl get _ttsStopControl => MediaControl(
+      androidIcon: 'drawable/tts_control_stop',
+      label: currentLocalizations().ttsStop,
+      action: MediaAction.stop,
+    );
 
 class TtsMediaCallbacks {
   const TtsMediaCallbacks({
@@ -114,7 +115,7 @@ class ReaderAudioHandler extends BaseAudioHandler
   File? _previewFile;
   bool _completionSent = false;
   int? _lastIndex;
-  String _title = 'Masiro 听书';
+  String _title = currentLocalizations().ttsDefaultTitle;
   String? _author;
   Uri? _artUri;
   String? _segment;

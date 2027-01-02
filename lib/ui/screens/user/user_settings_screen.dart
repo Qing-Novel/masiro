@@ -12,17 +12,8 @@ import 'package:masiro/misc/sign_in_notifier.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/screens/user/avatar_crop_screen.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
+import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
-
-bool _isChinese(BuildContext context) =>
-    Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 /// 个人设置。站点设置页只有头像可改，用户名和名称只读展示。
 class UserSettingsScreen extends StatefulWidget {
@@ -118,11 +109,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
         setState(() {
           _saving = false;
           _error = upload.msg ??
-              _localized(
-                context,
-                zh: '头像上传失败，请重试',
-                en: 'Could not upload the avatar. Please try again.',
-              );
+              context.localizations().avatarUploadFailed;
         });
         return;
       }
@@ -138,11 +125,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
         setState(() {
           _saving = false;
           _error = update.msg ??
-              _localized(
-                context,
-                zh: '头像保存失败，请重试',
-                en: 'Could not save the avatar. Please try again.',
-              );
+              context.localizations().avatarSaveFailed;
         });
         return;
       }
@@ -191,26 +174,29 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
               cacheKind: ImageCacheKind.avatar,
             ),
           );
-    return GestureDetector(
-      onTap: _saving ? null : _pickAvatar,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          preview,
-          Positioned(
-            right: -2,
-            bottom: -2,
-            child: CircleAvatar(
-              radius: 20,
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              child: Icon(
-                Icons.photo_camera_outlined,
-                color: Theme.of(context).colorScheme.onPrimary,
-                size: 20,
+    return KeyboardControl(
+      onActivate: _saving ? null : _pickAvatar,
+      child: GestureDetector(
+        onTap: _saving ? null : _pickAvatar,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            preview,
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: CircleAvatar(
+                radius: 20,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                child: Icon(
+                  Icons.photo_camera_outlined,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  size: 20,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -245,7 +231,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(_localized(context, zh: '个人设置', en: 'Profile settings')),
+        title: Text(context.localizations().profileSettings),
       ),
       body: SafeArea(
         child: _loading
@@ -262,7 +248,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                           FilledButton(
                             onPressed: _load,
                             child: Text(
-                              _localized(context, zh: '重试', en: 'Retry'),
+                              context.localizations().webDavRetry,
                             ),
                           ),
                         ],
@@ -273,12 +259,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                     children: [
                       Text(
-                        _localized(
-                          context,
-                          zh: '用户名和名称由站点控制，App 目前只能修改头像。',
-                          en:
-                              'Username and name are managed by the site. The app can currently only change your avatar.',
-                        ),
+                        context.localizations().profileNameHint,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 20),
@@ -291,11 +272,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                               onPressed: _saving ? null : _pickAvatar,
                               icon: const Icon(Icons.edit_outlined),
                               label: Text(
-                                _localized(
-                                  context,
-                                  zh: '更换头像',
-                                  en: 'Change avatar',
-                                ),
+                                context.localizations().changeAvatar,
                               ),
                             ),
                           ],
@@ -303,13 +280,13 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       ),
                       const SizedBox(height: 16),
                       _readOnlyField(
-                        label: _localized(context, zh: '用户名', en: 'Username'),
+                        label: context.localizations().webDavUsername,
                         value: settings.username,
                         icon: Icons.person_outline_rounded,
                       ),
                       const SizedBox(height: 14),
                       _readOnlyField(
-                        label: _localized(context, zh: '名称', en: 'Name'),
+                        label: context.localizations().name,
                         value: settings.name,
                         icon: Icons.badge_outlined,
                       ),
@@ -335,18 +312,14 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                             : const Icon(Icons.check_rounded),
                         label: Text(
                           _saving
-                              ? _localized(context, zh: '保存中…', en: 'Saving…')
-                              : _localized(context, zh: '提交', en: 'Submit'),
+                              ? context.localizations().saving
+                              : context.localizations().submit,
                         ),
                       ),
                       if (_avatar == null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          _localized(
-                            context,
-                            zh: '先选择并裁剪新头像，再点击提交。',
-                            en: 'Pick and crop a new avatar before submitting.',
-                          ),
+                          context.localizations().avatarPickFirst,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),

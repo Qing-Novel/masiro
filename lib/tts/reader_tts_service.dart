@@ -13,6 +13,7 @@ import 'package:masiro/data/repository/model/read_position.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/chapter.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/render.dart';
@@ -257,7 +258,7 @@ class ReaderTtsService extends ChangeNotifier {
     int? initialPageIndex,
   }) async {
     if (!isSupported) {
-      throw const ReaderTtsException('当前平台暂不支持听书');
+      throw ReaderTtsException(currentLocalizations().ttsUnsupported);
     }
     if (_session != null) {
       await stop();
@@ -268,11 +269,11 @@ class ReaderTtsService extends ChangeNotifier {
             pageBoundaries: pageBoundaries,
           )
         : ttsSegmentsForContent(
-            content,
+            applyVolumeTitle(chapterDetail, content),
             pageBoundaries: pageBoundaries,
           );
     if (segments.isEmpty) {
-      throw const ReaderTtsException('当前章节没有可朗读内容');
+      throw ReaderTtsException(currentLocalizations().ttsNoText);
     }
     final settings = await _store.load();
     _playAfterLeavingReader = settings.playAfterLeavingReader;
@@ -852,6 +853,8 @@ class ReaderTtsService extends ChangeNotifier {
             fileExtension: 'wav',
             options: <String, Object?>{
               'engine': settings.systemEngine,
+              // 选音方式变了，不能再用以前念错的缓存。
+              if (Platform.isLinux) 'linuxVoices': 2,
               'voiceByLanguage': Map<String, String>.unmodifiable(
                 settings.systemVoiceByLanguage,
               ),
@@ -865,7 +868,7 @@ class ReaderTtsService extends ChangeNotifier {
       case 'custom':
         final custom = settings.custom;
         if (!custom.isConfigured) {
-          throw const ReaderTtsException('请先配置自定义 TTS 的服务地址、音色和语言');
+          throw ReaderTtsException(currentLocalizations().ttsErrorCustomSetup);
         }
         return _ResolvedReaderTts(
           config: SpeechSynthesisConfig(

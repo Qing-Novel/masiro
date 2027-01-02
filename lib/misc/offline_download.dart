@@ -14,11 +14,13 @@ import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
 import 'package:masiro/data/repository/model/novel_detail.dart';
 import 'package:masiro/data/repository/model/volume.dart';
+import 'package:masiro/data/repository/novel_detail_cache.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/url.dart';
@@ -196,7 +198,7 @@ class OfflineNovelMeta {
         'novelId': novelId,
         'title': title,
         'coverUrl': coverUrl,
-        'volumes': volumes.map(_volumeToJson).toList(),
+        'volumes': volumes.map((volume) => volume.toCacheJson()).toList(),
       };
 
   static OfflineNovelMeta? fromJson(Map<String, dynamic> json) {
@@ -205,12 +207,12 @@ class OfflineNovelMeta {
     if (rawVolumes is List) {
       for (final raw in rawVolumes) {
         if (raw is Map<String, dynamic>) {
-          final volume = _volumeFromJson(raw);
+          final volume = Volume.fromCacheJson(raw);
           if (volume != null) {
             volumes.add(volume);
           }
         } else if (raw is Map) {
-          final volume = _volumeFromJson(Map<String, dynamic>.from(raw));
+          final volume = Volume.fromCacheJson(Map<String, dynamic>.from(raw));
           if (volume != null) {
             volumes.add(volume);
           }
@@ -792,8 +794,8 @@ class OfflineDownloadManager extends ChangeNotifier
       return '';
     }
     return active.length == 1
-        ? '正在下载《${active.first.title}》'
-        : '正在下载 ${active.length} 本小说';
+        ? currentLocalizations().downloadNotificationOne(active.first.title)
+        : currentLocalizations().downloadNotificationMany(active.length);
   }
 
   ({int completed, int total}) _downloadCardCounts(
@@ -1000,6 +1002,8 @@ class OfflineDownloadManager extends ChangeNotifier
     );
 
     await _writeMeta(novelId, novel);
+    // 连同详情一起保存，离线时也能打开详情页。
+    await getIt<MasiroRepository>().saveNovelDetailLocally(novelId, novel);
 
     final allDone = task.chapterIds.isNotEmpty &&
         task.completedChapterIds.length == task.chapterIds.length;
@@ -1072,6 +1076,7 @@ class OfflineDownloadManager extends ChangeNotifier
       final saved = await readChapter(novelId, chapterId);
       if (saved != null &&
           saved.textContent == detail.textContent &&
+          listEquals(_linksOf(saved), _linksOf(detail)) &&
           saved.updatedAt == detail.updatedAt) {
         return;
       }
@@ -1250,7 +1255,82 @@ class OfflineDownloadManager extends ChangeNotifier
     }
   }
 
-  /// 缓存清理页使用：清掉所有下载和任务状态。
+  /// 占用空间：阅读时自动存下的（可当缓存清理）和手动下载的分开算。
+  Future<({int autoSaved, int downloaded})> storageUsage() async {
+    await ensureLoaded();
+    var autoSaved = 0;
+    var downloaded = 0;
+    for (final task in List.of(_tasks)) {
+      final dir = await _novelDir(task.novelId, create: false);
+      if (!await dir.exists()) {
+        continue;
+      }
+      final onlyAuto = _onlyAutoSaved(task);
+      await for (final entity
+          in dir.list(recursive: true, followLinks: false)) {
+        if (entity is! File) {
+          continue;
+        }
+        final int size;
+        try {
+          size = await entity.length();
+        } on FileSystemException {
+          // 统计途中被删掉的文件不算。
+          continue;
+        }
+        // 正文是 `<章节>.json`，图片是 `<章节>_<序号>.*`。
+        final chapterId =
+            int.tryParse(p.basename(entity.path).split(RegExp('[._]')).first);
+        if (onlyAuto || task.autoChapterIds.contains(chapterId)) {
+          autoSaved += size;
+        } else {
+          downloaded += size;
+        }
+      }
+    }
+    return (autoSaved: autoSaved, downloaded: downloaded);
+  }
+
+  bool _onlyAutoSaved(OfflineDownloadTask task) =>
+      task.chapterIds.every(task.autoChapterIds.contains);
+
+  /// 缓存清理页使用：只清掉阅读时自动存下的章节，手动下载的保留。
+  Future<void> clearAutoSaved() {
+    // 和自动保存排队，避免边存边删。
+    final clear = _readSaveQueue.then((_) => _clearAutoSaved());
+    _readSaveQueue = clear.catchError((Object error) {
+      _logger?.w('offline auto clear failed: $error');
+    });
+    return clear;
+  }
+
+  Future<void> _clearAutoSaved() async {
+    await ensureLoaded();
+    for (final task in List.of(_tasks)) {
+      if (_onlyAutoSaved(task)) {
+        await deleteTask(task.novelId);
+        continue;
+      }
+      for (final chapterId in Set.of(task.autoChapterIds)) {
+        // 清理途中用户可能手动选了这一章。
+        if (!task.autoChapterIds.remove(chapterId)) {
+          continue;
+        }
+        task.chapterIds.remove(chapterId);
+        task.completedChapterIds.remove(chapterId);
+        task.chapterModes.remove(chapterId);
+        task.chapterTitles.remove(chapterId);
+        await _deleteChapterFiles(task.novelId, chapterId);
+      }
+    }
+    await _saveTasks();
+    await NovelDetailCacheStore.instance.clear(
+      keepIds: {for (final task in _tasks) task.novelId},
+    );
+    notifyListeners();
+  }
+
+  /// 清掉所有下载和任务状态，包括手动下载的。
   Future<void> clearAll() async {
     await ensureLoaded();
     for (final task in _tasks) {
@@ -1268,6 +1348,11 @@ class OfflineDownloadManager extends ChangeNotifier
       }
     } catch (error) {
       _logger?.w('offline clear failed: $error');
+    }
+    try {
+      await NovelDetailCacheStore.instance.clear();
+    } catch (error) {
+      _logger?.w('novel detail cache clear failed: $error');
     }
     notifyListeners();
   }
@@ -1288,6 +1373,7 @@ class OfflineDownloadManager extends ChangeNotifier
           task.error = null;
           await _saveTasks();
           notifyListeners();
+          unawaited(_ensureNovelDetailSaved(task.novelId));
           break;
         }
         try {
@@ -1371,6 +1457,41 @@ class OfflineDownloadManager extends ChangeNotifier
         unawaited(_runTask(task));
       }
     }
+  }
+
+  /// 旧版本下载的小说没有存过详情，下载完成时补一份。
+  Future<void> _ensureNovelDetailSaved(int novelId) async {
+    try {
+      if (!await NovelDetailCacheStore.instance.exists(novelId)) {
+        // 取详情时会自动存到本机。
+        await getIt<MasiroRepository>().getNovelDetail(novelId);
+      }
+    } catch (error) {
+      _logger?.w('offline novel detail save failed: $error');
+    }
+  }
+
+  /// 没有详情缓存时，用离线目录里的书名、封面和卷结构拼一份。
+  Future<NovelDetail?> readNovelDetail(int novelId) async {
+    final meta = await readMeta(novelId);
+    if (meta == null || meta.volumes.isEmpty) {
+      return null;
+    }
+    return NovelDetail(
+      header: NovelDetailHeader(
+        title: meta.title,
+        author: '',
+        translators: const [],
+        status: '',
+        originalBook: '',
+        brief: '',
+        isFavorite: false,
+        csrfToken: '',
+        coverImg: meta.coverUrl,
+      ),
+      volumes: meta.volumes,
+      lastReadChapterId: 0,
+    );
   }
 
   /// 所有下载任务共用一条串行链，保证任何时刻只请求一章。
@@ -1562,6 +1683,11 @@ class OfflineDownloadManager extends ChangeNotifier
   }
 }
 
+List<TextLink> _linksOf(ChapterDetail detail) => [
+      for (final element in detail.content.elements)
+        if (element is TextContent) ...element.links,
+    ];
+
 String _absoluteImageUrl(String src) {
   if (src.startsWith('http://') || src.startsWith('https://')) {
     return src;
@@ -1586,70 +1712,6 @@ String _imageExtension(String url) {
   final extension = p.extension(path).toLowerCase();
   const allowed = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'};
   return allowed.contains(extension) ? extension : '.jpg';
-}
-
-Map<String, dynamic> _volumeToJson(Volume volume) => {
-      'id': volume.id,
-      'title': volume.title,
-      'chapters': [
-        for (final chapter in volume.chapters)
-          {
-            'id': chapter.id,
-            'novelId': chapter.novelId,
-            'volumeId': chapter.volumeId,
-            'title': chapter.title,
-            'limitLv': chapter.limitLv,
-            'cost': chapter.cost,
-            'createdTime': chapter.createdTime.toIso8601String(),
-            'updatedTime': chapter.updatedTime.toIso8601String(),
-          },
-      ],
-    };
-
-Volume? _volumeFromJson(Map<String, dynamic> json) {
-  final chapters = <Chapter>[];
-  final rawChapters = json['chapters'];
-  if (rawChapters is List) {
-    for (final raw in rawChapters) {
-      if (raw is! Map) {
-        continue;
-      }
-      final map = Map<String, dynamic>.from(raw);
-      final id = _intValue(map['id']);
-      if (id == null) {
-        continue;
-      }
-      DateTime parseDate(Object? value) {
-        if (value is String) {
-          return DateTime.tryParse(value) ??
-              DateTime.fromMillisecondsSinceEpoch(0);
-        }
-        return DateTime.fromMillisecondsSinceEpoch(0);
-      }
-
-      chapters.add(
-        Chapter(
-          id: id,
-          novelId: _intValue(map['novelId']) ?? 0,
-          volumeId: _intValue(map['volumeId']) ?? 0,
-          title: '${map['title'] ?? ''}',
-          limitLv: _intValue(map['limitLv']) ?? 0,
-          cost: _intValue(map['cost']) ?? 0,
-          createdTime: parseDate(map['createdTime']),
-          updatedTime: parseDate(map['updatedTime']),
-        ),
-      );
-    }
-  }
-  final id = _intValue(json['id']);
-  if (id == null) {
-    return null;
-  }
-  return Volume(
-    id: id,
-    title: '${json['title'] ?? ''}',
-    chapters: chapters,
-  );
 }
 
 int? _intValue(Object? value) {
@@ -1747,6 +1809,11 @@ Map<String, dynamic> _elementToJson(ChapterContentElement element) {
               'note': note.note,
             },
         ],
+        if (element.links.isNotEmpty)
+          'links': [
+            for (final link in element.links)
+              {'start': link.start, 'end': link.end, 'url': link.url},
+          ],
       },
     HeadingContent() => {
         'type': 'heading',
@@ -1786,6 +1853,15 @@ ChapterContentElement? _elementFromJson(
       return TextContent(
         text: '${json['text'] ?? ''}',
         notes: notes,
+        links: [
+          if (json['links'] case final List<dynamic> rawLinks)
+            for (final raw in rawLinks.whereType<Map<dynamic, dynamic>>())
+              TextLink(
+                start: _intValue(raw['start']) ?? 0,
+                end: _intValue(raw['end']) ?? 0,
+                url: '${raw['url'] ?? ''}',
+              ),
+        ],
       );
     case 'heading':
       return HeadingContent(
