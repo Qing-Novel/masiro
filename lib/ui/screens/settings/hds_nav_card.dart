@@ -35,7 +35,7 @@ class _HdsNavCardState extends State<HdsNavCard> {
               ? '使用鸿蒙原生悬浮页签栏与沉浸光感\n需鸿蒙 6.1.0 以上（API 23+），修改后重启应用生效'
               : 'Use the native floating HarmonyOS tab bar with immersive light\nRequires HarmonyOS 6.1.0+ (API 23+); restart to apply',
         ),
-        value: HdsNavService.instance.enabled,
+        value: HdsNavService.instance.configuredEnabled,
         onChanged: _toggle,
       ),
     );

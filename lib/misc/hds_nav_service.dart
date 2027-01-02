@@ -15,6 +15,8 @@ class HdsNavService {
 
   bool supported = false;
   bool enabled = false;
+  bool configuredEnabled = true;
+  double systemBottomInset = 0;
   bool _visible = false;
   bool hostVisible = false;
   int _routeDepth = 0;
@@ -57,13 +59,22 @@ class HdsNavService {
     }
     supported = probe;
     final prefs = await SharedPreferences.getInstance();
-    enabled = supported && (prefs.getBool(preferenceKey) ?? true);
+    configuredEnabled = prefs.getBool(preferenceKey) ?? true;
+    enabled = supported && configuredEnabled;
     try {
       await _channel.invokeMethod<void>('setEnabled', {
         'enabled': enabled,
       });
     } catch (_) {}
     await _applyVisibility();
+  }
+
+  void setSystemBottomInset(double value) {
+    if (systemBottomInset == value) return;
+    systemBottomInset = value;
+    if (_visible) {
+      bottomOverlayInset = systemBottomInset + 64;
+    }
   }
 
   void setHostVisible(bool value) {
@@ -84,7 +95,7 @@ class HdsNavService {
     final visible = supported && enabled && hostVisible && _routeDepth == 0;
     if (_visible == visible) return;
     _visible = visible;
-    bottomOverlayInset = visible ? 112 : 0;
+    bottomOverlayInset = visible ? (systemBottomInset + 64) : 0;
     try {
       await _channel.invokeMethod<void>('setVisible', {'visible': visible});
     } catch (_) {}
@@ -127,6 +138,7 @@ class HdsNavService {
     if (!isOhos || !supported) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(preferenceKey, value);
-    enabled = value;
+    // 只改配置值，不改本次运行实际底栏；重启后才切换 HDS/默认底栏。
+    configuredEnabled = value;
   }
 }

@@ -83,6 +83,7 @@ struct Index {
         }
         .width('100%')
         .height('100%')
+        .scrollable(false)
         .hitTestBehavior(HitTestMode.Transparent)
         .barOverlap(true)
         .barPosition(BarPosition.End)

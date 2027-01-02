@@ -2,6 +2,7 @@ import { avSession as avSessionManager } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
 
 const TAG = 'MasiroTtsAvSession';
 
@@ -27,11 +28,39 @@ export class TtsAvSessionManager {
 
   private coverExists(path: string): boolean {
     if (path.length === 0) return false;
+    let local = path;
+    if (local.startsWith('file://')) local = local.substring('file://'.length);
     try {
-      fs.accessSync(path);
+      fs.accessSync(local);
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  private async loadCoverPixelMap(
+    path: string,
+  ): Promise<image.PixelMap | undefined> {
+    if (path.length === 0 || /^https?:\/\//.test(path)) return undefined;
+    let local = path;
+    if (local.startsWith('file://')) local = local.substring('file://'.length);
+    try {
+      const file = fs.openSync(local, fs.OpenMode.READ_ONLY);
+      try {
+        const source = image.createImageSource(file.fd);
+        try {
+          const pixel = await source.createPixelMap();
+          hilog.info(0x0000, TAG, `cover pixelMap created path=${local}`);
+          return pixel;
+        } finally {
+          source.release();
+        }
+      } finally {
+        fs.closeSync(file);
+      }
+    } catch (error) {
+      hilog.error(0x0000, TAG, `cover pixelMap failed path=${local}: ${error}`);
+      return undefined;
     }
   }
 
@@ -60,14 +89,17 @@ export class TtsAvSessionManager {
     // 不要因为 accessSync 失败丢弃 Flutter 传来的可用路径（file:// 等）；
     // 封面回归会导致所有 TTS 播放路径都没有封面。
     let coverPath = rawCoverPath;
-    if (coverPath.length === 0) {
-      coverPath = this.coverExists(cachedCover) ? cachedCover : '';
+    const rawIsRemote = /^https?:\/\//.test(rawCoverPath);
+    if (coverPath.length === 0 ||
+      (!rawIsRemote && !this.coverExists(rawCoverPath))) {
+      if (this.coverExists(cachedCover)) coverPath = cachedCover;
     }
     hilog.info(
       0x0000,
       TAG,
       `cover raw=${rawCoverPath} cached=${cachedCover} exists=${this.coverExists(coverPath)}`,
     );
+    const coverImage = await this.loadCoverPixelMap(coverPath);
     const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
     if (title.length === 0) {
       if (!active) {
@@ -125,10 +157,10 @@ export class TtsAvSessionManager {
         assetId: chapterId.length > 0 ? chapterId : novelId,
         title: title,
         artist: novelTitle,
-        mediaImage: coverPath,
+        mediaImage: coverImage !== undefined ? coverImage : coverPath,
         avQueueName: novelTitle,
         avQueueId: novelId.length > 0 ? novelId : novelTitle,
-        avQueueImage: coverPath,
+        avQueueImage: coverImage !== undefined ? coverImage : coverPath,
       };
       await this.session.setAVMetadata(metadata);
       const queueItemDescription: avSessionManager.AVMediaDescription = {
@@ -136,7 +168,7 @@ export class TtsAvSessionManager {
         assetId: novelId.length > 0 ? novelId : chapterId,
         title: title,
         subtitle: novelTitle,
-        mediaImage: coverPath,
+        mediaImage: coverImage !== undefined ? coverImage : coverPath,
         extras: {
           novelId: novelId,
           chapterId: chapterId,

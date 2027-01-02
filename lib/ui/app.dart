@@ -399,7 +399,12 @@ class _AppState extends State<App>
             // 否则底部手势条区域会变成一条纯色块。
             theme: ThemeData(
               useMaterial3: true,
-              fontFamily: activeUiFontFamily,
+              fontFamily: activeUiFontFamily ??
+                  (Platform.isWindows ? 'Microsoft YaHei UI' : null),
+              fontFamilyFallback: const <String>[
+                'Microsoft YaHei UI',
+                'Segoe UI',
+              ],
               pageTransitionsTheme: pageTransitionsTheme,
               colorScheme: ColorScheme.fromSeed(
                 seedColor: Color(themeColor),
@@ -408,7 +413,12 @@ class _AppState extends State<App>
             ),
             darkTheme: ThemeData(
               useMaterial3: true,
-              fontFamily: activeUiFontFamily,
+              fontFamily: activeUiFontFamily ??
+                  (Platform.isWindows ? 'Microsoft YaHei UI' : null),
+              fontFamilyFallback: const <String>[
+                'Microsoft YaHei UI',
+                'Segoe UI',
+              ],
               pageTransitionsTheme: pageTransitionsTheme,
               colorScheme: ColorScheme.fromSeed(
                 seedColor: Color(themeColor),
@@ -445,6 +455,7 @@ class _AppState extends State<App>
               // 应用内「无动画模式」合并进 MediaQuery，
               // 下游统一用 MediaQuery.disableAnimationsOf 判断。
               final media = MediaQuery.of(context);
+              HdsNavService.instance.setSystemBottomInset(media.viewPadding.bottom);
               return MediaQuery(
                 data: media.copyWith(
                   disableAnimations: reduceMotion || media.disableAnimations,

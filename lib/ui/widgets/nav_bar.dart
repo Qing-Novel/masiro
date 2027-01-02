@@ -7,6 +7,7 @@ import 'package:masiro/data/repository/model/profile.dart';
 import 'package:masiro/data/repository/profile_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/home_revisit_notifier.dart';
 import 'package:masiro/misc/image_cache.dart';
 import 'package:masiro/misc/platform.dart';
@@ -153,7 +154,10 @@ class _NavBarState extends State<NavBar> {
 
   Widget buildNavigationBar(BuildContext context) {
     final localizations = context.localizations();
-    return NavigationBar(
+    final bottomInset = HdsNavService.instance.systemBottomInset;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: NavigationBar(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -181,6 +185,7 @@ class _NavBarState extends State<NavBar> {
           label: localizations.more,
         ),
       ],
+    ),
     );
   }
 }

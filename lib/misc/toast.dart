@@ -16,7 +16,7 @@ extension StringToast on String {
       alignment: Alignment.bottomCenter,
       builder: (context) => _HdsToast(
         message: this,
-        bottom: inset + 24,
+        bottom: inset + 8,
       ),
     );
   }
@@ -86,7 +86,7 @@ class _UndoToast extends StatelessWidget {
         0,
         24,
         HdsNavService.instance.bottomOverlayInset > 0
-            ? HdsNavService.instance.bottomOverlayInset + 24
+            ? HdsNavService.instance.bottomOverlayInset + 8
             : 88,
       ),
       child: ConstrainedBox(
