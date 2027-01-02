@@ -57,11 +57,17 @@ export class TtsAvSessionManager {
     const cachedCover = novelId.length > 0
       ? `${this.context.filesDir}/tts_widget_covers/tts-${novelId}.png`
       : '';
-    const rawIsRemote = /^https?:\/\//.test(rawCoverPath);
-    const coverPath = rawCoverPath.length > 0 &&
-        (rawIsRemote || this.coverExists(rawCoverPath))
-      ? rawCoverPath
-      : (this.coverExists(cachedCover) ? cachedCover : '');
+    // 不要因为 accessSync 失败丢弃 Flutter 传来的可用路径（file:// 等）；
+    // 封面回归会导致所有 TTS 播放路径都没有封面。
+    let coverPath = rawCoverPath;
+    if (coverPath.length === 0) {
+      coverPath = this.coverExists(cachedCover) ? cachedCover : '';
+    }
+    hilog.info(
+      0x0000,
+      TAG,
+      `cover raw=${rawCoverPath} cached=${cachedCover} exists=${this.coverExists(coverPath)}`,
+    );
     const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
     if (title.length === 0) {
       if (!active) {

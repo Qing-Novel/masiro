@@ -18,6 +18,7 @@ class HdsNavService {
   bool _visible = false;
   bool hostVisible = false;
   int _routeDepth = 0;
+  double bottomOverlayInset = 0;
   String? _themeKey;
   Future<void>? _initFuture;
   void Function(int index)? onTabSelected;
@@ -83,6 +84,7 @@ class HdsNavService {
     final visible = supported && enabled && hostVisible && _routeDepth == 0;
     if (_visible == visible) return;
     _visible = visible;
+    bottomOverlayInset = visible ? 112 : 0;
     try {
       await _channel.invokeMethod<void>('setVisible', {'visible': visible});
     } catch (_) {}

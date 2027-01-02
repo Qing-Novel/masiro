@@ -2,10 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:masiro/misc/hds_nav_service.dart';
 
 extension StringToast on String {
   void toast() {
-    SmartDialog.showToast(this);
+    final inset = HdsNavService.instance.bottomOverlayInset;
+    if (inset <= 0) {
+      SmartDialog.showToast(this);
+      return;
+    }
+    SmartDialog.showToast(
+      '',
+      alignment: Alignment.bottomCenter,
+      builder: (context) => _HdsToast(
+        message: this,
+        bottom: inset + 24,
+      ),
+    );
   }
 }
 
@@ -68,7 +81,14 @@ class _UndoToast extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 88),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        HdsNavService.instance.bottomOverlayInset > 0
+            ? HdsNavService.instance.bottomOverlayInset + 24
+            : 88,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Material(
@@ -107,6 +127,43 @@ class _UndoToast extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _HdsToast extends StatelessWidget {
+  const _HdsToast({required this.message, required this.bottom});
+
+  final String message;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 0, 24, bottom),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Material(
+          color: Colors.black87,
+          elevation: 8,
+          borderRadius: BorderRadius.circular(24),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Text(
+              message,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                height: 1.25,
+              ),
             ),
           ),
         ),
