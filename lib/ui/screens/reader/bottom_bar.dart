@@ -123,86 +123,124 @@ class BottomBar extends StatelessWidget {
         up: false,
         onCollapse: onCollapse,
         child: Material(
-        // 用不透明 Material 保证滑动过程中不出现任何透明度变化。
-        type: MaterialType.canvas,
-        color: backgroundColor ?? colorScheme.surface,
-        elevation: 0,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: Builder(
-          builder: (context) {
-            final fg = foregroundColor;
-            final base = Theme.of(context);
-            final barTheme = fg == null
-                ? base
-                : base.copyWith(
-                    colorScheme: base.colorScheme.copyWith(
-                      onSurface: fg,
-                      onSurfaceVariant: fg,
+          type: MaterialType.transparency,
+          child: Builder(
+            builder: (context) {
+              final fg = foregroundColor;
+              final base = Theme.of(context);
+              final barTheme = fg == null
+                  ? base
+                  : base.copyWith(
+                      colorScheme: base.colorScheme.copyWith(
+                        onSurface: fg,
+                        onSurfaceVariant: fg,
+                      ),
+                      textTheme: base.textTheme.apply(
+                        bodyColor: fg,
+                        displayColor: fg,
+                      ),
+                      iconTheme: base.iconTheme.copyWith(color: fg),
+                    );
+              final barColor = backgroundColor ?? colorScheme.surface;
+              final sidePadding = EdgeInsets.only(
+                left: MediaQuery.paddingOf(context).left,
+                right: MediaQuery.paddingOf(context).right,
+              );
+              return Theme(
+                data: barTheme,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 进度条和章节名不铺底色，正文可以透出来；
+                    // 透明的 ColoredBox 仍接住点击，免得误触翻页。
+                    ColoredBox(
+                      color: Colors.transparent,
+                      child: Padding(
+                        padding: sidePadding,
+                        child: _buildInfo(_halo(barColor)),
+                      ),
                     ),
-                    textTheme: base.textTheme.apply(
-                      bodyColor: fg,
-                      displayColor: fg,
+                    // 用不透明 Material 保证滑动过程中不出现任何透明度变化。
+                    Material(
+                      color: barColor,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(12),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                        padding: sidePadding.copyWith(bottom: bottomPadding),
+                        child: _buildActions(),
+                      ),
                     ),
-                    iconTheme: base.iconTheme.copyWith(color: fg),
-                  );
-            return Theme(
-              data: barTheme,
-              child: Padding(
-        padding: EdgeInsets.only(
-          bottom: bottomPadding,
-          left: MediaQuery.paddingOf(context).left,
-          right: MediaQuery.paddingOf(context).right,
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showProgress)
-              SizedBox(
-                height: _progressRowHeight,
-                child: _ProgressRow(
-                  pageIndex: pageIndex,
-                  pageCount: pageCount,
-                  rightToLeft: rightToLeft,
-                  onSeek: onSeek,
+      ),
+    );
+  }
+
+  /// 文字和图标周围的底色描边，叠在正文上也能看清。
+  List<Shadow> _halo(Color color) => [
+        for (final offset in const [
+          Offset(-1, -1),
+          Offset(1, -1),
+          Offset(-1, 1),
+          Offset(1, 1),
+        ])
+          Shadow(color: color, offset: offset, blurRadius: 3),
+      ];
+
+  Widget _buildInfo(List<Shadow> halo) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showProgress)
+          SizedBox(
+            height: _progressRowHeight,
+            child: _ProgressRow(
+              pageIndex: pageIndex,
+              pageCount: pageCount,
+              rightToLeft: rightToLeft,
+              halo: halo,
+              onSeek: onSeek,
+            ),
+          ),
+        SizedBox(
+          height: _infoRowHeight,
+          child: _ChapterRow(
+            chapterTitle: chapterTitle,
+            pageIndex: pageIndex,
+            pageCount: pageCount,
+            showPageNumbers: showProgress,
+            halo: halo,
+            onChapterListClicked: onChapterListClicked,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions() {
+    return SizedBox(
+      height: bottomBarHeight,
+      child: isDesktop
+          ? Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _buildActionButtons(),
                 ),
               ),
-            SizedBox(
-              height: _infoRowHeight,
-              child: _ChapterRow(
-                chapterTitle: chapterTitle,
-                pageIndex: pageIndex,
-                pageCount: pageCount,
-                showPageNumbers: showProgress,
-                onChapterListClicked: onChapterListClicked,
-              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: _buildActionButtons(),
             ),
-            SizedBox(
-              height: bottomBarHeight,
-              child: isDesktop
-                  ? Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: _buildActionButtons(),
-                        ),
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: _buildActionButtons(),
-                    ),
-            ),
-          ],
-        ),
-              ),
-            );
-          },
-        ),
-      ),
-      ),
     );
   }
 }
@@ -211,9 +249,11 @@ class _ProgressRow extends StatelessWidget {
   final int pageIndex;
   final int pageCount;
   final bool rightToLeft;
+  final List<Shadow> halo;
   final ValueChanged<int> onSeek;
 
   const _ProgressRow({
+    required this.halo,
     required this.rightToLeft,
     required this.pageIndex,
     required this.pageCount,
@@ -253,7 +293,7 @@ class _ProgressRow extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           '${pageIndex + 1}/$pageCount',
-          style: theme.textTheme.labelSmall,
+          style: theme.textTheme.labelSmall?.copyWith(shadows: halo),
         ),
         const SizedBox(width: 12),
       ],
@@ -266,9 +306,11 @@ class _ChapterRow extends StatelessWidget {
   final int pageIndex;
   final int pageCount;
   final bool showPageNumbers;
+  final List<Shadow> halo;
   final VoidCallback onChapterListClicked;
 
   const _ChapterRow({
+    required this.halo,
     required this.chapterTitle,
     required this.pageIndex,
     required this.pageCount,
@@ -279,7 +321,7 @@ class _ChapterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall;
+    final style = theme.textTheme.bodySmall?.copyWith(shadows: halo);
 
     return Row(
       children: [
@@ -298,11 +340,11 @@ class _ChapterRow extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           iconSize: 22,
           onPressed: onChapterListClicked,
-          icon: const Icon(Icons.list_rounded),
+          icon: Icon(Icons.list_rounded, shadows: halo),
         ),
         Text(
           showPageNumbers ? '${pageIndex + 1}/$pageCount' : '',
-          style: theme.textTheme.labelSmall,
+          style: theme.textTheme.labelSmall?.copyWith(shadows: halo),
         ),
         const SizedBox(width: 8),
         StreamBuilder<DateTime>(
@@ -315,7 +357,10 @@ class _ChapterRow extends StatelessWidget {
             final now = snapshot.data ?? DateTime.now();
             final text = '${now.hour.toString().padLeft(2, '0')}:'
                 '${now.minute.toString().padLeft(2, '0')}';
-            return Text(text, style: theme.textTheme.labelSmall);
+            return Text(
+              text,
+              style: theme.textTheme.labelSmall?.copyWith(shadows: halo),
+            );
           },
         ),
         const SizedBox(width: 12),
