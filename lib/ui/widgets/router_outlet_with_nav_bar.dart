@@ -32,20 +32,9 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
   @override
   void initState() {
     super.initState();
-    HdsNavService.instance.statusVersion.addListener(_onHdsStatusChanged);
     _initSystemTray();
     registerBackHandler();
     registerDeepLinkHandler();
-  }
-
-  void _onHdsStatusChanged() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    HdsNavService.instance.statusVersion.removeListener(_onHdsStatusChanged);
-    super.dispose();
   }
 
   int _selectedTabForLocation(String path) {

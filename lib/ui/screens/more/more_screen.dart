@@ -414,6 +414,7 @@ class _MoreScreenState extends State<MoreScreen> {
     if (tablet && !compactLandscape) {
       return EasyRefresh(
         controller: _refreshController,
+        scrollController: _scrollController,
         header: classicHeader(context),
         onRefresh: () async {
           await _userCenterController.refresh();
@@ -446,6 +447,7 @@ class _MoreScreenState extends State<MoreScreen> {
               ),
             );
             return SingleChildScrollView(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),

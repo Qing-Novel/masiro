@@ -101,7 +101,6 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   String? _error;
   int _generation = 0;
   final _profileRefreshController = EasyRefreshController();
-  final _profileScrollController = ScrollController();
 
   List<UserCenterPost> _posts = [];
   bool _postsLoaded = false;
@@ -146,7 +145,6 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   @override
   void dispose() {
     _profileRefreshController.dispose();
-    _profileScrollController.dispose();
     _tabController
       ..removeListener(_onTabChanged)
       ..dispose();
@@ -1150,17 +1148,10 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   }
 
   Widget _buildEmpty(String message) {
-    final child = Center(
+    return Center(
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodyMedium,
-      ),
-    );
-    if (widget.embedded) return child;
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: SizedBox(height: constraints.maxHeight, child: child),
       ),
     );
   }
@@ -1550,73 +1541,49 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                   ))
             : EasyRefresh(
                 controller: _profileRefreshController,
-                scrollController: _profileScrollController,
-                isNested: true,
                 header: classicHeader(context),
                 onRefresh: _refresh,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
-                    child: NestedScrollView(
-                      controller: _profileScrollController,
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                        SliverToBoxAdapter(child: _buildHeader(profile)),
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: _UserCenterTabBarDelegate(
-                            tabBar: Material(
-                              color: scheme.surface,
-                              child: TabBar(
-                                controller: _tabController,
-                                isScrollable: _tabs.length > 4,
-                                tabAlignment: _tabs.length > 4
-                                    ? TabAlignment.start
-                                    : TabAlignment.fill,
-                                tabs: [
-                                  for (final tab in _tabs)
-                                    Tab(text: _tabTitle(tab)),
-                                ],
-                              ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: SizedBox(
+                      height: constraints.maxHeight,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 960),
+                          child: SizedBox(
+                            height: constraints.maxHeight,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildHeader(profile),
+                                Material(
+                                  color: scheme.surface,
+                                  child: TabBar(
+                                    controller: _tabController,
+                                    isScrollable: _tabs.length > 4,
+                                    tabAlignment: _tabs.length > 4
+                                        ? TabAlignment.start
+                                        : TabAlignment.fill,
+                                    tabs: [
+                                      for (final tab in _tabs)
+                                        Tab(text: _tabTitle(tab)),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(child: _buildTabView()),
+                              ],
                             ),
                           ),
                         ),
-                      ],
-                      body: _buildTabView(),
+                      ),
                     ),
                   ),
                 ),
               ),
       ),
     );
-  }
-}
-
-
-class _UserCenterTabBarDelegate extends SliverPersistentHeaderDelegate {
-  const _UserCenterTabBarDelegate({required this.tabBar});
-
-  final Widget tabBar;
-
-  @override
-  double get minExtent => 48;
-
-  @override
-  double get maxExtent => 48;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return SizedBox.expand(child: tabBar);
-  }
-
-  @override
-  bool shouldRebuild(covariant _UserCenterTabBarDelegate oldDelegate) {
-    return oldDelegate.tabBar != tabBar;
   }
 }

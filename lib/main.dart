@@ -182,6 +182,9 @@ Future<void> _startUi() async {
   // 离线下载任务（不自动继续，上次没下完的会以暂停状态出现在下载页）
   await OfflineDownloadManager.instance.ensureLoaded();
 
+  // HDS 必须在 App 首帧前就绪，否则首页会先出现普通底栏再切换 HDS。
+  await HdsNavService.instance.init();
+
   // 首帧后再设置一次：部分平台（Android/鸿蒙）在首帧后会重置系统栏样式，
   // 导致底部手势条区域又变回纯色块。
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -217,15 +220,6 @@ Future<void> _startUi() async {
     } catch (error, stackTrace) {
       getIt<Logger>().e(
         'cloud sync restore failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    try {
-      await HdsNavService.instance.init();
-    } catch (error, stackTrace) {
-      getIt<Logger>().e(
-        'HDS init failed',
         error: error,
         stackTrace: stackTrace,
       );
