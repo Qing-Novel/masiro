@@ -41,7 +41,9 @@ export class TtsAvSessionManager {
     const items = Array.isArray(data['items'])
       ? data['items'] as TtsSnapshotItem[]
       : [];
-    const item = items.length > 0 ? items[0] : {};
+    const item: TtsSnapshotItem = items.length > 0
+      ? items[0]
+      : { id: '', type: '', title: '', coverPath: '', progress: '' };
     const novelId = `${item.id ?? data['id'] ?? ''}`.trim();
     const chapterId = `${item.type ?? data['type'] ?? ''}`.trim();
     const coverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
