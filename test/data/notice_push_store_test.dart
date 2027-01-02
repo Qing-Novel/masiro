@@ -9,10 +9,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('NoticePushSettingsStore', () {
-    test('默认关闭，类型默认全开，15 分钟检查一次', () async {
+    test('默认开启，类型默认全开，15 分钟检查一次', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final settings = await const NoticePushSettingsStore().load();
-      expect(settings.enabled, isFalse);
+      expect(settings.enabled, isTrue);
       expect(settings.novelEnabled, isTrue);
       expect(settings.systemEnabled, isTrue);
       expect(settings.replyEnabled, isTrue);
