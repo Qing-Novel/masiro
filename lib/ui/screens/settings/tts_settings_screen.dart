@@ -427,7 +427,7 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
             const SizedBox(height: 12),
             if (_systemEngines.isNotEmpty)
               DropdownButtonFormField<String>(
-                value: engineValue.isEmpty ? null : engineValue,
+                value: engineValue,
                 decoration: const InputDecoration(
                   labelText: '语音引擎',
                   border: OutlineInputBorder(),
@@ -490,7 +490,8 @@ class _TtsSettingsScreenState extends State<TtsSettingsScreen> {
         ? selectedName
         : '';
     return DropdownButtonFormField<String>(
-      value: value.isEmpty ? null : value,
+      // 传 null 会在选回「自动」后变成空白，要传列表里的 ''。
+      value: value,
       decoration: InputDecoration(
         labelText: _languageLabels[language],
         border: const OutlineInputBorder(),
