@@ -89,6 +89,8 @@ export default class EntryAbility extends FlutterAbility {
   private ttsUiPending: boolean = false;
   private ttsUiChannel: MethodChannel | null = null;
   private pendingTtsWidgetCommand: string = '';
+  private static sharedInstance: EntryAbility | undefined = undefined;
+  private static queuedExternalCommand: string = '';
   private static sharedShortcutChannel: MethodChannel | null = null;
 
   // 鸿蒙后台保护：三种方式可叠加（定位与下载互斥），常驻通知独立。
@@ -842,11 +844,25 @@ export default class EntryAbility extends FlutterAbility {
     return this.ttsBackgroundLaunch ? 'ttsBackgroundMain' : 'main';
   }
 
+  /** PlayAudio/洞察意图：系统已经拉起绑定的 EntryAbility，直接把命令交给它。 */
+  static submitTtsCommand(command: string): void {
+    const instance = EntryAbility.sharedInstance;
+    if (instance === undefined) {
+      EntryAbility.queuedExternalCommand = command;
+      return;
+    }
+    if (!instance.beginTtsCommand(command)) return;
+    instance.pendingTtsWidgetCommand = command;
+    instance.deliverTtsWidgetCommand();
+  }
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    EntryAbility.sharedInstance = this;
     const launchParams = want.parameters as Record<string, Object> | undefined;
     const launchMethod = launchParams?.['method'];
     this.ttsBackgroundLaunch =
-      typeof launchMethod === 'string' && launchMethod === 'ttsControl';
+      typeof launchMethod === 'string' && launchMethod === 'ttsControl' ||
+      launchParam.launchReason === AbilityConstant.LaunchReason.INSIGHT_INTENT;
     const shortcutCommand = launchParams?.['command'];
     const shortcutLaunch = launchParams?.['shortcut'] === true;
     this.ttsShortcutLaunch = shortcutLaunch;
@@ -861,6 +877,13 @@ export default class EntryAbility extends FlutterAbility {
       this.beginTtsCommand(shortcutCommand)) {
       console.info(`MasiroTtsCommand cold background command=${shortcutCommand}`);
       this.pendingTtsWidgetCommand = shortcutCommand;
+    }
+    const queued = EntryAbility.queuedExternalCommand;
+    if (queued.length > 0) {
+      EntryAbility.queuedExternalCommand = '';
+      if (this.beginTtsCommand(queued)) {
+        this.pendingTtsWidgetCommand = queued;
+      }
     }
     // 桌面长按快捷方式、外部链接或系统分享：把目标页面记下来，交给 Flutter 启动后跳转。
     const route = this.routeFromWant(want);
@@ -1001,6 +1024,9 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   onDestroy(): void {
+    if (EntryAbility.sharedInstance === this) {
+      EntryAbility.sharedInstance = undefined;
+    }
     TtsFloatViewManager.stop();
     this.backgroundProtectionForeground = true;
     this.backgroundProtectionLocationEnabled = false;

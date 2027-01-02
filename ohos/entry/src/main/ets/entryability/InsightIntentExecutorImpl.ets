@@ -1,6 +1,7 @@
-import { insightIntent, InsightIntentExecutor, Want } from '@kit.AbilityKit';
+import { insightIntent, InsightIntentExecutor } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import EntryAbility from './EntryAbility';
 
 const TAG = 'MasiroPlayAudioIntent';
 
@@ -38,27 +39,12 @@ export default class InsightIntentExecutorImpl extends InsightIntentExecutor {
     const entityId = `${data['entityId'] ?? ''}`.trim();
     hilog.info(0x0000, TAG, `PlayAudio enter mode=${mode} entityId=${entityId}`);
     const command = entityId.length > 0 ? `playNovel:${entityId}` : 'resume';
-    try {
-      const want: Want = {
-        bundleName: 'com.qingnovel.masiro.harmony',
-        abilityName: 'EntryAbility',
-        parameters: {
-          method: 'ttsControl',
-          command: command,
-        },
-      };
-      await this.context.startAbility(want);
-      hilog.info(0x0000, TAG, `start ability mode=${mode} command=${command}`);
-      return {
-        code: 0,
-        result: { message: 'intent accepted' },
-      } as insightIntent.ExecuteResult;
-    } catch (error) {
-      hilog.error(0x0000, TAG, `start ability failed mode=${mode}: ${error}`);
-      return {
-        code: -1,
-        result: { message: 'start ability failed' },
-      } as insightIntent.ExecuteResult;
-    }
+    // 系统已经通过 Call 拉起绑定的 EntryAbility；直接交付命令，后台不再调用被禁止的 startAbility。
+    EntryAbility.submitTtsCommand(command);
+    hilog.info(0x0000, TAG, `submit command mode=${mode} command=${command}`);
+    return {
+      code: 0,
+      result: { message: 'intent accepted' },
+    } as insightIntent.ExecuteResult;
   }
 }
