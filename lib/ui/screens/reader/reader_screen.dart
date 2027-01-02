@@ -42,11 +42,15 @@ import 'package:masiro/misc/router.dart';
 import 'package:masiro/misc/share.dart';
 import 'package:masiro/misc/system_library.dart';
 import 'package:masiro/misc/toast.dart';
+import 'package:masiro/misc/tray_icon.dart';
 import 'package:masiro/misc/volume_keys.dart';
+import 'package:masiro/tts/core/reader_language_segments.dart';
+import 'package:masiro/tts/reader_tts_entry.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_content.dart';
 import 'package:masiro/tts/tts_log.dart';
 import 'package:masiro/tts/tts_settings_store.dart';
+import 'package:masiro/tts/tts_voice_check.dart';
 import 'package:masiro/tts/ui/tts_floating_control.dart';
 import 'package:masiro/tts/ui/tts_overlay_controller.dart';
 import 'package:masiro/ui/screens/reader/bottom_bar.dart';
@@ -69,6 +73,7 @@ import 'package:masiro/ui/widgets/keyboard_control.dart';
 import 'package:masiro/ui/widgets/keyboard_navigation.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:masiro/ui/widgets/system_library_dialog.dart';
+import 'package:masiro/ui/widgets/tts_voice_missing_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _filesChannel = MethodChannel('com.qingnovel.masiro/files');
@@ -214,6 +219,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   DateTime? _lastTtsTextTapAt;
   int? _pendingInitialTtsPage;
   bool _resumeTtsAttempted = false;
+
+  /// 选过「仍然朗读」的语言，本次运行不再提醒。
+  static final Set<ReaderSpeechLanguage> _acceptedMissingVoices = {};
   bool _ttsExitHandled = false;
 
   Size? _lastMetricsSize;
@@ -630,6 +638,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
     KeyboardNavigation.addPageHandler(_onPageKey);
     ReaderTtsService.instance.addListener(_onTtsStateChanged);
+    ReaderTtsEntry.attach(_startTtsFromOutside);
     TtsOverlayController.setMode(TtsOverlayMode.reader);
     _pendingInitialTtsPage = widget.initialTtsPageIndex;
     if (ReaderTtsService.instance.isActive) {
@@ -1138,6 +1147,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _ttsPageTimer?.cancel();
     unawaited(_handleReaderExit());
     ReaderTtsService.instance.removeListener(_onTtsStateChanged);
+    ReaderTtsEntry.detach(_startTtsFromOutside);
     _einkFlash.dispose();
     _historyTimer?.cancel();
     if (_historySignature.isNotEmpty) {
@@ -2730,6 +2740,52 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     );
   }
 
+  /// 托盘点「开始朗读」：和按顶栏的朗读按钮一样，从当前位置开始。
+  Future<void> _startTtsFromOutside() async {
+    final state = _blocRef?.state;
+    if (!mounted ||
+        state is! ReaderScreenLoadedState ||
+        ReaderTtsService.instance.isActive) {
+      return;
+    }
+    await _toggleTts(context, state);
+  }
+
+  /// 缺少语音包时提醒；返回是否继续朗读。
+  Future<bool> _confirmVoices(
+    BuildContext context,
+    Iterable<String> texts,
+    TtsSettings settings,
+  ) async {
+    final missing = (await findMissingSystemVoices(
+      texts,
+      settings.systemVoiceByLanguage,
+    ))
+        .difference(_acceptedMissingVoices);
+    if (missing.isEmpty) {
+      return true;
+    }
+    if (isDesktop) {
+      // 从托盘开始时窗口可能是隐藏的。
+      await ensureDesktopWindowVisible();
+    }
+    if (!context.mounted) {
+      return false;
+    }
+    switch (await showTtsVoiceMissingDialog(context, missing)) {
+      case TtsVoiceMissingChoice.readAnyway:
+        _acceptedMissingVoices.addAll(missing);
+        return true;
+      case TtsVoiceMissingChoice.appSettings:
+        if (context.mounted) {
+          unawaited(context.push(RoutePath.ttsSettings));
+        }
+        return false;
+      case null:
+        return false;
+    }
+  }
+
   Future<void> _toggleTts(
     BuildContext context,
     ReaderScreenLoadedState state, {
@@ -2741,7 +2797,8 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       await service.stop();
       return;
     }
-    final ttsSource = (await const TtsSettingsStore().load()).source;
+    final ttsSettings = await const TtsSettingsStore().load();
+    final ttsSource = ttsSettings.source;
     if (!context.mounted) return;
     final missing = [
       if (SystemLibraries.isMissing(SystemLibrary.mpv)) SystemLibrary.mpv,
@@ -2750,6 +2807,10 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
         SystemLibrary.espeak,
     ];
     if (missing.isNotEmpty) {
+      if (isDesktop) {
+        await ensureDesktopWindowVisible();
+      }
+      if (!context.mounted) return;
       await showSystemLibraryDialog(
         context,
         missing: missing,
@@ -2759,7 +2820,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     }
     final detail = state.chapterDetail;
     if (detail.levelLimited || detail.paymentInfo != null) {
-      '当前章节暂不可朗读'.toast();
+      context.localizations().ttsChapterUnavailable.toast();
       return;
     }
     final preparedContent = _preparedContent(
@@ -2772,8 +2833,17 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
                 ?.ttsPageBoundaries() ??
             const <TtsPageBoundary>[]
         : const <TtsPageBoundary>[];
-    if (ttsSegmentsForContent(preparedContent).isEmpty) {
-      '当前章节没有可朗读内容'.toast();
+    final segments = ttsSegmentsForContent(preparedContent);
+    if (segments.isEmpty) {
+      context.localizations().ttsNoText.toast();
+      return;
+    }
+    if (ttsSource == 'system' &&
+        !await _confirmVoices(
+          context,
+          segments.map((segment) => segment.text),
+          ttsSettings,
+        )) {
       return;
     }
     try {
@@ -2893,12 +2963,13 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     if (created == null && updated == null) {
       return null;
     }
+    final l = context.localizations();
     final parts = <String>[];
     if (created != null) {
-      parts.add('创建 $created');
+      parts.add(l.readerCreatedAt(created));
     }
     if (updated != null) {
-      parts.add('更新 $updated');
+      parts.add(l.readerUpdatedAt(updated));
     }
     return parts.join('   ');
   }
@@ -2932,7 +3003,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
 
     if (!result.ok && !result.alreadyDone) {
       // 真的失败（网络/登录）：本地状态保持不变
-      (result.msg ?? '点赞失败，请检查登录状态或网络').toast();
+      (result.msg ?? context.localizations().readerLikeFailed).toast();
       return;
     }
     if (result.alreadyDone) {
@@ -2995,7 +3066,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
       return;
     }
     if (result.ok) {
-      (result.msg ?? '打赏成功！').toast();
+      (result.msg ?? context.localizations().rewardSuccess).toast();
     } else {
       (result.msg ?? context.localizations().rewardFailed).toast();
     }
@@ -3031,7 +3102,7 @@ Color _actionsItemForegroundColorFor(BuildContext context, ReaderPaper paper) {
     if (!context.mounted) {
       return;
     }
-    '已复制链接：$link'.toast();
+    context.localizations().readerLinkCopied(link).toast();
   }
 
   /// 底栏章节名点击后，列出本书全部章节供跳转。

@@ -335,6 +335,16 @@ class MainActivity : AudioServiceActivity() {
                 }
                 return@setMethodCallHandler
             }
+            if (call.method == "openTtsSettings") {
+                try {
+                    startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                } catch (_: Exception) {
+                    // 有的系统没有单独的文字转语音页面。
+                    startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                }
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method != "cancelNotification") {
                 result.notImplemented()
                 return@setMethodCallHandler

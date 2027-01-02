@@ -77,13 +77,16 @@ class SystemLibraries {
         SystemLibrary.xdgOpen => Platform.isLinux && !hasExecutable('xdg-open'),
       };
 
+  /// 启动时检查的库。只有朗读用到的（libmpv、espeak）等开始朗读时再提醒。
+  static const startupLibraries = [SystemLibrary.xdgOpen];
+
   /// 启动后提醒一次；勾选「不再提醒」后只在用到时提醒。
   static Future<void> maybeRemindOnStartup() async {
     final prefs = PreferencesRepository();
     if (prefs.systemLibraryDontRemind) {
       return;
     }
-    final missing = SystemLibrary.values.where(isMissing).toList();
+    final missing = startupLibraries.where(isMissing).toList();
     final context = appRootNavigatorKey.currentContext;
     if (missing.isEmpty || context == null || !context.mounted) {
       return;

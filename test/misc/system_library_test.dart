@@ -35,6 +35,10 @@ void main() {
     );
   });
 
+  test('只有朗读用到的库不在启动时提醒', () {
+    expect(SystemLibraries.startupLibraries, [SystemLibrary.xdgOpen]);
+  });
+
   test('在 PATH 里查找命令', () {
     final directory = Directory.systemTemp.createTempSync('masiro_path');
     addTearDown(() => directory.deleteSync(recursive: true));

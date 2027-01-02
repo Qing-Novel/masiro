@@ -37,7 +37,7 @@ List<String> linuxSpeechArguments(
   final pending = StringBuffer();
   for (final rune in text.runes) {
     final char = String.fromCharCode(rune);
-    final language = _scriptOf(rune);
+    final language = speechScriptOf(rune);
     if (language == null) {
       // 标点、数字和字母跟着前面的文字念。
       (runs.isEmpty ? pending : runs.last.text).write(char);
@@ -66,7 +66,8 @@ List<String> linuxSpeechArguments(
   return ['-v', voiceFor(runs.first.language), '-m', '--', '$markup'];
 }
 
-ReaderSpeechLanguage? _scriptOf(int rune) {
+/// 汉字、假名、谚文对应的语言；标点、数字和字母返回 null。
+ReaderSpeechLanguage? speechScriptOf(int rune) {
   bool within(int start, int end) => rune >= start && rune <= end;
   if (within(0x4e00, 0x9fff) ||
       within(0x3400, 0x4dbf) ||
