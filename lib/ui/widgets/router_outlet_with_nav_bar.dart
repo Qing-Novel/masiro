@@ -26,46 +26,8 @@ class RouterOutletWithNavBar extends StatefulWidget {
   State<RouterOutletWithNavBar> createState() => _RouterOutletWithNavBarState();
 }
 
-class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
-    with RouteAware {
+class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
   String? _lastPath;
-  ModalRoute<void>? _route;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route is ModalRoute<void> && !identical(route, _route)) {
-      if (_route != null) {
-        appRouteObserver.unsubscribe(this);
-      }
-      _route = route;
-      appRouteObserver.subscribe(this, route);
-    }
-  }
-
-  @override
-  void didPushNext() {
-    HdsNavService.instance.setVisible(false);
-  }
-
-  @override
-  void didPopNext() {
-    final wide = isDesktop || isWideLayout(context);
-    HdsNavService.instance.setVisible(
-      isMobilePhone && !wide && isOhos &&
-          HdsNavService.instance.supported &&
-          HdsNavService.instance.enabled,
-    );
-  }
-
-  @override
-  void dispose() {
-    if (_route != null) {
-      appRouteObserver.unsubscribe(this);
-    }
-    super.dispose();
-  }
 
   @override
   void initState() {
@@ -121,6 +83,7 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
       }
     });
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar:
           useHdsNav ? null : (isMobilePhone && !wide ? const NavBar() : null),
       body: wide

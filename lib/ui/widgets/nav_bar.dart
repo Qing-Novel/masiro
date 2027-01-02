@@ -154,6 +154,9 @@ class _NavBarState extends State<NavBar> {
   Widget buildNavigationBar(BuildContext context) {
     final localizations = context.localizations();
     return NavigationBar(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       onDestinationSelected: _onDestinationSelected,
       selectedIndex: _calculateSelectedIndex(context) ?? 0,
       destinations: [

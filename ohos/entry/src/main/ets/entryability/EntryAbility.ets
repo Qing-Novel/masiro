@@ -1012,11 +1012,9 @@ export default class EntryAbility extends FlutterAbility {
       command.startsWith('playNovel:')) {
       // 先保活再取章节；否则鸿蒙后台进程可能在网络请求返回前被挂起。
       console.info(`MasiroTtsCommand start command=${command}`);
-      this.startTtsBackgroundTask().then(() => {
-        actionChannel.invokeMethod('command', command);
-      }).catch(() => {
-        actionChannel.invokeMethod('command', command);
-      });
+      // 先发命令，后台长时任务并行申请；避免等待保活申请阻塞第二次播放。
+      this.startTtsBackgroundTask().catch(() => {});
+      actionChannel.invokeMethod('command', command);
       return;
     }
     console.info(`MasiroTtsCommand forward command=${command}`);

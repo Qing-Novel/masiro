@@ -169,9 +169,6 @@ class _AppState extends State<App>
     if (isDesktop) unawaited(windowManager.setPreventClose(true));
     _setForeground(true);
     unawaited(CloudSyncService.instance.sync());
-    widget.router.routerDelegate.addListener(_onHdsRouteChanged);
-    HdsNavService.instance.onHostVisibilityChanged = _onHdsRouteChanged;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onHdsRouteChanged());
     _notificationClickSub =
         AudioService.notificationClicked.listen(_onNotificationClicked);
     HdsNavService.instance.onTabSelected = (index) {
@@ -209,22 +206,6 @@ class _AppState extends State<App>
     });
   }
 
-  void _onHdsRouteChanged() {
-    final matches = widget.router.routerDelegate.currentConfiguration.matches;
-    final path = matches.isEmpty
-        ? ''
-        : matches.last.matchedLocation;
-    final isMain = path == RoutePath.home ||
-        path == RoutePath.forum ||
-        path == RoutePath.favorites ||
-        path == RoutePath.more;
-    if (!isMain) {
-      unawaited(HdsNavService.instance.setVisible(false));
-    } else if (HdsNavService.instance.hostVisible) {
-      unawaited(HdsNavService.instance.setVisible(true));
-    }
-  }
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _setForeground(state == AppLifecycleState.resumed);
@@ -255,8 +236,6 @@ class _AppState extends State<App>
   @override
   void dispose() {
     _notificationClickSub?.cancel();
-    widget.router.routerDelegate.removeListener(_onHdsRouteChanged);
-    HdsNavService.instance.onHostVisibilityChanged = null;
     HdsNavService.instance.onTabSelected = null;
     HdsNavService.instance.onTabReselect = null;
     ReaderTtsService.instance.removeListener(_syncTtsBackgroundOverlay);
@@ -469,6 +448,10 @@ class _AppState extends State<App>
               return MediaQuery(
                 data: media.copyWith(
                   disableAnimations: reduceMotion || media.disableAnimations,
+                  // 底部安全区由底栏/HDS 自行避让；页面内容统一绘制到屏幕底部，
+                  // 不再让 Scaffold/SafeArea 在底部露出一条纯色背景。
+                  padding: media.padding.copyWith(bottom: 0),
+                  viewPadding: media.viewPadding.copyWith(bottom: 0),
                 ),
                 child: AnnotatedRegion<SystemUiOverlayStyle>(
                   value: overlay,

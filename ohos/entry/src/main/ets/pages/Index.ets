@@ -82,7 +82,8 @@ struct Index {
           .tabBar(this.tabStyle($r('app.media.hds_more_outline'), '更多'))
         }
         .width('100%')
-        .height(84 + this.safeBottom)
+        .height('100%')
+        .hitTestBehavior(HitTestMode.Transparent)
         .barOverlap(true)
         .barPosition(BarPosition.End)
         .vertical(false)

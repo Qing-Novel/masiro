@@ -12,6 +12,7 @@ import 'package:masiro/misc/auth_expired.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/cookie.dart';
 import 'package:masiro/misc/debug_tools.dart';
+import 'package:masiro/misc/hds_shell_bars_observer.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_paper.dart';
 import 'package:masiro/ui/screens/about/about_screen.dart';
@@ -153,7 +154,7 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
     return null;
   },
   debugLogDiagnostics: true,
-  observers: [FlutterSmartDialog.observer, appRouteObserver],
+  observers: [FlutterSmartDialog.observer, appRouteObserver, HdsShellBarsObserver()],
   errorBuilder: (context, state) => ErrorScreen(message: state.error?.message),
   routes: [
     _applicationShellRoutes,

@@ -1,5 +1,5 @@
 import { avSession as avSessionManager } from '@kit.AVSessionKit';
-import { common } from '@kit.AbilityKit';
+import { common, wantAgent } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const TAG = 'MasiroTtsAvSession';
@@ -42,7 +42,12 @@ export class TtsAvSessionManager {
       : { id: '', type: '', title: '', coverPath: '', progress: '' };
     const novelId = `${item.id ?? data['id'] ?? ''}`.trim();
     const chapterId = `${item.type ?? data['type'] ?? ''}`.trim();
-    const coverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
+    const rawCoverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
+    const coverPath = rawCoverPath.length > 0
+      ? rawCoverPath
+      : (novelId.length > 0
+          ? `${this.context.filesDir}/tts_widget_covers/tts-${novelId}.png`
+          : '');
     const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
     if (title.length === 0) {
       if (!active) {
@@ -57,6 +62,25 @@ export class TtsAvSessionManager {
           'masiro_tts',
           'audio',
         );
+        try {
+          const launchInfo: wantAgent.WantAgentInfo = {
+            wants: [{
+              bundleName: 'com.qingnovel.masiro.harmony',
+              abilityName: 'EntryAbility',
+              parameters: {
+                masiroRoute: 'masiro://tts/resume',
+              },
+            }],
+            operationType: wantAgent.OperationType.START_ABILITIES,
+            requestCode: 0,
+            wantAgentFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG],
+          };
+          const launchAgent = await wantAgent.getWantAgent(launchInfo);
+          await this.session.setLaunchAbility(launchAgent);
+          hilog.info(0x0000, TAG, 'launch ability route=masiro://tts/resume');
+        } catch (error) {
+          hilog.error(0x0000, TAG, `launch ability failed: ${error}`);
+        }
         this.session.on('play', () => {
           hilog.info(0x0000, TAG, 'AVSession play callback');
           this.onCommand('resume');
@@ -118,15 +142,14 @@ export class TtsAvSessionManager {
         speed: Number.isFinite(parsedRate) ? parsedRate : 1.0,
       };
       await this.session.setAVPlaybackState(state);
-      if (!active) {
-        this.active = false;
-        hilog.info(0x0000, TAG, `update paused novel=${novelId} chapter=${chapterId}`);
-        return;
-      }
       if (!this.active) {
         await this.session.activate();
       }
       this.active = true;
+      if (!active) {
+        hilog.info(0x0000, TAG, `update paused novel=${novelId} chapter=${chapterId}`);
+        return;
+      }
       hilog.info(0x0000, TAG, `update novel=${novelId} chapter=${chapterId}`);
     } catch (error) {
       hilog.error(0x0000, TAG, `update failed: ${error}`);

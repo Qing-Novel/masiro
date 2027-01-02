@@ -17,24 +17,13 @@ class HdsNavService {
   bool enabled = false;
   bool _visible = false;
   bool hostVisible = false;
-  void Function()? onHostVisibilityChanged;
+  int _routeDepth = 0;
   String? _themeKey;
   void Function(int index)? onTabSelected;
   void Function(int index)? onTabReselect;
 
   Future<void> init() async {
     if (!isOhos) return;
-    try {
-      supported = await _channel
-              .invokeMethod<bool>('isSupported')
-              .timeout(const Duration(seconds: 2)) ??
-          false;
-      final prefs = await SharedPreferences.getInstance();
-      enabled = supported && (prefs.getBool(preferenceKey) ?? true);
-    } catch (_) {
-      supported = false;
-      enabled = false;
-    }
     _channel.setMethodCallHandler((call) async {
       final index = call.arguments is int
           ? call.arguments as int
@@ -47,24 +36,50 @@ class HdsNavService {
       }
       return null;
     });
+    var probe = false;
+    for (var attempt = 0; attempt < 6; attempt++) {
+      try {
+        final value = await _channel
+            .invokeMethod<bool>('isSupported')
+            .timeout(const Duration(seconds: 1));
+        if (value != null) {
+          probe = value;
+          break;
+        }
+      } catch (_) {}
+      await Future<void>.delayed(Duration(milliseconds: 300 + attempt * 250));
+    }
+    supported = probe;
+    final prefs = await SharedPreferences.getInstance();
+    enabled = supported && (prefs.getBool(preferenceKey) ?? true);
     try {
       await _channel.invokeMethod<void>('setEnabled', {
         'enabled': enabled,
       });
     } catch (_) {}
+    await _applyVisibility();
   }
 
   void setHostVisible(bool value) {
     if (hostVisible == value) return;
     hostVisible = value;
-    onHostVisibilityChanged?.call();
+    unawaited(_applyVisibility());
   }
 
-  Future<void> setVisible(bool value) async {
-    if (!isOhos || _visible == value) return;
-    _visible = value;
+  void setRouteDepth(int depth) {
+    final value = depth < 0 ? 0 : depth;
+    if (_routeDepth == value) return;
+    _routeDepth = value;
+    unawaited(_applyVisibility());
+  }
+
+  Future<void> _applyVisibility() async {
+    if (!isOhos) return;
+    final visible = supported && enabled && hostVisible && _routeDepth == 0;
+    if (_visible == visible) return;
+    _visible = visible;
     try {
-      await _channel.invokeMethod<void>('setVisible', {'visible': value});
+      await _channel.invokeMethod<void>('setVisible', {'visible': visible});
     } catch (_) {}
   }
 
