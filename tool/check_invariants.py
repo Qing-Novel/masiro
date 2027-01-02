@@ -190,7 +190,7 @@ check_contains(
     "只有首页触发连按两次退出",
 )
 check_contains(
-    "lib/data/repository/user_repository.dart",
+    "lib/data/network/account_http_client.dart",
     "User-Agent",
     "自动签到请求带 User-Agent（避免 403）",
 )
@@ -283,6 +283,11 @@ check_contains(
 print("== 3.1 稳定性约束（破坏性场景） ==")
 check_contains(
     "lib/data/repository/user_repository.dart",
+    "createAccountDio",
+    "签到使用按账号的网络客户端",
+)
+check_contains(
+    "lib/data/network/account_http_client.dart",
     "connectTimeout",
     "签到请求有连接超时（弱网不无限等待）",
 )
