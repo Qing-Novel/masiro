@@ -1,0 +1,49 @@
+name: 讨论 / Discussion
+description: 使用疑问、设计取舍或还没成形的想法，用这个入口。 / Questions, design trade-offs or early ideas.
+title: "[Discussion]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **想聊什么？** 标题直接写话题，例如「直排时评论该放在哪里」。一个讨论聚焦一个话题，先[搜索已有讨论](https://github.com/Qing-Novel/masiro/issues?q=is%3Aissue)。
+        **What would you like to discuss?** Put the topic in the title and keep each discussion to one topic.
+
+        已有功能出错请改用[故障反馈](https://github.com/Qing-Novel/masiro/issues/new?template=bug.yaml)；已经想清楚要什么改进，请改用[功能建议](https://github.com/Qing-Novel/masiro/issues/new?template=enhancement.yaml)。
+
+        <details>
+        <summary>提交范围与隐私 / Scope and privacy</summary>
+
+        这里只讨论本客户端应用本体，不受理真白萌网站本身或第三方修改版的话题。
+
+        Issue 与附件公开。请移除账号密码、Cookie、Token 等敏感信息。
+
+        </details>
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 话题类型 / Topic
+      options:
+        - 使用疑问 / Question
+        - 设计与交互 / Design and interaction
+        - 开发与适配 / Development and platforms
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 想讨论的内容 / What is on your mind?
+      description: 写清背景和你的疑问或想法，不需要有结论。
+      placeholder: "例如：直排翻页时，章末评论放在正文旁边还是单独一页更好？"
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: 你的看法或备选方案（选填） / Your view or options (optional)
+      description: 有几种做法时分别列出，方便大家比较。
+  - type: textarea
+    id: context
+    attributes:
+      label: 截图或参考资料（选填） / Screenshots or references (optional)
+      description: 上传前请检查是否有敏感信息。
