@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_log.dart';
 import 'package:masiro/tts/ui/tts_overlay_controller.dart';
@@ -102,14 +103,16 @@ class _TtsFloatingControlState extends State<TtsFloatingControl> {
                       icon: service.isPaused
                           ? Icons.play_arrow_rounded
                           : Icons.pause_rounded,
-                      tooltip: service.isPaused ? '继续播放' : '暂停',
+                      tooltip: service.isPaused
+                          ? context.localizations().ttsPlay
+                          : context.localizations().ttsPause,
                       onPressed: service.isPaused
                           ? service.resume
                           : service.pause,
                     ),
                     _controlButton(
                       icon: Icons.remove_rounded,
-                      tooltip: '减速',
+                      tooltip: context.localizations().ttsSlower,
                       onPressed: () =>
                           service.setRate(service.rate - 0.1),
                     ),
@@ -125,13 +128,13 @@ class _TtsFloatingControlState extends State<TtsFloatingControl> {
                     ),
                     _controlButton(
                       icon: Icons.add_rounded,
-                      tooltip: '加速',
+                      tooltip: context.localizations().ttsFaster,
                       onPressed: () =>
                           service.setRate(service.rate + 0.1),
                     ),
                     _controlButton(
                       icon: Icons.stop_rounded,
-                      tooltip: '停止听书',
+                      tooltip: context.localizations().ttsStopReading,
                       onPressed: service.stop,
                     ),
                     ],

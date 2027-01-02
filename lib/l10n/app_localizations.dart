@@ -5087,6 +5087,648 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'管理'**
   String get manage;
+
+  /// No description provided for @trayStartTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始朗读'**
+  String get trayStartTts;
+
+  /// No description provided for @trayResumeTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续播放'**
+  String get trayResumeTts;
+
+  /// No description provided for @trayPauseTts.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停播放'**
+  String get trayPauseTts;
+
+  /// No description provided for @ttsNothingToResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可继续播放的听书'**
+  String get ttsNothingToResume;
+
+  /// No description provided for @ttsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书与 TTS'**
+  String get ttsTitle;
+
+  /// No description provided for @ttsCardSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音来源、语速、音色与自定义语音'**
+  String get ttsCardSubtitle;
+
+  /// No description provided for @ttsSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音来源'**
+  String get ttsSource;
+
+  /// No description provided for @ttsSourceOnline.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线自然音'**
+  String get ttsSourceOnline;
+
+  /// No description provided for @ttsSourceSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统引擎'**
+  String get ttsSourceSystem;
+
+  /// No description provided for @ttsSourceCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get ttsSourceCustom;
+
+  /// No description provided for @ttsSourceOnlineHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'免密钥在线自然音，中日韩自动切换音色。正文会发送到在线语音服务；没有网络时会失败。'**
+  String get ttsSourceOnlineHint;
+
+  /// No description provided for @ttsSourceSystemHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用本机系统 TTS，正文不发送到在线语音服务；需要设备安装对应语音包。'**
+  String get ttsSourceSystemHint;
+
+  /// No description provided for @ttsSourceCustomHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用你填写的 SSML 语音服务。服务地址、音色、密钥等信息会随 WebDAV 和完整备份同步。'**
+  String get ttsSourceCustomHint;
+
+  /// No description provided for @ttsKeepPlaying.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页后继续播放'**
+  String get ttsKeepPlaying;
+
+  /// No description provided for @ttsKeepPlayingOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页后继续听书，悬浮条隐藏，可用系统媒体通知控制。'**
+  String get ttsKeepPlayingOn;
+
+  /// No description provided for @ttsKeepPlayingOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出阅读页时停止听书。'**
+  String get ttsKeepPlayingOff;
+
+  /// No description provided for @ttsRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读语速'**
+  String get ttsRate;
+
+  /// No description provided for @ttsOnlineVoices.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音色'**
+  String get ttsOnlineVoices;
+
+  /// No description provided for @ttsOnlineVoicesHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行对应正文语言；默认会按语言自动选择。'**
+  String get ttsOnlineVoicesHint;
+
+  /// No description provided for @ttsEngine.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音引擎'**
+  String get ttsEngine;
+
+  /// No description provided for @ttsNoVoiceList.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有读取到系统语音列表，将使用系统默认语音。'**
+  String get ttsNoVoiceList;
+
+  /// No description provided for @ttsVoiceAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get ttsVoiceAuto;
+
+  /// No description provided for @ttsVoiceFemale.
+  ///
+  /// In zh, this message translates to:
+  /// **'女声'**
+  String get ttsVoiceFemale;
+
+  /// No description provided for @ttsVoiceMale.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声'**
+  String get ttsVoiceMale;
+
+  /// No description provided for @ttsLangChinese.
+  ///
+  /// In zh, this message translates to:
+  /// **'中文'**
+  String get ttsLangChinese;
+
+  /// No description provided for @ttsLangJapanese.
+  ///
+  /// In zh, this message translates to:
+  /// **'日文'**
+  String get ttsLangJapanese;
+
+  /// No description provided for @ttsLangKorean.
+  ///
+  /// In zh, this message translates to:
+  /// **'韩文'**
+  String get ttsLangKorean;
+
+  /// No description provided for @ttsLangOther.
+  ///
+  /// In zh, this message translates to:
+  /// **'英文 / 其他'**
+  String get ttsLangOther;
+
+  /// No description provided for @ttsCustomTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 SSML 语音'**
+  String get ttsCustomTitle;
+
+  /// No description provided for @ttsCustomHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'以下所有字段（包括服务地址、密钥、音色）都会保存在本机设置中，并进入 WebDAV 同步和完整备份。'**
+  String get ttsCustomHint;
+
+  /// No description provided for @ttsCustomEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务地址（HTTPS）'**
+  String get ttsCustomEndpoint;
+
+  /// No description provided for @ttsCustomVoiceId.
+  ///
+  /// In zh, this message translates to:
+  /// **'音色 ID'**
+  String get ttsCustomVoiceId;
+
+  /// No description provided for @ttsCustomLocale.
+  ///
+  /// In zh, this message translates to:
+  /// **'语言 / Locale'**
+  String get ttsCustomLocale;
+
+  /// No description provided for @ttsCustomName.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名称'**
+  String get ttsCustomName;
+
+  /// No description provided for @ttsCustomAuth.
+  ///
+  /// In zh, this message translates to:
+  /// **'认证方式'**
+  String get ttsCustomAuth;
+
+  /// No description provided for @ttsCustomAuthNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'无认证'**
+  String get ttsCustomAuthNone;
+
+  /// No description provided for @ttsCustomAuthAzure.
+  ///
+  /// In zh, this message translates to:
+  /// **'Azure 语音密钥（Ocp-Apim-Subscription-Key）'**
+  String get ttsCustomAuthAzure;
+
+  /// No description provided for @ttsCustomKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'访问密钥'**
+  String get ttsCustomKey;
+
+  /// No description provided for @ttsCustomFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频格式'**
+  String get ttsCustomFormat;
+
+  /// No description provided for @ttsCustomReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前状态：已配置，可从当前章节开始朗读'**
+  String get ttsCustomReady;
+
+  /// No description provided for @ttsCustomIncomplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前状态：未配置完成'**
+  String get ttsCustomIncomplete;
+
+  /// No description provided for @ttsLoadingVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载语音…'**
+  String get ttsLoadingVoice;
+
+  /// No description provided for @ttsOverlayTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统悬浮控制条'**
+  String get ttsOverlayTitle;
+
+  /// No description provided for @ttsOverlayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在系统桌面显示听书控制条；默认关闭。开启时需要授予悬浮窗权限。'**
+  String get ttsOverlayHint;
+
+  /// No description provided for @ttsPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get ttsPlay;
+
+  /// No description provided for @ttsPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get ttsPause;
+
+  /// No description provided for @ttsStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止'**
+  String get ttsStop;
+
+  /// No description provided for @ttsStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始听书'**
+  String get ttsStart;
+
+  /// No description provided for @ttsStopReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止听书'**
+  String get ttsStopReading;
+
+  /// No description provided for @ttsLongPressHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'长按进入听书设置'**
+  String get ttsLongPressHint;
+
+  /// No description provided for @ttsSlower.
+  ///
+  /// In zh, this message translates to:
+  /// **'减速'**
+  String get ttsSlower;
+
+  /// No description provided for @ttsFaster.
+  ///
+  /// In zh, this message translates to:
+  /// **'加速'**
+  String get ttsFaster;
+
+  /// No description provided for @ttsPreviousSegment.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一段'**
+  String get ttsPreviousSegment;
+
+  /// No description provided for @ttsNextSegment.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一段'**
+  String get ttsNextSegment;
+
+  /// No description provided for @ttsPlaying.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放中'**
+  String get ttsPlaying;
+
+  /// No description provided for @ttsPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'已暂停'**
+  String get ttsPaused;
+
+  /// No description provided for @ttsDefaultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'真白萌听书'**
+  String get ttsDefaultTitle;
+
+  /// No description provided for @ttsChannelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书语音播放控制'**
+  String get ttsChannelHint;
+
+  /// No description provided for @ttsChapterUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前章节暂不可朗读'**
+  String get ttsChapterUnavailable;
+
+  /// No description provided for @ttsNoText.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前章节没有可朗读内容'**
+  String get ttsNoText;
+
+  /// No description provided for @ttsUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台暂不支持听书'**
+  String get ttsUnsupported;
+
+  /// No description provided for @ttsVoiceMissingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少语音包'**
+  String get ttsVoiceMissingTitle;
+
+  /// No description provided for @ttsVoiceMissingBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统没有安装「{languages}」语音包，朗读可能没有声音或念错。'**
+  String ttsVoiceMissingBody(Object languages);
+
+  /// No description provided for @ttsVoiceMissingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统的文字转语音设置里安装语音包，或在听书设置里改用在线自然音。'**
+  String get ttsVoiceMissingHint;
+
+  /// No description provided for @ttsVoiceMissingContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'仍然朗读'**
+  String get ttsVoiceMissingContinue;
+
+  /// No description provided for @ttsVoiceMissingOpenSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音设置'**
+  String get ttsVoiceMissingOpenSystem;
+
+  /// No description provided for @ttsVoiceMissingOpenApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'听书设置'**
+  String get ttsVoiceMissingOpenApp;
+
+  /// No description provided for @ttsErrorNoText.
+  ///
+  /// In zh, this message translates to:
+  /// **'这一段没有可朗读的文本'**
+  String get ttsErrorNoText;
+
+  /// No description provided for @ttsErrorOnlineData.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线语音返回了无效的数据'**
+  String get ttsErrorOnlineData;
+
+  /// No description provided for @ttsErrorOnlineLoad.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线语音加载失败'**
+  String get ttsErrorOnlineLoad;
+
+  /// No description provided for @ttsErrorTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'单段语音超过缓存上限'**
+  String get ttsErrorTooLong;
+
+  /// No description provided for @ttsErrorOnlineCut.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音源没有读完这一段，请检查网络后重试'**
+  String get ttsErrorOnlineCut;
+
+  /// No description provided for @ttsErrorOnlineConnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线音源连接失败，请检查网络后重试'**
+  String get ttsErrorOnlineConnect;
+
+  /// No description provided for @ttsErrorSystemNoAudio.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音合成没有生成有效的音频文件'**
+  String get ttsErrorSystemNoAudio;
+
+  /// No description provided for @ttsErrorSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统语音合成失败：{detail}'**
+  String ttsErrorSystem(Object detail);
+
+  /// No description provided for @ttsErrorNeedEspeak.
+  ///
+  /// In zh, this message translates to:
+  /// **'Linux 系统语音合成需要安装 espeak-ng 或 espeak'**
+  String get ttsErrorNeedEspeak;
+
+  /// No description provided for @ttsErrorCustomHttps.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 地址必须是 HTTPS 地址'**
+  String get ttsErrorCustomHttps;
+
+  /// No description provided for @ttsErrorCustomVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 需要填写音色和语言'**
+  String get ttsErrorCustomVoice;
+
+  /// No description provided for @ttsErrorCustomKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 TTS 需要填写访问密钥'**
+  String get ttsErrorCustomKey;
+
+  /// No description provided for @ttsErrorCustomHttp.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务返回 HTTP {code}'**
+  String ttsErrorCustomHttp(Object code);
+
+  /// No description provided for @ttsErrorCustomNoAudio.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务没有返回音频'**
+  String get ttsErrorCustomNoAudio;
+
+  /// No description provided for @ttsErrorCustomTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务请求超时'**
+  String get ttsErrorCustomTimeout;
+
+  /// No description provided for @ttsErrorCustomFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义语音服务请求失败：{detail}'**
+  String ttsErrorCustomFailed(Object detail);
+
+  /// No description provided for @ttsErrorCustomSetup.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先配置自定义 TTS 的服务地址、音色和语言'**
+  String get ttsErrorCustomSetup;
+
+  /// No description provided for @closeWindowTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭真白萌'**
+  String get closeWindowTitle;
+
+  /// No description provided for @closeWindowMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择关闭窗口时的操作。'**
+  String get closeWindowMessage;
+
+  /// No description provided for @closeWindowRemember.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住我的选择'**
+  String get closeWindowRemember;
+
+  /// No description provided for @closeWindowMinimize.
+  ///
+  /// In zh, this message translates to:
+  /// **'最小化到托盘'**
+  String get closeWindowMinimize;
+
+  /// No description provided for @closeWindowExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出程序'**
+  String get closeWindowExit;
+
+  /// No description provided for @closeBehaviorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭窗口行为'**
+  String get closeBehaviorTitle;
+
+  /// No description provided for @closeBehaviorAsk.
+  ///
+  /// In zh, this message translates to:
+  /// **'每次关闭窗口时询问'**
+  String get closeBehaviorAsk;
+
+  /// No description provided for @closeBehaviorMinimize.
+  ///
+  /// In zh, this message translates to:
+  /// **'已记住：最小化到托盘'**
+  String get closeBehaviorMinimize;
+
+  /// No description provided for @closeBehaviorExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'已记住：退出程序'**
+  String get closeBehaviorExit;
+
+  /// No description provided for @closeBehaviorResetDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复为每次关闭都询问'**
+  String get closeBehaviorResetDone;
+
+  /// No description provided for @desktopSyncTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步'**
+  String get desktopSyncTitle;
+
+  /// No description provided for @desktopSyncing.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中'**
+  String get desktopSyncing;
+
+  /// No description provided for @desktopSyncUploading.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中：上传'**
+  String get desktopSyncUploading;
+
+  /// No description provided for @desktopSyncDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 同步中：下载'**
+  String get desktopSyncDownloading;
+
+  /// No description provided for @desktopDownloadTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线下载'**
+  String get desktopDownloadTitle;
+
+  /// No description provided for @undo.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销'**
+  String get undo;
+
+  /// No description provided for @readerChapterList.
+  ///
+  /// In zh, this message translates to:
+  /// **'章节列表'**
+  String get readerChapterList;
+
+  /// No description provided for @readerSearchInChapter.
+  ///
+  /// In zh, this message translates to:
+  /// **'文内搜索'**
+  String get readerSearchInChapter;
+
+  /// No description provided for @readerCreatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建 {time}'**
+  String readerCreatedAt(Object time);
+
+  /// No description provided for @readerUpdatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新 {time}'**
+  String readerUpdatedAt(Object time);
+
+  /// No description provided for @readerLikeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'点赞失败，请检查登录状态或网络'**
+  String get readerLikeFailed;
+
+  /// No description provided for @readerLinkCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制链接：{link}'**
+  String readerLinkCopied(Object link);
+
+  /// No description provided for @rewardAmountInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入大于 0 的整数金额'**
+  String get rewardAmountInvalid;
 }
 
 class _AppLocalizationsDelegate

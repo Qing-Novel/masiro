@@ -2658,4 +2658,356 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manage => 'Manage';
+
+  @override
+  String get trayStartTts => 'Start reading aloud';
+
+  @override
+  String get trayResumeTts => 'Resume reading aloud';
+
+  @override
+  String get trayPauseTts => 'Pause reading aloud';
+
+  @override
+  String get ttsNothingToResume => 'Nothing to resume';
+
+  @override
+  String get ttsTitle => 'Read aloud (TTS)';
+
+  @override
+  String get ttsCardSubtitle => 'Voice source, speed, voices and custom speech';
+
+  @override
+  String get ttsSource => 'Voice source';
+
+  @override
+  String get ttsSourceOnline => 'Online';
+
+  @override
+  String get ttsSourceSystem => 'System';
+
+  @override
+  String get ttsSourceCustom => 'Custom';
+
+  @override
+  String get ttsSourceOnlineHint =>
+      'Natural online voices, no key needed; switches voice for Chinese, Japanese and Korean. The text is sent to the online speech service, and it fails without a network.';
+
+  @override
+  String get ttsSourceSystemHint =>
+      'Uses the speech engine on this device. The text is not sent online; the matching voice data must be installed.';
+
+  @override
+  String get ttsSourceCustomHint =>
+      'Uses the SSML speech service you enter. Its address, voice and key are included in WebDAV sync and full backups.';
+
+  @override
+  String get ttsKeepPlaying => 'Keep reading after leaving the reader';
+
+  @override
+  String get ttsKeepPlayingOn =>
+      'Reading continues after you leave the reader. The floating bar is hidden; use the system media controls.';
+
+  @override
+  String get ttsKeepPlayingOff => 'Reading stops when you leave the reader.';
+
+  @override
+  String get ttsRate => 'Speed';
+
+  @override
+  String get ttsOnlineVoices => 'Online voices';
+
+  @override
+  String get ttsOnlineVoicesHint =>
+      'One voice per text language, chosen automatically by default.';
+
+  @override
+  String get ttsEngine => 'Speech engine';
+
+  @override
+  String get ttsNoVoiceList =>
+      'No system voices were found. The system default will be used.';
+
+  @override
+  String get ttsVoiceAuto => 'Automatic';
+
+  @override
+  String get ttsVoiceFemale => 'female';
+
+  @override
+  String get ttsVoiceMale => 'male';
+
+  @override
+  String get ttsLangChinese => 'Chinese';
+
+  @override
+  String get ttsLangJapanese => 'Japanese';
+
+  @override
+  String get ttsLangKorean => 'Korean';
+
+  @override
+  String get ttsLangOther => 'English / other';
+
+  @override
+  String get ttsCustomTitle => 'Custom SSML speech';
+
+  @override
+  String get ttsCustomHint =>
+      'All fields below, including the address, key and voice, are saved on this device and included in WebDAV sync and full backups.';
+
+  @override
+  String get ttsCustomEndpoint => 'Service address (HTTPS)';
+
+  @override
+  String get ttsCustomVoiceId => 'Voice ID';
+
+  @override
+  String get ttsCustomLocale => 'Language / locale';
+
+  @override
+  String get ttsCustomName => 'Display name';
+
+  @override
+  String get ttsCustomAuth => 'Authentication';
+
+  @override
+  String get ttsCustomAuthNone => 'None';
+
+  @override
+  String get ttsCustomAuthAzure =>
+      'Azure speech key (Ocp-Apim-Subscription-Key)';
+
+  @override
+  String get ttsCustomKey => 'Access key';
+
+  @override
+  String get ttsCustomFormat => 'Audio format';
+
+  @override
+  String get ttsCustomReady => 'Status: ready to read the current chapter';
+
+  @override
+  String get ttsCustomIncomplete => 'Status: setup incomplete';
+
+  @override
+  String get ttsLoadingVoice => 'Loading voice…';
+
+  @override
+  String get ttsOverlayTitle => 'System TTS overlay';
+
+  @override
+  String get ttsOverlayHint =>
+      'Show TTS controls over the system desktop. Off by default; requires overlay permission.';
+
+  @override
+  String get ttsPlay => 'Play';
+
+  @override
+  String get ttsPause => 'Pause';
+
+  @override
+  String get ttsStop => 'Stop';
+
+  @override
+  String get ttsStart => 'Read aloud';
+
+  @override
+  String get ttsStopReading => 'Stop reading aloud';
+
+  @override
+  String get ttsLongPressHint => 'Long press for read-aloud settings';
+
+  @override
+  String get ttsSlower => 'Slower';
+
+  @override
+  String get ttsFaster => 'Faster';
+
+  @override
+  String get ttsPreviousSegment => 'Previous';
+
+  @override
+  String get ttsNextSegment => 'Next';
+
+  @override
+  String get ttsPlaying => 'Playing';
+
+  @override
+  String get ttsPaused => 'Paused';
+
+  @override
+  String get ttsDefaultTitle => 'Masiro read aloud';
+
+  @override
+  String get ttsChannelHint => 'Read-aloud playback controls';
+
+  @override
+  String get ttsChapterUnavailable => 'This chapter can\'t be read aloud yet';
+
+  @override
+  String get ttsNoText => 'This chapter has nothing to read aloud';
+
+  @override
+  String get ttsUnsupported =>
+      'Reading aloud is not supported on this platform';
+
+  @override
+  String get ttsVoiceMissingTitle => 'Voice data missing';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return 'The system has no voice data for $languages. Reading may be silent or wrong.';
+  }
+
+  @override
+  String get ttsVoiceMissingHint =>
+      'Install voice data in the system text-to-speech settings, or switch to online voices in the read-aloud settings.';
+
+  @override
+  String get ttsVoiceMissingContinue => 'Read anyway';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => 'System speech settings';
+
+  @override
+  String get ttsVoiceMissingOpenApp => 'Read-aloud settings';
+
+  @override
+  String get ttsErrorNoText => 'This passage has no readable text';
+
+  @override
+  String get ttsErrorOnlineData => 'The online voice returned invalid data';
+
+  @override
+  String get ttsErrorOnlineLoad => 'Could not load the online voice';
+
+  @override
+  String get ttsErrorTooLong =>
+      'The audio for this passage is too large to cache';
+
+  @override
+  String get ttsErrorOnlineCut =>
+      'The online voice stopped early. Check your network and try again';
+
+  @override
+  String get ttsErrorOnlineConnect =>
+      'Could not reach the online voice. Check your network and try again';
+
+  @override
+  String get ttsErrorSystemNoAudio => 'The system voice produced no audio';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return 'System voice failed: $detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak =>
+      'The Linux system voice needs espeak-ng or espeak';
+
+  @override
+  String get ttsErrorCustomHttps => 'The custom TTS address must use HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => 'Custom TTS needs a voice and a language';
+
+  @override
+  String get ttsErrorCustomKey => 'Custom TTS needs an access key';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return 'The custom speech service returned HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio =>
+      'The custom speech service returned no audio';
+
+  @override
+  String get ttsErrorCustomTimeout => 'The custom speech service timed out';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return 'The custom speech service failed: $detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup =>
+      'Set the custom TTS address, voice and language first';
+
+  @override
+  String get closeWindowTitle => 'Close Masiro';
+
+  @override
+  String get closeWindowMessage => 'Choose what closing the window does.';
+
+  @override
+  String get closeWindowRemember => 'Remember my choice';
+
+  @override
+  String get closeWindowMinimize => 'Minimize to tray';
+
+  @override
+  String get closeWindowExit => 'Quit';
+
+  @override
+  String get closeBehaviorTitle => 'When closing the window';
+
+  @override
+  String get closeBehaviorAsk => 'Ask every time';
+
+  @override
+  String get closeBehaviorMinimize => 'Remembered: minimize to tray';
+
+  @override
+  String get closeBehaviorExit => 'Remembered: quit';
+
+  @override
+  String get closeBehaviorResetDone => 'You will be asked every time again';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV sync';
+
+  @override
+  String get desktopSyncing => 'WebDAV syncing';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV syncing: uploading';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV syncing: downloading';
+
+  @override
+  String get desktopDownloadTitle => 'Offline download';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get readerChapterList => 'Chapters';
+
+  @override
+  String get readerSearchInChapter => 'Search in chapter';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return 'Created $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get readerLikeFailed => 'Could not like. Check your login or network';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return 'Link copied: $link';
+  }
+
+  @override
+  String get rewardAmountInvalid => 'Enter a whole number above 0';
 }

@@ -12,6 +12,7 @@ import 'package:masiro/misc/announcement_link.dart';
 import 'package:masiro/misc/app_target.dart';
 import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
 import 'package:masiro/misc/masiro_link_target.dart';
 import 'package:masiro/misc/platform.dart';
@@ -257,7 +258,7 @@ Future<void> _resumeTts(GoRouter router) async {
   if (bookmark == null) {
     final context = shellContext;
     if (context != null && context.mounted) {
-      '暂无可继续播放的听书'.toast();
+      currentLocalizations().ttsNothingToResume.toast();
     }
     return;
   }

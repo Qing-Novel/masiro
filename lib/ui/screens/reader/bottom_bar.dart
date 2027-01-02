@@ -294,7 +294,7 @@ class _ChapterRow extends StatelessWidget {
         ),
         // 只有这个按钮会打开章节列表。
         IconButton(
-          tooltip: '章节列表',
+          tooltip: context.localizations().readerChapterList,
           visualDensity: VisualDensity.compact,
           iconSize: 22,
           onPressed: onChapterListClicked,

@@ -75,8 +75,10 @@ class TopBar extends StatelessWidget {
           if (onTts != null)
             Semantics(
               button: true,
-              label: ttsActive ? '停止听书' : '开始听书',
-              hint: '长按进入听书设置',
+              label: ttsActive
+                  ? context.localizations().ttsStopReading
+                  : context.localizations().ttsStart,
+              hint: context.localizations().ttsLongPressHint,
               child: InkResponse(
                 onTap: onTts,
                 onLongPress: onTtsLongPress,
@@ -97,7 +99,7 @@ class TopBar extends StatelessWidget {
             ),
           if (onSearch != null)
             IconButton(
-              tooltip: '文内搜索',
+              tooltip: context.localizations().readerSearchInChapter,
               onPressed: onSearch,
               icon: const Icon(Icons.search_rounded),
             ),

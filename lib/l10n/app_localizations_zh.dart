@@ -2573,6 +2573,343 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get manage => '管理';
+
+  @override
+  String get trayStartTts => '开始朗读';
+
+  @override
+  String get trayResumeTts => '继续播放';
+
+  @override
+  String get trayPauseTts => '暂停播放';
+
+  @override
+  String get ttsNothingToResume => '暂无可继续播放的听书';
+
+  @override
+  String get ttsTitle => '听书与 TTS';
+
+  @override
+  String get ttsCardSubtitle => '语音来源、语速、音色与自定义语音';
+
+  @override
+  String get ttsSource => '语音来源';
+
+  @override
+  String get ttsSourceOnline => '在线自然音';
+
+  @override
+  String get ttsSourceSystem => '系统引擎';
+
+  @override
+  String get ttsSourceCustom => '自定义';
+
+  @override
+  String get ttsSourceOnlineHint => '免密钥在线自然音，中日韩自动切换音色。正文会发送到在线语音服务；没有网络时会失败。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本机系统 TTS，正文不发送到在线语音服务；需要设备安装对应语音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填写的 SSML 语音服务。服务地址、音色、密钥等信息会随 WebDAV 和完整备份同步。';
+
+  @override
+  String get ttsKeepPlaying => '退出阅读页后继续播放';
+
+  @override
+  String get ttsKeepPlayingOn => '退出阅读页后继续听书，悬浮条隐藏，可用系统媒体通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '退出阅读页时停止听书。';
+
+  @override
+  String get ttsRate => '朗读语速';
+
+  @override
+  String get ttsOnlineVoices => '在线音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每行对应正文语言；默认会按语言自动选择。';
+
+  @override
+  String get ttsEngine => '语音引擎';
+
+  @override
+  String get ttsNoVoiceList => '没有读取到系统语音列表，将使用系统默认语音。';
+
+  @override
+  String get ttsVoiceAuto => '自动';
+
+  @override
+  String get ttsVoiceFemale => '女声';
+
+  @override
+  String get ttsVoiceMale => '男声';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韩文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自定义 SSML 语音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有字段（包括服务地址、密钥、音色）都会保存在本机设置中，并进入 WebDAV 同步和完整备份。';
+
+  @override
+  String get ttsCustomEndpoint => '服务地址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '语言 / Locale';
+
+  @override
+  String get ttsCustomName => '显示名称';
+
+  @override
+  String get ttsCustomAuth => '认证方式';
+
+  @override
+  String get ttsCustomAuthNone => '无认证';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 语音密钥（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '访问密钥';
+
+  @override
+  String get ttsCustomFormat => '音频格式';
+
+  @override
+  String get ttsCustomReady => '当前状态：已配置，可从当前章节开始朗读';
+
+  @override
+  String get ttsCustomIncomplete => '当前状态：未配置完成';
+
+  @override
+  String get ttsLoadingVoice => '正在加载语音…';
+
+  @override
+  String get ttsOverlayTitle => '系统悬浮控制条';
+
+  @override
+  String get ttsOverlayHint => '在系统桌面显示听书控制条；默认关闭。开启时需要授予悬浮窗权限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暂停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '开始听书';
+
+  @override
+  String get ttsStopReading => '停止听书';
+
+  @override
+  String get ttsLongPressHint => '长按进入听书设置';
+
+  @override
+  String get ttsSlower => '减速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暂停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌听书';
+
+  @override
+  String get ttsChannelHint => '听书语音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '当前章节暂不可朗读';
+
+  @override
+  String get ttsNoText => '当前章节没有可朗读内容';
+
+  @override
+  String get ttsUnsupported => '当前平台暂不支持听书';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少语音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系统没有安装「$languages」语音包，朗读可能没有声音或念错。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '请在系统的文字转语音设置里安装语音包，或在听书设置里改用在线自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍然朗读';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系统语音设置';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '听书设置';
+
+  @override
+  String get ttsErrorNoText => '这一段没有可朗读的文本';
+
+  @override
+  String get ttsErrorOnlineData => '在线语音返回了无效的数据';
+
+  @override
+  String get ttsErrorOnlineLoad => '在线语音加载失败';
+
+  @override
+  String get ttsErrorTooLong => '单段语音超过缓存上限';
+
+  @override
+  String get ttsErrorOnlineCut => '在线音源没有读完这一段，请检查网络后重试';
+
+  @override
+  String get ttsErrorOnlineConnect => '在线音源连接失败，请检查网络后重试';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系统语音合成没有生成有效的音频文件';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系统语音合成失败：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系统语音合成需要安装 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自定义 TTS 地址必须是 HTTPS 地址';
+
+  @override
+  String get ttsErrorCustomVoice => '自定义 TTS 需要填写音色和语言';
+
+  @override
+  String get ttsErrorCustomKey => '自定义 TTS 需要填写访问密钥';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自定义语音服务返回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自定义语音服务没有返回音频';
+
+  @override
+  String get ttsErrorCustomTimeout => '自定义语音服务请求超时';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自定义语音服务请求失败：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '请先配置自定义 TTS 的服务地址、音色和语言';
+
+  @override
+  String get closeWindowTitle => '关闭真白萌';
+
+  @override
+  String get closeWindowMessage => '请选择关闭窗口时的操作。';
+
+  @override
+  String get closeWindowRemember => '记住我的选择';
+
+  @override
+  String get closeWindowMinimize => '最小化到托盘';
+
+  @override
+  String get closeWindowExit => '退出程序';
+
+  @override
+  String get closeBehaviorTitle => '关闭窗口行为';
+
+  @override
+  String get closeBehaviorAsk => '每次关闭窗口时询问';
+
+  @override
+  String get closeBehaviorMinimize => '已记住：最小化到托盘';
+
+  @override
+  String get closeBehaviorExit => '已记住：退出程序';
+
+  @override
+  String get closeBehaviorResetDone => '已恢复为每次关闭都询问';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上传';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下载';
+
+  @override
+  String get desktopDownloadTitle => '离线下载';
+
+  @override
+  String get undo => '撤销';
+
+  @override
+  String get readerChapterList => '章节列表';
+
+  @override
+  String get readerSearchInChapter => '文内搜索';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '创建 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '点赞失败，请检查登录状态或网络';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已复制链接：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '请输入大于 0 的整数金额';
 }
 
 /// The translations for Chinese, as used in Hong Kong, using the Han script (`zh_Hant_HK`).
@@ -5146,6 +5483,343 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get manage => '管理';
+
+  @override
+  String get trayStartTts => '開始朗讀';
+
+  @override
+  String get trayResumeTts => '繼續播放';
+
+  @override
+  String get trayPauseTts => '暫停播放';
+
+  @override
+  String get ttsNothingToResume => '沒有可繼續播放的聽書';
+
+  @override
+  String get ttsTitle => '聽書與 TTS';
+
+  @override
+  String get ttsCardSubtitle => '語音來源、語速、音色與自訂語音';
+
+  @override
+  String get ttsSource => '語音來源';
+
+  @override
+  String get ttsSourceOnline => '線上自然音';
+
+  @override
+  String get ttsSourceSystem => '系統引擎';
+
+  @override
+  String get ttsSourceCustom => '自訂';
+
+  @override
+  String get ttsSourceOnlineHint => '免金鑰線上自然音，中日韓自動切換音色。正文會傳送到線上語音服務；沒有網路時會失敗。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本機系統 TTS，正文不會傳送到線上語音服務；裝置需要安裝對應的語音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填寫的 SSML 語音服務。服務網址、音色、金鑰等資訊會隨 WebDAV 和完整備份同步。';
+
+  @override
+  String get ttsKeepPlaying => '離開閱讀頁後繼續播放';
+
+  @override
+  String get ttsKeepPlayingOn => '離開閱讀頁後繼續聽書，懸浮條隱藏，可用系統媒體通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '離開閱讀頁時停止聽書。';
+
+  @override
+  String get ttsRate => '朗讀語速';
+
+  @override
+  String get ttsOnlineVoices => '線上音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每列對應正文語言；預設會依語言自動選擇。';
+
+  @override
+  String get ttsEngine => '語音引擎';
+
+  @override
+  String get ttsNoVoiceList => '沒有讀取到系統語音清單，將使用系統預設語音。';
+
+  @override
+  String get ttsVoiceAuto => '自動';
+
+  @override
+  String get ttsVoiceFemale => '女聲';
+
+  @override
+  String get ttsVoiceMale => '男聲';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韓文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自訂 SSML 語音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有欄位（包括服務網址、金鑰、音色）都會儲存在本機設定中，並納入 WebDAV 同步和完整備份。';
+
+  @override
+  String get ttsCustomEndpoint => '服務網址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '語言 / Locale';
+
+  @override
+  String get ttsCustomName => '顯示名稱';
+
+  @override
+  String get ttsCustomAuth => '驗證方式';
+
+  @override
+  String get ttsCustomAuthNone => '不驗證';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 語音金鑰（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '存取金鑰';
+
+  @override
+  String get ttsCustomFormat => '音訊格式';
+
+  @override
+  String get ttsCustomReady => '目前狀態：已設定，可從目前章節開始朗讀';
+
+  @override
+  String get ttsCustomIncomplete => '目前狀態：尚未設定完成';
+
+  @override
+  String get ttsLoadingVoice => '正在載入語音…';
+
+  @override
+  String get ttsOverlayTitle => '系統懸浮控制條';
+
+  @override
+  String get ttsOverlayHint => '在系統桌面顯示聽書控制條；預設關閉。開啟時需要授予懸浮視窗權限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暫停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '開始聽書';
+
+  @override
+  String get ttsStopReading => '停止聽書';
+
+  @override
+  String get ttsLongPressHint => '長按進入聽書設定';
+
+  @override
+  String get ttsSlower => '減速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暫停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌聽書';
+
+  @override
+  String get ttsChannelHint => '聽書語音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '目前章節暫時無法朗讀';
+
+  @override
+  String get ttsNoText => '目前章節沒有可朗讀的內容';
+
+  @override
+  String get ttsUnsupported => '目前平台暫不支援聽書';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少語音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系統沒有安裝「$languages」語音包，朗讀可能沒有聲音或唸錯。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '請在系統的文字轉語音設定中安裝語音包，或在聽書設定中改用線上自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍要朗讀';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系統語音設定';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '聽書設定';
+
+  @override
+  String get ttsErrorNoText => '這一段沒有可朗讀的文字';
+
+  @override
+  String get ttsErrorOnlineData => '線上語音傳回了無效的資料';
+
+  @override
+  String get ttsErrorOnlineLoad => '線上語音載入失敗';
+
+  @override
+  String get ttsErrorTooLong => '單段語音超過快取上限';
+
+  @override
+  String get ttsErrorOnlineCut => '線上音源沒有讀完這一段，請檢查網路後重試';
+
+  @override
+  String get ttsErrorOnlineConnect => '線上音源連線失敗，請檢查網路後重試';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系統語音合成沒有產生有效的音訊檔';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系統語音合成失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系統語音合成需要安裝 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自訂 TTS 網址必須是 HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => '自訂 TTS 需要填寫音色和語言';
+
+  @override
+  String get ttsErrorCustomKey => '自訂 TTS 需要填寫存取金鑰';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自訂語音服務傳回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自訂語音服務沒有傳回音訊';
+
+  @override
+  String get ttsErrorCustomTimeout => '自訂語音服務要求逾時';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自訂語音服務要求失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '請先設定自訂 TTS 的服務網址、音色和語言';
+
+  @override
+  String get closeWindowTitle => '關閉真白萌';
+
+  @override
+  String get closeWindowMessage => '請選擇關閉視窗時的動作。';
+
+  @override
+  String get closeWindowRemember => '記住我的選擇';
+
+  @override
+  String get closeWindowMinimize => '最小化到系統匣';
+
+  @override
+  String get closeWindowExit => '結束程式';
+
+  @override
+  String get closeBehaviorTitle => '關閉視窗行為';
+
+  @override
+  String get closeBehaviorAsk => '每次關閉視窗時詢問';
+
+  @override
+  String get closeBehaviorMinimize => '已記住：最小化到系統匣';
+
+  @override
+  String get closeBehaviorExit => '已記住：結束程式';
+
+  @override
+  String get closeBehaviorResetDone => '已恢復為每次關閉都詢問';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上傳';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下載';
+
+  @override
+  String get desktopDownloadTitle => '離線下載';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get readerChapterList => '章節列表';
+
+  @override
+  String get readerSearchInChapter => '文內搜尋';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '建立 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '按讚失敗，請檢查登入狀態或網路';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已複製連結：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '請輸入大於 0 的整數金額';
 }
 
 /// The translations for Chinese, as used in Taiwan, using the Han script (`zh_Hant_TW`).
@@ -7719,4 +8393,341 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get manage => '管理';
+
+  @override
+  String get trayStartTts => '開始朗讀';
+
+  @override
+  String get trayResumeTts => '繼續播放';
+
+  @override
+  String get trayPauseTts => '暫停播放';
+
+  @override
+  String get ttsNothingToResume => '沒有可繼續播放的聽書';
+
+  @override
+  String get ttsTitle => '聽書與 TTS';
+
+  @override
+  String get ttsCardSubtitle => '語音來源、語速、音色與自訂語音';
+
+  @override
+  String get ttsSource => '語音來源';
+
+  @override
+  String get ttsSourceOnline => '線上自然音';
+
+  @override
+  String get ttsSourceSystem => '系統引擎';
+
+  @override
+  String get ttsSourceCustom => '自訂';
+
+  @override
+  String get ttsSourceOnlineHint => '免金鑰線上自然音，中日韓自動切換音色。正文會傳送到線上語音服務；沒有網路時會失敗。';
+
+  @override
+  String get ttsSourceSystemHint => '使用本機系統 TTS，正文不會傳送到線上語音服務；裝置需要安裝對應的語音包。';
+
+  @override
+  String get ttsSourceCustomHint =>
+      '使用你填寫的 SSML 語音服務。服務網址、音色、金鑰等資訊會隨 WebDAV 和完整備份同步。';
+
+  @override
+  String get ttsKeepPlaying => '離開閱讀頁後繼續播放';
+
+  @override
+  String get ttsKeepPlayingOn => '離開閱讀頁後繼續聽書，懸浮條隱藏，可用系統媒體通知控制。';
+
+  @override
+  String get ttsKeepPlayingOff => '離開閱讀頁時停止聽書。';
+
+  @override
+  String get ttsRate => '朗讀語速';
+
+  @override
+  String get ttsOnlineVoices => '線上音色';
+
+  @override
+  String get ttsOnlineVoicesHint => '每列對應正文語言；預設會依語言自動選擇。';
+
+  @override
+  String get ttsEngine => '語音引擎';
+
+  @override
+  String get ttsNoVoiceList => '沒有讀取到系統語音清單，將使用系統預設語音。';
+
+  @override
+  String get ttsVoiceAuto => '自動';
+
+  @override
+  String get ttsVoiceFemale => '女聲';
+
+  @override
+  String get ttsVoiceMale => '男聲';
+
+  @override
+  String get ttsLangChinese => '中文';
+
+  @override
+  String get ttsLangJapanese => '日文';
+
+  @override
+  String get ttsLangKorean => '韓文';
+
+  @override
+  String get ttsLangOther => '英文 / 其他';
+
+  @override
+  String get ttsCustomTitle => '自訂 SSML 語音';
+
+  @override
+  String get ttsCustomHint =>
+      '以下所有欄位（包括服務網址、金鑰、音色）都會儲存在本機設定中，並納入 WebDAV 同步和完整備份。';
+
+  @override
+  String get ttsCustomEndpoint => '服務網址（HTTPS）';
+
+  @override
+  String get ttsCustomVoiceId => '音色 ID';
+
+  @override
+  String get ttsCustomLocale => '語言 / Locale';
+
+  @override
+  String get ttsCustomName => '顯示名稱';
+
+  @override
+  String get ttsCustomAuth => '驗證方式';
+
+  @override
+  String get ttsCustomAuthNone => '不驗證';
+
+  @override
+  String get ttsCustomAuthAzure => 'Azure 語音金鑰（Ocp-Apim-Subscription-Key）';
+
+  @override
+  String get ttsCustomKey => '存取金鑰';
+
+  @override
+  String get ttsCustomFormat => '音訊格式';
+
+  @override
+  String get ttsCustomReady => '目前狀態：已設定，可從目前章節開始朗讀';
+
+  @override
+  String get ttsCustomIncomplete => '目前狀態：尚未設定完成';
+
+  @override
+  String get ttsLoadingVoice => '正在載入語音…';
+
+  @override
+  String get ttsOverlayTitle => '系統懸浮控制條';
+
+  @override
+  String get ttsOverlayHint => '在系統桌面顯示聽書控制條；預設關閉。開啟時需要授予懸浮視窗權限。';
+
+  @override
+  String get ttsPlay => '播放';
+
+  @override
+  String get ttsPause => '暫停';
+
+  @override
+  String get ttsStop => '停止';
+
+  @override
+  String get ttsStart => '開始聽書';
+
+  @override
+  String get ttsStopReading => '停止聽書';
+
+  @override
+  String get ttsLongPressHint => '長按進入聽書設定';
+
+  @override
+  String get ttsSlower => '減速';
+
+  @override
+  String get ttsFaster => '加速';
+
+  @override
+  String get ttsPreviousSegment => '上一段';
+
+  @override
+  String get ttsNextSegment => '下一段';
+
+  @override
+  String get ttsPlaying => '播放中';
+
+  @override
+  String get ttsPaused => '已暫停';
+
+  @override
+  String get ttsDefaultTitle => '真白萌聽書';
+
+  @override
+  String get ttsChannelHint => '聽書語音播放控制';
+
+  @override
+  String get ttsChapterUnavailable => '目前章節暫時無法朗讀';
+
+  @override
+  String get ttsNoText => '目前章節沒有可朗讀的內容';
+
+  @override
+  String get ttsUnsupported => '目前平台暫不支援聽書';
+
+  @override
+  String get ttsVoiceMissingTitle => '缺少語音包';
+
+  @override
+  String ttsVoiceMissingBody(Object languages) {
+    return '系統沒有安裝「$languages」語音包，朗讀可能沒有聲音或唸錯。';
+  }
+
+  @override
+  String get ttsVoiceMissingHint => '請在系統的文字轉語音設定中安裝語音包，或在聽書設定中改用線上自然音。';
+
+  @override
+  String get ttsVoiceMissingContinue => '仍要朗讀';
+
+  @override
+  String get ttsVoiceMissingOpenSystem => '系統語音設定';
+
+  @override
+  String get ttsVoiceMissingOpenApp => '聽書設定';
+
+  @override
+  String get ttsErrorNoText => '這一段沒有可朗讀的文字';
+
+  @override
+  String get ttsErrorOnlineData => '線上語音傳回了無效的資料';
+
+  @override
+  String get ttsErrorOnlineLoad => '線上語音載入失敗';
+
+  @override
+  String get ttsErrorTooLong => '單段語音超過快取上限';
+
+  @override
+  String get ttsErrorOnlineCut => '線上音源沒有讀完這一段，請檢查網路後重試';
+
+  @override
+  String get ttsErrorOnlineConnect => '線上音源連線失敗，請檢查網路後重試';
+
+  @override
+  String get ttsErrorSystemNoAudio => '系統語音合成沒有產生有效的音訊檔';
+
+  @override
+  String ttsErrorSystem(Object detail) {
+    return '系統語音合成失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorNeedEspeak => 'Linux 系統語音合成需要安裝 espeak-ng 或 espeak';
+
+  @override
+  String get ttsErrorCustomHttps => '自訂 TTS 網址必須是 HTTPS';
+
+  @override
+  String get ttsErrorCustomVoice => '自訂 TTS 需要填寫音色和語言';
+
+  @override
+  String get ttsErrorCustomKey => '自訂 TTS 需要填寫存取金鑰';
+
+  @override
+  String ttsErrorCustomHttp(Object code) {
+    return '自訂語音服務傳回 HTTP $code';
+  }
+
+  @override
+  String get ttsErrorCustomNoAudio => '自訂語音服務沒有傳回音訊';
+
+  @override
+  String get ttsErrorCustomTimeout => '自訂語音服務要求逾時';
+
+  @override
+  String ttsErrorCustomFailed(Object detail) {
+    return '自訂語音服務要求失敗：$detail';
+  }
+
+  @override
+  String get ttsErrorCustomSetup => '請先設定自訂 TTS 的服務網址、音色和語言';
+
+  @override
+  String get closeWindowTitle => '關閉真白萌';
+
+  @override
+  String get closeWindowMessage => '請選擇關閉視窗時的動作。';
+
+  @override
+  String get closeWindowRemember => '記住我的選擇';
+
+  @override
+  String get closeWindowMinimize => '最小化到系統匣';
+
+  @override
+  String get closeWindowExit => '結束程式';
+
+  @override
+  String get closeBehaviorTitle => '關閉視窗行為';
+
+  @override
+  String get closeBehaviorAsk => '每次關閉視窗時詢問';
+
+  @override
+  String get closeBehaviorMinimize => '已記住：最小化到系統匣';
+
+  @override
+  String get closeBehaviorExit => '已記住：結束程式';
+
+  @override
+  String get closeBehaviorResetDone => '已恢復為每次關閉都詢問';
+
+  @override
+  String get desktopSyncTitle => 'WebDAV 同步';
+
+  @override
+  String get desktopSyncing => 'WebDAV 同步中';
+
+  @override
+  String get desktopSyncUploading => 'WebDAV 同步中：上傳';
+
+  @override
+  String get desktopSyncDownloading => 'WebDAV 同步中：下載';
+
+  @override
+  String get desktopDownloadTitle => '離線下載';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get readerChapterList => '章節列表';
+
+  @override
+  String get readerSearchInChapter => '文內搜尋';
+
+  @override
+  String readerCreatedAt(Object time) {
+    return '建立 $time';
+  }
+
+  @override
+  String readerUpdatedAt(Object time) {
+    return '更新 $time';
+  }
+
+  @override
+  String get readerLikeFailed => '按讚失敗，請檢查登入狀態或網路';
+
+  @override
+  String readerLinkCopied(Object link) {
+    return '已複製連結：$link';
+  }
+
+  @override
+  String get rewardAmountInvalid => '請輸入大於 0 的整數金額';
 }
