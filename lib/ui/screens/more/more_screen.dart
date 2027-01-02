@@ -349,9 +349,22 @@ class _MoreScreenState extends State<MoreScreen> {
       );
       final body = fillHeight
           ? (scrollCards
-              ? SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: Center(child: cards),
+              ? NotificationListener<OverscrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.overscroll < 0 &&
+                        notification.metrics.pixels <=
+                            notification.metrics.minScrollExtent) {
+                      unawaited(_refreshController.callRefresh());
+                      return true;
+                    }
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: Center(child: cards),
+                  ),
                 )
               : Center(child: cards))
           : Align(

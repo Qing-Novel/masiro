@@ -144,7 +144,7 @@ export default class EntryAbility extends FlutterAbility {
   private applyWindowBackground(windowStage: window.WindowStage): void {
     this.mainWindowStage = windowStage;
     windowStage.getMainWindow().then((mainWindow: window.Window) => {
-      mainWindow.setWindowBackgroundColor(this.isDarkMode() ? '#121212' : '#F8F6FC');
+      mainWindow.setWindowBackgroundColor(this.isDarkMode() ? '#121212' : '#FFFFFF');
     }).catch(() => {
       // 拿不到主窗口时忽略：不影响功能。
     });

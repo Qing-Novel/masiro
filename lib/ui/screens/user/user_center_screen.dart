@@ -101,6 +101,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   String? _error;
   int _generation = 0;
   final _profileRefreshController = EasyRefreshController();
+  final _profileScrollController = ScrollController();
 
   List<UserCenterPost> _posts = [];
   bool _postsLoaded = false;
@@ -145,6 +146,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   @override
   void dispose() {
     _profileRefreshController.dispose();
+    _profileScrollController.dispose();
     _tabController
       ..removeListener(_onTabChanged)
       ..dispose();
@@ -771,6 +773,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
     }
     final scheme = Theme.of(context).colorScheme;
     return ListView(
+      physics: widget.embedded ? null : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         Wrap(
@@ -1147,10 +1150,17 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   }
 
   Widget _buildEmpty(String message) {
-    return Center(
+    final child = Center(
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+    if (widget.embedded) return child;
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(height: constraints.maxHeight, child: child),
       ),
     );
   }
@@ -1171,6 +1181,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
 
     final itemCount = _posts.length + 1;
     return ListView.builder(
+      physics: widget.embedded ? null : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       itemCount: itemCount,
       itemBuilder: (context, index) {
@@ -1348,6 +1359,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       return _buildEmpty(_localized(context, zh: '无', en: 'No users'));
     }
     return ListView.separated(
+      physics: widget.embedded ? null : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       itemCount: users.length,
       separatorBuilder: (_, __) => const Divider(height: 1),
@@ -1431,6 +1443,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
       books.original,
     );
     return ListView(
+      physics: widget.embedded ? null : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: children,
     );
@@ -1537,12 +1550,16 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                   ))
             : EasyRefresh(
                 controller: _profileRefreshController,
+                scrollController: _profileScrollController,
+                isNested: true,
                 header: classicHeader(context),
                 onRefresh: _refresh,
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 960),
                     child: NestedScrollView(
+                      controller: _profileScrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
                       headerSliverBuilder: (context, innerBoxIsScrolled) => [
                         SliverToBoxAdapter(child: _buildHeader(profile)),
                         SliverPersistentHeader(

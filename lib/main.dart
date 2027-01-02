@@ -19,7 +19,6 @@ import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/cloud_sync_service.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/cookie.dart';
-import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/desktop_autostart.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
@@ -34,6 +33,7 @@ import 'package:masiro/misc/zh_conversion.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_widget_service.dart';
 import 'package:masiro/ui/app.dart';
+import 'package:masiro/ui/widgets/loading_indicator.dart';
 import 'package:window_manager/window_manager.dart';
 
 const MethodChannel _showUiChannel =
@@ -97,8 +97,6 @@ Future<void> main([List<String> args = const <String>[]]) async {
   // Android 上第二次 runApp 会重建 root widget，Android 10 等老系统里
   // 会把 WebView 平台视图的重绘通道打乱，表现为登录页卡住不动。
   if (isOhos) {
-    // 鸿蒙原生开屏图标之后，Flutter 启动页继续显示同一张同尺寸图标，
-    // 视觉上保持一个开屏页；不在这里再绘制额外的加载圈。
     runApp(const BootstrapLoadingApp());
   }
 
@@ -331,21 +329,28 @@ class BootstrapLoadingApp extends StatelessWidget {
             backgroundColor:
                 isDark ? const Color(0xFF121212) : const Color(0xFFF8F6FC),
             body: Center(
-              child: Builder(
-                builder: (context) {
-                  // 原生 startWindowIcon 按图片实际像素大小居中显示（336px）；
-                  // Flutter 侧按同样物理像素尺寸显示同一张图，避免大小跳变。
-                  final iconSize =
-                      336.0 / MediaQuery.devicePixelRatioOf(context);
-                  return Image.asset(
-                    showDebugTools
-                        ? 'assets/icon/debug_icon_round_336.png'
-                        : 'assets/icon/startup_placeholder.png',
-                    width: iconSize,
-                    height: iconSize,
-                    fit: BoxFit.contain,
-                  );
-                },
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/icon/icon.png',
+                      width: 104,
+                      height: 104,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: AppLoadingIndicator(
+                      strokeWidth: 2.6,
+                      color: isDark ? Colors.white54 : const Color(0xFF547DD1),
+                    ),
+                  ),
+                ],
               ),
             ),
           );

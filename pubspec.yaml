@@ -102,8 +102,6 @@ flutter:
   assets:
     - pubspec.yaml
     - assets/icon/icon.png
-    - assets/icon/startup_placeholder.png
-    - assets/icon/debug_icon_round_336.png
     - assets/icon/tray_icon.ico
     - assets/reader_themes/
 
