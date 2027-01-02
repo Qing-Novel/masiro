@@ -11,6 +11,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:image/image.dart' as img;
 import 'package:logger/logger.dart';
 import 'package:masiro/data/network/account_http_client.dart';
+import 'package:masiro/data/repository/favorites_page_cache.dart';
 import 'package:masiro/data/repository/history_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/notice_center.dart';
@@ -163,6 +164,22 @@ class HomeWidgetService {
         favoriteNovels =
             await getIt<MasiroRepository>().getFavorites(dio: accountDio);
         favoritesLoaded = true;
+      } catch (error) {
+        _log('load favorites for widget failed: $error');
+        // 刷新失败时不能为空，否则会覆盖桌面卡片上已有的正常数据；
+        // 先退回收藏页的本地快照，等下次网络成功再更新。
+        try {
+          final cached = await const FavoritesPageCacheStore().load(userId);
+          if (cached != null) {
+            favoriteNovels = cached;
+            favoritesLoaded = true;
+            _logInfo('widget favorites fallback cache account=$userId');
+          }
+        } catch (cacheError) {
+          _log('load favorites widget cache failed: $cacheError');
+        }
+      }
+      if (favoritesLoaded) {
         for (final novel in favoriteNovels) {
           if (prefs.hideR17 && novel.r17) {
             continue;
@@ -189,8 +206,6 @@ class HomeWidgetService {
             break;
           }
         }
-      } catch (error) {
-        _log('load favorites for widget failed: $error');
       }
     }
 
@@ -386,7 +401,12 @@ class HomeWidgetService {
     }
 
     var allUpdated = true;
+    final skipFavoritesSnapshot = needFavorites && !favoritesLoaded;
     for (final kind in installed) {
+      if (kind == 'favorites' && skipFavoritesSnapshot) {
+        allUpdated = false;
+        continue;
+      }
       if (!await _isCurrentAccount(userId)) {
         _dirty = true;
         return;
@@ -431,11 +451,14 @@ class HomeWidgetService {
       _dirty = true;
       return;
     }
-    final usedKeys = <String>{
-      for (final item in allItems) item.coverKey,
-    };
-    coverIndex.removeWhere((key, _) => !usedKeys.contains(key));
-    await _saveCoverIndex(coverIndex);
+    // 收藏快照未成功时不清理封面索引，避免旧快照还在但封面文件已被删。
+    if (!skipFavoritesSnapshot) {
+      final usedKeys = <String>{
+        for (final item in allItems) item.coverKey,
+      };
+      coverIndex.removeWhere((key, _) => !usedKeys.contains(key));
+      await _saveCoverIndex(coverIndex);
+    }
     if (allUpdated) {
       await _cleanupCoverFiles(covers.values.toSet());
     }
