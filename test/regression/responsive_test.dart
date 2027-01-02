@@ -35,15 +35,16 @@ void main() {
   });
 
   group('forumGridColumns', () {
-    test('竖屏 1 列，横屏先 2 列', () {
+    test('竖屏 1 列，窄横屏 2 列，平板 3 列', () {
       expect(forumGridColumns(400), 1);
-      expect(forumGridColumns(792), 2);
+      expect(forumGridColumns(650), 2);
+      expect(forumGridColumns(792), 3);
     });
 
-    test('大屏按宽度增加，但比首页稀疏', () {
-      expect(forumGridColumns(1280), 3);
-      expect(forumGridColumns(1600), 4);
-      expect(forumGridColumns(2200), 4);
+    test('大屏按宽度增加，最多 6 列', () {
+      expect(forumGridColumns(1280), 4);
+      expect(forumGridColumns(1600), 5);
+      expect(forumGridColumns(2200), 6);
     });
   });
 
