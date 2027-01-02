@@ -11,6 +11,7 @@ import 'package:masiro/data/repository/home_widget_service.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/user.dart';
+import 'package:masiro/data/repository/notice_push_runtime.dart';
 import 'package:masiro/data/repository/profile_repository.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/data/sync/sync_events.dart';
@@ -181,6 +182,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     final fresh = await _userRepository.getCurrentUser() ?? user;
     add(UserSwitched(user: fresh));
     HomeWidgetService.instance.scheduleUpdate();
+    unawaited(NoticePushRuntime.instance.onAccountChanged());
   }
 
   /// 保存登录 Cookie 与用户信息。
@@ -194,6 +196,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       _profileRepository.setNeedsRefresh(true);
       add(UserInitialized());
       HomeWidgetService.instance.scheduleUpdate();
+      unawaited(NoticePushRuntime.instance.onAccountChanged());
       return null;
     } catch (e) {
       _logger.e('Failed to save cookies and user.', error: e);

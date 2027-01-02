@@ -155,7 +155,14 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
         ),
         title: Text(localizations.login),
         actions: [
-          TextButton(
+          IconButton(
+            tooltip: _localized(
+              context,
+              zh: '返回登录',
+              en: 'Back to login',
+            ),
+            enableFeedback: true,
+            icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -163,13 +170,6 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
                 context.go(RoutePath.login);
               }
             },
-            child: Text(
-              _localized(
-                context,
-                zh: '返回登录',
-                en: 'Back to login',
-              ),
-            ),
           ),
           const WebDavLoginButton(),
           IconButton(
@@ -197,7 +197,14 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (browser != null) browser.buildView(context),
+          if (browser != null)
+            SafeArea(
+              top: false,
+              bottom: false,
+              left: true,
+              right: true,
+              child: browser.buildView(context),
+            ),
           if (_loading)
             const ColoredBox(
               color: Colors.white,

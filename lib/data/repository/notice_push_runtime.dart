@@ -31,6 +31,7 @@ class NoticePushRuntime {
   Timer? _timer;
   bool _polling = false;
   bool _catchUpRunning = false;
+  bool _permissionPrompted = false;
   bool _initialized = false;
   bool _foreground = true;
   bool _backgroundServiceStarted = false;
@@ -50,6 +51,7 @@ class NoticePushRuntime {
     // 先强制补查离线期间的新消息，再启动常规轮询；否则启动时的常规
     // _tick 可能先写入 lastPollAt，导致补查被间隔判断吞掉。
     _settings = settings;
+    await _ensureNotificationPermission();
     await catchUp();
     await apply(settings, startup: true);
     if (isOhos) {
@@ -82,6 +84,7 @@ class NoticePushRuntime {
     NoticePushSettings settings, {
     bool startup = false,
   }) async {
+    final wasEnabled = _settings.enabled;
     _settings = settings;
     if (Platform.isAndroid && !isOhos) {
       if (settings.backgroundKeepalive) {
@@ -95,6 +98,9 @@ class NoticePushRuntime {
       }
     }
     _syncTimerWithLifecycle();
+    if (settings.enabled && !wasEnabled && _initialized) {
+      unawaited(onAccountChanged());
+    }
   }
 
   /// App 前后台状态变化时由根 Widget 调用。
@@ -111,6 +117,27 @@ class NoticePushRuntime {
     }
   }
 
+  Future<void> _ensureNotificationPermission() async {
+    if (!_settings.enabled) return;
+    final service = NoticeNotificationService.instance;
+    if (await service.notificationsEnabled()) return;
+    if (_permissionPrompted) return;
+    _permissionPrompted = true;
+    final granted = await service.requestNotificationPermission();
+    _log('notice permission requested granted=$granted');
+  }
+
+  /// 登录/注册/添加账号/切换账号后立即请求权限并补查。
+  Future<void> onAccountChanged() async {
+    if (!_initialized) {
+      await initialize();
+    }
+    final settings = await _settingsStore.load();
+    _settings = settings;
+    await _ensureNotificationPermission();
+    await catchUp();
+  }
+
   /// 强制补查离线期间的新消息；不受轮询间隔限制，也不只看未读数。
   Future<void> catchUp() async {
     if (!_initialized || _catchUpRunning || _polling) return;
@@ -121,6 +148,10 @@ class NoticePushRuntime {
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
       final result = await _engine.poll(catchUp: true);
+      _log(
+        'notice catch-up accounts=${result.accountsChecked} '
+        'batches=${result.batches.length} error=${result.error}',
+      );
       if (result.batches.isNotEmpty) {
         await NoticeNotificationService.instance.showBatches(
           result.batches,

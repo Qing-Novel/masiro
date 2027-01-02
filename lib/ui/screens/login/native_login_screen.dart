@@ -1959,15 +1959,15 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
           ),
           actions: [
             if (_challengeVisible)
-              TextButton(
-                onPressed: _returnToLoginForm,
-                child: Text(
-                  _localized(
-                    context,
-                    zh: '返回登录',
-                    en: 'Back to login',
-                  ),
+              IconButton(
+                tooltip: _localized(
+                  context,
+                  zh: '返回登录',
+                  en: 'Back to login',
                 ),
+                enableFeedback: true,
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: _returnToLoginForm,
               ),
             if (_challengeVisible)
               IconButton(
@@ -2005,7 +2005,14 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (browser != null) browser.buildView(context),
+            if (browser != null)
+              SafeArea(
+                top: false,
+                bottom: false,
+                left: true,
+                right: true,
+                child: browser.buildView(context),
+              ),
             // CF 验证期间必须让 WebView 独占页面，不能保留隐藏的原生表单。
             if (!_challengeVisible) _buildForm(context),
           ],

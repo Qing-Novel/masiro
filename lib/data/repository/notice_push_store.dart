@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 消息推送设置。可见开关走 WebDAV 应用设置同步；去重状态留在本机。
 class NoticePushSettings {
   const NoticePushSettings({
-    this.enabled = false,
+    this.enabled = true,
     this.novelEnabled = true,
     this.systemEnabled = true,
     this.replyEnabled = true,
@@ -117,7 +117,7 @@ class NoticePushSettingsStore {
 
   NoticePushSettings loadFrom(SharedPreferences prefs) {
     return NoticePushSettings(
-      enabled: prefs.getBool(enabledKey) ?? false,
+      enabled: prefs.getBool(enabledKey) ?? true,
       novelEnabled: prefs.getBool(novelEnabledKey) ?? true,
       systemEnabled: prefs.getBool(systemEnabledKey) ?? true,
       replyEnabled: prefs.getBool(replyEnabledKey) ?? true,

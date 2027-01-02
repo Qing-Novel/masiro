@@ -207,6 +207,15 @@ class NoticePushEngine {
         }
         events.add(NoticePushEvent.fromItem(item, item.id));
       }
+    } else if (!previousInitialized && catchUp && settings.novelEnabled) {
+      // 新装后首次登录：把当前未读聚合成一个通知，不逐条刷屏，也不把
+      // 历史消息标记为已读。
+      for (final item in items) {
+        if (item.isRead || blockedIds.contains(item.novelId)) {
+          continue;
+        }
+        events.add(NoticePushEvent.fromItem(item, item.id));
+      }
     }
     final nextIds = <String>[
       for (final item in items) item.id,
@@ -257,7 +266,8 @@ class NoticePushEngine {
       state = _mergeSystem(
         user: user,
         state: state,
-        events: settings.systemEnabled && (systemUnread > 0 || catchUp)
+        events: settings.systemEnabled &&
+                (systemUnread > 0 || (catchUp && state.systemInitialized))
             ? page.items
             : const <NoticeItem>[],
         markItems: page.items,
@@ -278,7 +288,8 @@ class NoticePushEngine {
       state = _mergeReply(
         user: user,
         state: state,
-        events: settings.replyEnabled && (replyUnread > 0 || catchUp)
+        events: settings.replyEnabled &&
+                (replyUnread > 0 || (catchUp && state.replyInitialized))
             ? page.items
             : const <NoticeItem>[],
         markItems: page.items,
@@ -302,7 +313,7 @@ class NoticePushEngine {
   }) {
     final seen = state.systemIds.toSet();
     final created = <NoticePushEvent>[];
-    if (state.systemInitialized) {
+    if (state.systemInitialized || catchUp) {
       for (final item in events) {
         final key = _systemKey(item);
         if (seen.contains(key)) {
@@ -343,7 +354,7 @@ class NoticePushEngine {
   }) {
     final seen = state.replyIds.toSet();
     final created = <NoticePushEvent>[];
-    if (state.replyInitialized) {
+    if (state.replyInitialized || catchUp) {
       for (final item in events) {
         if (seen.contains(item.id)) {
           continue;
