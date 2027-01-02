@@ -42,6 +42,20 @@ void main() {
     expect(segments.single.text, '真的吗……？！」');
   });
 
+  test('只有不换行空格、零宽空格或间隔点的段落不朗读', () {
+    for (final blank in ['\u00a0', '\u00a0 \u00a0', '\ufeff', '···']) {
+      expect(segmentsOf(blank), isEmpty, reason: blank.codeUnits.toString());
+    }
+  });
+
+  test('段首的不换行空格不朗读，位置仍对应原文', () {
+    final segment = segmentsOf('\u00a0 \u00a0 只是').single;
+
+    expect(segment.text, '只是');
+    expect(segment.startOffset, 4);
+    expect(segment.endOffset, 6);
+  });
+
   group('卷名', () {
     Chapter chapter(int id) => Chapter(
           id: id,
