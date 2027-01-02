@@ -268,7 +268,7 @@ class ReaderTtsService extends ChangeNotifier {
             pageBoundaries: pageBoundaries,
           )
         : ttsSegmentsForContent(
-            content,
+            applyVolumeTitle(chapterDetail, content),
             pageBoundaries: pageBoundaries,
           );
     if (segments.isEmpty) {

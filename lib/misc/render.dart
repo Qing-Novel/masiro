@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
+import 'package:masiro/misc/chapter.dart';
 import 'package:masiro/misc/web_link.dart';
 import 'package:masiro/misc/zh_conversion.dart';
 
@@ -66,6 +67,13 @@ ChapterContent hideVolumeTitle(ChapterContent content) {
     ],
   );
 }
+
+/// 卷名只在每卷第一章前单独占一页，其余章节不显示。阅读页和朗读共用，
+/// 否则换章后会朗读出页面上看不到的卷名。
+ChapterContent applyVolumeTitle(ChapterDetail detail, ChapterContent content) =>
+    isFirstChapterOfVolume(detail.volumes, detail.chapterId)
+        ? applyVolumeTitlePage(content)
+        : hideVolumeTitle(content);
 
 /// 弯引号没有直排写法，按国标换成直角引号。
 const _verticalQuotes = {'“': '『', '”': '』', '‘': '「', '’': '」'};

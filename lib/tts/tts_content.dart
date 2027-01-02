@@ -19,7 +19,9 @@ class TtsPageBoundary {
 /// 把 Masiro 的章节元素转换成朗读块。图片、空白元素仍保留 blockIndex，但
 /// [adaptReaderBlocksToTts] 会跳过不可朗读的块；这样分段仍能回查原文位置。
 List<TtsReaderBlock> ttsReaderBlocksForChapter(ChapterDetail detail) {
-  final blocks = _ttsReaderBlocksForElements(detail.content.elements);
+  final blocks = _ttsReaderBlocksForElements(
+    applyVolumeTitle(detail, detail.content).elements,
+  );
   if (blocks.isEmpty && detail.textContent.trim().isNotEmpty) {
     blocks.add(TtsReaderBlock(text: detail.textContent, blockIndex: 0));
   }

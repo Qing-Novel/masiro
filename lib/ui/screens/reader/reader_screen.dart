@@ -477,11 +477,8 @@ class _ReaderScreenState extends State<ReaderScreen>
         _contentCache != null) {
       return _contentCache!;
     }
-    var prepared = applyFirstLineIndent(content, indent);
-    // 卷名只在每卷第一章前单独占一页，其余章节不显示。
-    prepared = isFirstChapterOfVolume(detail.volumes, detail.chapterId)
-        ? applyVolumeTitlePage(prepared)
-        : hideVolumeTitle(prepared);
+    var prepared =
+        applyVolumeTitle(detail, applyFirstLineIndent(content, indent));
     if (vertical) {
       prepared = applyVerticalPunctuation(prepared);
     }
