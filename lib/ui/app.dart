@@ -170,6 +170,8 @@ class _AppState extends State<App>
     _setForeground(true);
     unawaited(CloudSyncService.instance.sync());
     widget.router.routerDelegate.addListener(_onHdsRouteChanged);
+    HdsNavService.instance.onHostVisibilityChanged = _onHdsRouteChanged;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onHdsRouteChanged());
     _notificationClickSub =
         AudioService.notificationClicked.listen(_onNotificationClicked);
     HdsNavService.instance.onTabSelected = (index) {
@@ -208,7 +210,10 @@ class _AppState extends State<App>
   }
 
   void _onHdsRouteChanged() {
-    final path = widget.router.routerDelegate.currentConfiguration.uri.path;
+    final matches = widget.router.routerDelegate.currentConfiguration.matches;
+    final path = matches.isEmpty
+        ? ''
+        : matches.last.matchedLocation;
     final isMain = path == RoutePath.home ||
         path == RoutePath.forum ||
         path == RoutePath.favorites ||
@@ -251,6 +256,7 @@ class _AppState extends State<App>
   void dispose() {
     _notificationClickSub?.cancel();
     widget.router.routerDelegate.removeListener(_onHdsRouteChanged);
+    HdsNavService.instance.onHostVisibilityChanged = null;
     HdsNavService.instance.onTabSelected = null;
     HdsNavService.instance.onTabReselect = null;
     ReaderTtsService.instance.removeListener(_syncTtsBackgroundOverlay);

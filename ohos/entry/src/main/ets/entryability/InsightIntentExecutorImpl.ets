@@ -1,5 +1,6 @@
 import { insightIntent, InsightIntentExecutor, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { window } from '@kit.ArkUI';
 
 const TAG = 'MasiroPlayAudioIntent';
 
@@ -8,7 +9,9 @@ export default class InsightIntentExecutorImpl extends InsightIntentExecutor {
   async onExecuteInUIAbilityForegroundMode(
     intentName: string,
     intentParam: Record<string, Object>,
+    windowStage?: window.WindowStage,
   ): Promise<insightIntent.ExecuteResult> {
+    hilog.info(0x0000, TAG, `foreground windowStage=${windowStage !== undefined}`);
     return this.execute(intentName, intentParam, 'foreground');
   }
 

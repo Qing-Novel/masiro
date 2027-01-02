@@ -105,7 +105,7 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
     final useHdsNav = isMobilePhone && !wide && isOhos &&
         HdsNavService.instance.supported &&
         HdsNavService.instance.enabled;
-    HdsNavService.instance.hostVisible = useHdsNav;
+    HdsNavService.instance.setHostVisible(useHdsNav);
     final currentTab = _selectedTabForLocation(path);
     final scheme = Theme.of(context).colorScheme;
     unawaited(
@@ -116,7 +116,6 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
       ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      HdsNavService.instance.setVisible(useHdsNav);
       if (currentTab >= 0) {
         HdsNavService.instance.setSelected(currentTab);
       }

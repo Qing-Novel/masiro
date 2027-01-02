@@ -86,7 +86,7 @@ struct Index {
         .barOverlap(true)
         .barPosition(BarPosition.End)
         .vertical(false)
-        .barBackgroundColor(this.hdsSurface)
+        .barBackgroundColor(Color.Transparent)
         .barFloatingStyle({
           barSideMargin: 16,
           barBottomMargin: 8 + this.safeBottom,

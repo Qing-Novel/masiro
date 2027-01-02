@@ -17,6 +17,7 @@ class HdsNavService {
   bool enabled = false;
   bool _visible = false;
   bool hostVisible = false;
+  void Function()? onHostVisibilityChanged;
   String? _themeKey;
   void Function(int index)? onTabSelected;
   void Function(int index)? onTabReselect;
@@ -51,6 +52,12 @@ class HdsNavService {
         'enabled': enabled,
       });
     } catch (_) {}
+  }
+
+  void setHostVisible(bool value) {
+    if (hostVisible == value) return;
+    hostVisible = value;
+    onHostVisibilityChanged?.call();
   }
 
   Future<void> setVisible(bool value) async {

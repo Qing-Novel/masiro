@@ -32,10 +32,6 @@ export class TtsAvSessionManager {
       return;
     }
     const active = data['active'] === true;
-    if (!active) {
-      await this.stop();
-      return;
-    }
     const novelTitle = `${data['title'] ?? ''}`.trim();
     const chapterTitle = `${data['subtitle'] ?? ''}`.trim();
     const items = Array.isArray(data['items'])
@@ -49,6 +45,9 @@ export class TtsAvSessionManager {
     const coverPath = `${item.coverPath ?? data['coverPath'] ?? ''}`.trim();
     const title = chapterTitle.length > 0 ? chapterTitle : novelTitle;
     if (title.length === 0) {
+      if (!active) {
+        await this.stop();
+      }
       return;
     }
     try {
@@ -70,6 +69,12 @@ export class TtsAvSessionManager {
           hilog.info(0x0000, TAG, 'AVSession stop callback');
           this.onCommand('stop');
         });
+        this.session.on('skipToQueueItem', (itemId: number) => {
+          hilog.info(0x0000, TAG, `AVSession queue item=${itemId}`);
+          if (itemId > 0) {
+            this.onCommand(`playNovel:${itemId}`);
+          }
+        });
       }
       const metadata: avSessionManager.AVMetadata = {
         assetId: chapterId.length > 0 ? chapterId : novelId,
@@ -81,6 +86,27 @@ export class TtsAvSessionManager {
         avQueueImage: coverPath,
       };
       await this.session.setAVMetadata(metadata);
+      const queueItemDescription: avSessionManager.AVMediaDescription = {
+        assetId: chapterId.length > 0 ? chapterId : novelId,
+        title: title,
+        subtitle: novelTitle,
+        mediaImage: coverPath,
+        extras: {
+          novelId: novelId,
+          chapterId: chapterId,
+        },
+      };
+      const queueItem: avSessionManager.AVQueueItem = {
+        itemId: Number.parseInt(novelId, 10) > 0
+          ? Number.parseInt(novelId, 10)
+          : 1,
+        description: queueItemDescription,
+      };
+      await this.session.setBackgroundPlayMode(
+        avSessionManager.BackgroundPlayMode.ENABLE_BACKGROUND_PLAY,
+      );
+      await this.session.setAVQueueTitle(novelTitle);
+      await this.session.setAVQueueItems([queueItem]);
       const parsedRate = Number.parseFloat(
         `${item.progress ?? ''}`.replace('×', ''),
       );
@@ -91,6 +117,11 @@ export class TtsAvSessionManager {
         speed: Number.isFinite(parsedRate) ? parsedRate : 1.0,
       };
       await this.session.setAVPlaybackState(state);
+      if (!active) {
+        this.active = false;
+        hilog.info(0x0000, TAG, `update paused novel=${novelId} chapter=${chapterId}`);
+        return;
+      }
       if (!this.active) {
         await this.session.activate();
       }
