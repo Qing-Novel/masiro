@@ -350,7 +350,6 @@ class _MoreScreenState extends State<MoreScreen> {
                 tooltip: localizations.refresh,
                 onPressed: () async {
                   await _userCenterController.refresh();
-                  bloc.add(SettingsScreenProfileRefreshed());
                 },
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -417,7 +416,6 @@ class _MoreScreenState extends State<MoreScreen> {
       header: classicHeader(context),
       onRefresh: () async {
         await _userCenterController.refresh();
-        bloc.add(SettingsScreenProfileRefreshed());
       },
       child: LayoutBuilder(
         builder: (context, constraints) {

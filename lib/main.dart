@@ -40,6 +40,8 @@ const MethodChannel _showUiChannel =
     MethodChannel('com.qingnovel.masiro/ui');
 
 bool _uiStarted = false;
+final GlobalKey<_BootstrapHostState> _bootstrapHostKey =
+    GlobalKey<_BootstrapHostState>();
 String _initialLocation = RoutePath.login;
 
 Future<void> main([List<String> args = const <String>[]]) async {
@@ -97,7 +99,7 @@ Future<void> main([List<String> args = const <String>[]]) async {
   // Android 上第二次 runApp 会重建 root widget，Android 10 等老系统里
   // 会把 WebView 平台视图的重绘通道打乱，表现为登录页卡住不动。
   if (isOhos) {
-    runApp(const BootstrapLoadingApp());
+    runApp(BootstrapHost(key: _bootstrapHostKey));
   }
 
   final startupWatch = Stopwatch()..start();
@@ -105,7 +107,15 @@ Future<void> main([List<String> args = const <String>[]]) async {
     await _prepareCore(startupWatch);
   } catch (error, stackTrace) {
     // 启动失败时不要留白屏：直接显示错误，方便在真机上定位（尤其是鸿蒙）。
-    runApp(BootstrapErrorApp(error: '$error', stackTrace: '$stackTrace'));
+    final errorApp = BootstrapErrorApp(
+      error: '$error',
+      stackTrace: '$stackTrace',
+    );
+    if (isOhos && _bootstrapHostKey.currentState != null) {
+      _bootstrapHostKey.currentState!.showError(errorApp);
+    } else {
+      runApp(errorApp);
+    }
     return;
   }
   await CloudSyncService.instance.restoreIfNeeded();
@@ -214,7 +224,12 @@ Future<void> _startUi() async {
   final router = buildRouter(initialLocation: _initialLocation);
   appRouter = router;
   deepLinkRouter = router;
-  runApp(App(router: router));
+  final app = App(router: router);
+  if (isOhos && _bootstrapHostKey.currentState != null) {
+    _bootstrapHostKey.currentState!.showApp(app);
+  } else {
+    runApp(app);
+  }
   WidgetsBinding.instance.addPostFrameCallback((_) {
     // 不再根据“后台 TTS 引擎是否活跃”自动跳阅读页；只有播控封面
     // 的显式 masiro://tts/card 路由在 TTS 正在播放时才进入阅读页。
@@ -310,6 +325,58 @@ class BootstrapErrorApp extends StatelessWidget {
   }
 }
 
+
+class BootstrapHost extends StatefulWidget {
+  const BootstrapHost({super.key});
+
+  @override
+  State<BootstrapHost> createState() => _BootstrapHostState();
+}
+
+class _BootstrapHostState extends State<BootstrapHost> {
+  Widget? _app;
+  bool _showLoading = true;
+
+  void showApp(Widget app) {
+    if (!mounted) return;
+    setState(() {
+      _app = app;
+      _showLoading = true;
+    });
+    // 正式 App 在加载层下面先完成首帧；再保留一帧，避免加载层撤掉时
+    // 露出尚未绘制完成的根页面（鸿蒙上表现为瞬间黑屏/掉帧）。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _app != app) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _app == app) {
+          setState(() => _showLoading = false);
+        }
+      });
+    });
+  }
+
+  void showError(Widget app) {
+    if (!mounted) return;
+    setState(() {
+      _app = app;
+      _showLoading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_app != null) _app!,
+          if (_app == null || _showLoading) const BootstrapLoadingApp(),
+        ],
+      ),
+    );
+  }
+}
 
 /// 启动过程中的占位页，避免真机出现纯白屏。
 class BootstrapLoadingApp extends StatelessWidget {

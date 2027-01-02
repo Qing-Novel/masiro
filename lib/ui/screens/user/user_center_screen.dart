@@ -1476,6 +1476,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
               );
       }
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(profile),
           Material(
@@ -1488,7 +1489,9 @@ class _UserCenterScreenState extends State<UserCenterScreen>
               ],
             ),
           ),
-          Expanded(child: _buildTabView()),
+          Expanded(
+            child: SizedBox.expand(child: _buildTabView()),
+          ),
         ],
       );
     }
