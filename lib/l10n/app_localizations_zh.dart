@@ -722,6 +722,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reduceMotion => '无动画模式';
 
   @override
+  String get einkNoticeTitle => '已开启无动画模式';
+
+  @override
+  String get einkNoticeBody => '检测到当前设备是电子书阅读器，已自动开启「无动画模式」。';
+
+  @override
   String get reduceMotionDescription => '关闭页面转场、翻页与工具栏等动画，并把阅读方向改为左右翻页（从左往右）';
 
   @override
@@ -4543,6 +4549,12 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get reduceMotion => '無動畫模式';
+
+  @override
+  String get einkNoticeTitle => '已開啟無動畫模式';
+
+  @override
+  String get einkNoticeBody => '偵測到目前裝置是電子書閱讀器，已自動開啟「無動畫模式」。';
 
   @override
   String get reduceMotionDescription => '關閉頁面轉場、翻頁與工具列等動畫，並把閱讀方向改為左右翻頁（從左往右）';
@@ -8368,6 +8380,12 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get reduceMotion => '無動畫模式';
+
+  @override
+  String get einkNoticeTitle => '已開啟無動畫模式';
+
+  @override
+  String get einkNoticeBody => '偵測到目前裝置是電子書閱讀器，已自動開啟「無動畫模式」。';
 
   @override
   String get reduceMotionDescription => '關閉頁面轉場、翻頁與工具列等動畫，並把閱讀方向改為左右翻頁（從左往右）';

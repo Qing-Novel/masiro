@@ -226,6 +226,7 @@ Future<void> _startUi() async {
     // 的显式 masiro://tts/card 路由在 TTS 正在播放时才进入阅读页。
     unawaited(
       UpdatePopupService.maybeShow()
+          .then((_) => maybeShowEinkNotice())
           .then((_) => SystemLibraries.maybeRemindOnStartup()),
     );
   });

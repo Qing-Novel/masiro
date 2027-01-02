@@ -240,6 +240,8 @@
   "latestVersion": "已是最新版本",
   "noReleaseYet": "暂未发布版本",
   "reduceMotion": "无动画模式",
+  "einkNoticeTitle": "已开启无动画模式",
+  "einkNoticeBody": "检测到当前设备是电子书阅读器，已自动开启「无动画模式」。",
   "reduceMotionDescription": "关闭页面转场、翻页与工具栏等动画，并把阅读方向改为左右翻页（从左往右）",
   "doubleBackToExit": "连按两次返回退出",
   "doubleBackToExitDescription": "开启后需连续按两次返回键才退出 App",

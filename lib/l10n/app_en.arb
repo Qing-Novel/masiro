@@ -240,6 +240,8 @@
   "latestVersion": "You are on the latest version",
   "noReleaseYet": "No release published yet",
   "reduceMotion": "Reduce motion",
+  "einkNoticeTitle": "Reduce motion is on",
+  "einkNoticeBody": "This device looks like an e-reader, so Reduce motion was turned on automatically.",
   "reduceMotionDescription": "Turn off page transitions, page-turn and toolbar animations, and switch reading to left-to-right pages",
   "doubleBackToExit": "Double back to exit",
   "doubleBackToExitDescription": "Press back twice quickly to exit the app",

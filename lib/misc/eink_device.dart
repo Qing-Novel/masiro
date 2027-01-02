@@ -2,7 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/platform.dart';
+import 'package:masiro/misc/router.dart';
+import 'package:masiro/ui/widgets/eink_notice_dialog.dart';
 
 const _filesChannel = MethodChannel('com.qingnovel.masiro/files');
 
@@ -43,6 +46,9 @@ bool isEinkDevice({
       _hisenseEink.hasMatch(model.toLowerCase());
 }
 
+/// 本次启动刚刚自动打开了无动画模式，还没有告诉用户。
+bool _noticePending = false;
+
 /// 墨水屏设备首次运行时自动打开无动画模式。
 ///
 /// 只在从未设置过时生效：用户之后手动关闭，不会再被打开。
@@ -63,9 +69,25 @@ Future<void> enableReduceMotionOnEink(PreferencesRepository prefs) async {
       model: info['model'] ?? '',
     )) {
       await prefs.setReduceMotion(true);
+      _noticePending = true;
     }
   } catch (error) {
     // 识别不出来就保持默认，用户仍可手动打开。
     getIt<Logger>().w('detect e-ink device failed: $error');
+  }
+}
+
+/// 自动打开无动画模式后告知用户一次，可以直接前往设置关闭。
+Future<void> maybeShowEinkNotice() async {
+  final context = appRootNavigatorKey.currentContext;
+  if (!_noticePending || context == null) {
+    return;
+  }
+  _noticePending = false;
+  if (await showEinkNoticeDialog(context)) {
+    await appRouter?.push(
+      RoutePath.settings,
+      extra: {'showReduceMotion': true},
+    );
   }
 }

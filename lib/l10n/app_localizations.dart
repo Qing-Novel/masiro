@@ -1482,6 +1482,18 @@ abstract class AppLocalizations {
   /// **'无动画模式'**
   String get reduceMotion;
 
+  /// No description provided for @einkNoticeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启无动画模式'**
+  String get einkNoticeTitle;
+
+  /// No description provided for @einkNoticeBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测到当前设备是电子书阅读器，已自动开启「无动画模式」。'**
+  String get einkNoticeBody;
+
   /// No description provided for @reduceMotionDescription.
   ///
   /// In zh, this message translates to:

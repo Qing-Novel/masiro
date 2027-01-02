@@ -741,6 +741,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reduceMotion => 'Reduce motion';
 
   @override
+  String get einkNoticeTitle => 'Reduce motion is on';
+
+  @override
+  String get einkNoticeBody =>
+      'This device looks like an e-reader, so Reduce motion was turned on automatically.';
+
+  @override
   String get reduceMotionDescription =>
       'Turn off page transitions, page-turn and toolbar animations, and switch reading to left-to-right pages';
 
