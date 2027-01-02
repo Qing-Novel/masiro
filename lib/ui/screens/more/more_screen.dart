@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -365,13 +367,6 @@ class _MoreScreenState extends State<MoreScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: localizations.refresh,
-                onPressed: () async {
-                  await _userCenterController.refresh();
-                },
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-              IconButton(
                 tooltip: localizations.myItems,
                 onPressed: _userCenterController.openMyCenterMenu,
                 icon: const Icon(Icons.inventory_2_outlined),
@@ -423,51 +418,72 @@ class _MoreScreenState extends State<MoreScreen> {
       );
     }
 
-    // 平板正常横屏是固定页面：不使用 EasyRefresh/整页滚动，也不做整页下拉刷新。
+    // 平板正常横屏：页面保持固定内容高度，只支持下拉刷新，不允许整页滚动。
     if (tablet && !compactLandscape) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final horizontal =
-              (constraints.maxWidth * 0.02).clamp(24.0, 48.0).toDouble();
-          const vertical = 16.0;
-          final viewportHeight = constraints.hasBoundedHeight
-              ? constraints.maxHeight
-              : 600.0;
-          final contentWidth = constraints.maxWidth - horizontal * 2;
-          final leftWidth = (contentWidth - 24) * 0.6;
-          final rightWidth = contentWidth - 24 - leftWidth;
-          final contentHeight = viewportHeight - vertical * 2;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              horizontal,
-              vertical,
-              horizontal,
-              vertical,
-            ),
-            child: SizedBox(
-              height: contentHeight,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: leftWidth,
-                    height: contentHeight,
-                    child: buildLeft(),
-                  ),
-                  const SizedBox(width: 24),
-                  SizedBox(
-                    width: rightWidth,
-                    height: contentHeight,
-                    child: buildRightColumn(
-                      fillHeight: true,
-                      scrollCards: true,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
+      return EasyRefresh(
+        controller: _refreshController,
+        header: classicHeader(context),
+        onRefresh: () async {
+          await _userCenterController.refresh();
         },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontal =
+                (constraints.maxWidth * 0.02).clamp(24.0, 48.0).toDouble();
+            const vertical = 16.0;
+            final viewportHeight = constraints.hasBoundedHeight
+                ? constraints.maxHeight
+                : 600.0;
+            final contentWidth = constraints.maxWidth - horizontal * 2;
+            final leftWidth = (contentWidth - 24) * 0.6;
+            final rightWidth = contentWidth - 24 - leftWidth;
+            final contentHeight = viewportHeight - vertical * 2;
+            final left = NotificationListener<OverscrollNotification>(
+              onNotification: (notification) {
+                if (notification.overscroll < 0 &&
+                    notification.metrics.pixels <=
+                        notification.metrics.minScrollExtent) {
+                  unawaited(_refreshController.callRefresh());
+                }
+                return false;
+              },
+              child: SizedBox(
+                width: leftWidth,
+                height: contentHeight,
+                child: buildLeft(),
+              ),
+            );
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  vertical,
+                  horizontal,
+                  vertical,
+                ),
+                child: SizedBox(
+                  height: contentHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      left,
+                      const SizedBox(width: 24),
+                      SizedBox(
+                        width: rightWidth,
+                        height: contentHeight,
+                        child: buildRightColumn(
+                          fillHeight: true,
+                          scrollCards: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       );
     }
 

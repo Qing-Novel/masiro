@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:masiro/data/repository/novel_blacklist_store.dart';
 import 'package:masiro/data/repository/user_center_cache.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/easy_refresh.dart';
 import 'package:masiro/misc/failure_message.dart';
 import 'package:masiro/misc/image_cache.dart';
 import 'package:masiro/misc/router.dart';
@@ -98,6 +100,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
   bool _refreshing = false;
   String? _error;
   int _generation = 0;
+  final _profileRefreshController = EasyRefreshController();
 
   List<UserCenterPost> _posts = [];
   bool _postsLoaded = false;
@@ -141,6 +144,7 @@ class _UserCenterScreenState extends State<UserCenterScreen>
 
   @override
   void dispose() {
+    _profileRefreshController.dispose();
     _tabController
       ..removeListener(_onTabChanged)
       ..dispose();
@@ -1503,18 +1507,6 @@ class _UserCenterScreenState extends State<UserCenterScreen>
         ),
         title: Text(_localized(context, zh: '个人主页', en: 'Profile')),
         actions: [
-          if (profile != null)
-            IconButton(
-              tooltip: _localized(context, zh: '刷新', en: 'Refresh'),
-              onPressed: _refreshing ? null : _refresh,
-              icon: _refreshing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: AppLoadingIndicator(strokeWidth: 2.5),
-                    )
-                  : const Icon(Icons.refresh_rounded),
-            ),
           if (profile?.isSelf ?? false) ...[
             IconButton(
               tooltip: context.localizations().myItems,
@@ -1543,33 +1535,38 @@ class _UserCenterScreenState extends State<UserCenterScreen>
                         _localized(context, zh: '加载失败', en: 'Load failed'),
                     _loadProfile,
                   ))
-            : Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: NestedScrollView(
-                    headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                      SliverToBoxAdapter(child: _buildHeader(profile)),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _UserCenterTabBarDelegate(
-                          tabBar: Material(
-                            color: scheme.surface,
-                            child: TabBar(
-                              controller: _tabController,
-                              isScrollable: _tabs.length > 4,
-                              tabAlignment: _tabs.length > 4
-                                  ? TabAlignment.start
-                                  : TabAlignment.fill,
-                              tabs: [
-                                for (final tab in _tabs)
-                                  Tab(text: _tabTitle(tab)),
-                              ],
+            : EasyRefresh(
+                controller: _profileRefreshController,
+                header: classicHeader(context),
+                onRefresh: _refresh,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 960),
+                    child: NestedScrollView(
+                      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                        SliverToBoxAdapter(child: _buildHeader(profile)),
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _UserCenterTabBarDelegate(
+                            tabBar: Material(
+                              color: scheme.surface,
+                              child: TabBar(
+                                controller: _tabController,
+                                isScrollable: _tabs.length > 4,
+                                tabAlignment: _tabs.length > 4
+                                    ? TabAlignment.start
+                                    : TabAlignment.fill,
+                                tabs: [
+                                  for (final tab in _tabs)
+                                    Tab(text: _tabTitle(tab)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                    body: _buildTabView(),
+                      ],
+                      body: _buildTabView(),
+                    ),
                   ),
                 ),
               ),
