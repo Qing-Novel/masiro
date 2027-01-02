@@ -852,12 +852,14 @@ export default class EntryAbility extends FlutterAbility {
     this.ttsShortcutLaunch = shortcutLaunch;
     if (shortcutLaunch && typeof shortcutCommand === 'string' &&
       shortcutCommand.length > 0 && this.beginTtsCommand(shortcutCommand)) {
+      console.info(`MasiroTtsCommand cold shortcut command=${shortcutCommand}`);
       this.pendingTtsWidgetCommand = shortcutCommand;
     }
     // 播控中心 PlayAudio 冷启动：通过 ttsBackgroundMain 进入后台 TTS 引擎。
     if (!shortcutLaunch && this.ttsBackgroundLaunch &&
       typeof shortcutCommand === 'string' && shortcutCommand.length > 0 &&
       this.beginTtsCommand(shortcutCommand)) {
+      console.info(`MasiroTtsCommand cold background command=${shortcutCommand}`);
       this.pendingTtsWidgetCommand = shortcutCommand;
     }
     // 桌面长按快捷方式、外部链接或系统分享：把目标页面记下来，交给 Flutter 启动后跳转。
@@ -977,7 +979,10 @@ export default class EntryAbility extends FlutterAbility {
   private deliverTtsWidgetCommand(): void {
     if (this.pendingTtsWidgetCommand.length === 0) return;
     const actionChannel = this.ttsActionsChannel;
-    if (actionChannel === null || !this.ttsActionsReady) return;
+    if (actionChannel === null || !this.ttsActionsReady) {
+      console.info(`MasiroTtsCommand pending command=${this.pendingTtsWidgetCommand} channel=${actionChannel !== null} ready=${this.ttsActionsReady}`);
+      return;
+    }
     const command = this.pendingTtsWidgetCommand;
     this.pendingTtsWidgetCommand = '';
     if (command === 'toggle' || command === 'play' || command === 'resume' ||
@@ -1038,6 +1043,7 @@ export default class EntryAbility extends FlutterAbility {
     const ttsControlWarm = wantParams?.['method'] === 'ttsControl';
     if ((shortcutWarm || ttsControlWarm) && typeof wantCommand === 'string' &&
       wantCommand.length > 0 && this.beginTtsCommand(wantCommand)) {
+      console.info(`MasiroTtsCommand warm command=${wantCommand} method=${wantParams?.['method'] ?? ''}`);
       this.pendingTtsWidgetCommand = wantCommand;
       this.deliverTtsWidgetCommand();
     }
@@ -1105,6 +1111,13 @@ export default class EntryAbility extends FlutterAbility {
         if (call.method === 'setSelected') {
           const index = Number(call.argument('index') ?? 0);
           AppStorage.setOrCreate('hdsIndex', Number.isFinite(index) ? index : 0);
+          result.success(true);
+          return;
+        }
+        if (call.method === 'setTheme') {
+          AppStorage.setOrCreate('hdsPrimary', `${call.argument('primary') ?? '#FF6750A4'}`);
+          AppStorage.setOrCreate('hdsUnselected', `${call.argument('unselected') ?? '#FF79747E'}`);
+          AppStorage.setOrCreate('hdsSurface', `${call.argument('surface') ?? '#CCFFFFFF'}`);
           result.success(true);
           return;
         }

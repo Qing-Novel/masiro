@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:masiro/data/database/dao/user_dao.dart';
 import 'package:masiro/data/repository/history_repository.dart';
 import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/repository/model/chapter_detail.dart';
@@ -390,6 +391,7 @@ class ReaderTtsService extends ChangeNotifier {
 
   /// 播控中心最近播放点指定小说：优先使用该小说的 TTS 断点，否则按阅读历史启动。
   Future<bool> resumeNovel(int novelId) async {
+    TtsLog.i('resume novel entry novelId=$novelId active=$isActive ');
     if (novelId <= 0) return false;
     if (isActive) {
       if (activeNovelId == novelId) {
@@ -403,8 +405,14 @@ class ReaderTtsService extends ChangeNotifier {
       return resumeFromBookmark();
     }
     try {
-      final user = await getIt<UserRepository>().getCurrentUser();
-      if (user == null) return false;
+      var user = await getIt<UserRepository>().getCurrentUser();
+      if (user == null && bookmark != null) {
+        user = await getIt<UserDao>().getUser(bookmark.userId);
+      }
+      if (user == null) {
+        TtsLog.i('resume novel no user');
+        return false;
+      }
       final history = await HistoryRepository().loadReadingHistory(user.userId);
       ReadingHistoryEntry? entry;
       for (final item in history) {

@@ -1,5 +1,6 @@
 import common from '@ohos.app.ability.common';
 import { FlutterPage } from '@ohos/flutter_ohos'
+import { window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { notifyHdsTabReselect, notifyHdsTabSelected } from '../bridge/HdsNavBridge';
 
@@ -14,7 +15,42 @@ struct Index {
   @StorageLink('hdsEnabled') hdsEnabled: boolean = false;
   @StorageLink('hdsVisible') hdsVisible: boolean = false;
   @StorageLink('hdsIndex') hdsIndex: number = 0;
+  @StorageLink('hdsPrimary') hdsPrimary: string = '#FF6750A4';
+  @StorageLink('hdsUnselected') hdsUnselected: string = '#FF79747E';
+  @StorageLink('hdsSurface') hdsSurface: string = '#CCFFFFFF';
+  @State safeBottom: number = 0;
   private hdsController: HdsTabsController = new HdsTabsController();
+
+  aboutToAppear(): void {
+    this.measureSafeBottom();
+  }
+
+  private measureSafeBottom(): void {
+    window.getLastWindow(this.context).then((mainWindow: window.Window) => {
+      try {
+        const area = mainWindow.getWindowAvoidArea(
+          window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR,
+        );
+        this.safeBottom = px2vp(area.bottomRect.height);
+      } catch (_) {
+        this.safeBottom = 0;
+      }
+    }).catch(() => {
+      this.safeBottom = 0;
+    });
+  }
+
+  private tabStyle(normal: Resource, selected: Resource, label: string): BottomTabBarStyle {
+    return new BottomTabBarStyle({ normal: normal, selected: selected }, label)
+      .iconStyle({
+        selectedColor: this.hdsPrimary,
+        unselectedColor: this.hdsUnselected,
+      })
+      .labelStyle({
+        selectedColor: this.hdsPrimary,
+        unselectedColor: this.hdsUnselected,
+      });
+  }
 
   build() {
     // 页面底色跟随深浅色：Flutter 首帧到来之前，ArkUI 会先绘制这层背景，
@@ -31,28 +67,45 @@ struct Index {
         HdsTabs({ index: this.hdsIndex, controller: this.hdsController }) {
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_home'), '首页'))
+          .tabBar(this.tabStyle(
+            $r('app.media.hds_home_outline'),
+            $r('app.media.hds_home'),
+            '首页',
+          ))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_forum'), '论坛'))
+          .tabBar(this.tabStyle(
+            $r('app.media.hds_forum_outline'),
+            $r('app.media.hds_forum'),
+            '论坛',
+          ))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_favorites'), '收藏'))
+          .tabBar(this.tabStyle(
+            $r('app.media.hds_favorite_outline'),
+            $r('app.media.hds_favorite'),
+            '收藏',
+          ))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_more'), '更多'))
+          .tabBar(this.tabStyle(
+            $r('app.media.hds_more_outline'),
+            $r('app.media.hds_more'),
+            '更多',
+          ))
         }
         .width('100%')
-        .height(84)
+        .height(84 + this.safeBottom)
         .barOverlap(true)
         .barPosition(BarPosition.End)
         .vertical(false)
+        .barBackgroundColor(this.hdsSurface)
         .barFloatingStyle({
           barSideMargin: 16,
-          barBottomMargin: 8,
+          barBottomMargin: 8 + this.safeBottom,
           systemMaterialEffect: {
             materialType: hdsMaterial.MaterialType.IMMERSIVE,
             materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE,

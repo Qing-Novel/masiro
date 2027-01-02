@@ -338,8 +338,9 @@ class TtsWidgetService {
   }
 
   Future<void> _handleCommand(String command, String origin) async {
-    if (_startInFlight) return;
     final service = ReaderTtsService.instance;
+    TtsLog.i('tts command=$command origin=$origin active=${service.isActive} inFlight=$_startInFlight');
+    if (_startInFlight) return;
     if (command.startsWith('playNovel:')) {
       final novelId = int.tryParse(command.substring('playNovel:'.length));
       if (novelId == null || novelId <= 0) return;

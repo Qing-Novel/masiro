@@ -169,6 +169,7 @@ class _AppState extends State<App>
     if (isDesktop) unawaited(windowManager.setPreventClose(true));
     _setForeground(true);
     unawaited(CloudSyncService.instance.sync());
+    widget.router.routerDelegate.addListener(_onHdsRouteChanged);
     _notificationClickSub =
         AudioService.notificationClicked.listen(_onNotificationClicked);
     HdsNavService.instance.onTabSelected = (index) {
@@ -206,6 +207,19 @@ class _AppState extends State<App>
     });
   }
 
+  void _onHdsRouteChanged() {
+    final path = widget.router.routerDelegate.currentConfiguration.uri.path;
+    final isMain = path == RoutePath.home ||
+        path == RoutePath.forum ||
+        path == RoutePath.favorites ||
+        path == RoutePath.more;
+    if (!isMain) {
+      unawaited(HdsNavService.instance.setVisible(false));
+    } else if (HdsNavService.instance.hostVisible) {
+      unawaited(HdsNavService.instance.setVisible(true));
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _setForeground(state == AppLifecycleState.resumed);
@@ -236,6 +250,7 @@ class _AppState extends State<App>
   @override
   void dispose() {
     _notificationClickSub?.cancel();
+    widget.router.routerDelegate.removeListener(_onHdsRouteChanged);
     HdsNavService.instance.onTabSelected = null;
     HdsNavService.instance.onTabReselect = null;
     ReaderTtsService.instance.removeListener(_syncTtsBackgroundOverlay);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Color;
 
 import 'package:flutter/services.dart';
 import 'package:masiro/misc/platform.dart';
@@ -16,6 +17,8 @@ class HdsNavService {
   bool supported = false;
   bool enabled = false;
   bool _visible = false;
+  bool hostVisible = false;
+  String? _themeKey;
   void Function(int index)? onTabSelected;
   void Function(int index)? onTabReselect;
 
@@ -56,6 +59,30 @@ class HdsNavService {
     _visible = value;
     try {
       await _channel.invokeMethod<void>('setVisible', {'visible': value});
+    } catch (_) {}
+  }
+
+  Future<void> setTheme({
+    required Color primary,
+    required Color unselected,
+    required Color surface,
+  }) async {
+    if (!isOhos || !supported) return;
+    String hex(Color color) {
+      final argb = color.toARGB32();
+      return '#${argb.toRadixString(16).padLeft(8, '0')}';
+    }
+    final payload = <String, String>{
+      'primary': hex(primary),
+      'unselected': hex(unselected),
+      'surface': hex(surface),
+    };
+    final key = '${payload['primary']}|${payload['unselected']}|'
+        '${payload['surface']}';
+    if (_themeKey == key) return;
+    _themeKey = key;
+    try {
+      await _channel.invokeMethod<void>('setTheme', payload);
     } catch (_) {}
   }
 

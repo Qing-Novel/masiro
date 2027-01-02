@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/misc/back_exit_handler.dart';
@@ -103,7 +105,16 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
     final useHdsNav = isMobilePhone && !wide && isOhos &&
         HdsNavService.instance.supported &&
         HdsNavService.instance.enabled;
+    HdsNavService.instance.hostVisible = useHdsNav;
     final currentTab = _selectedTabForLocation(path);
+    final scheme = Theme.of(context).colorScheme;
+    unawaited(
+      HdsNavService.instance.setTheme(
+        primary: scheme.primary,
+        unselected: scheme.onSurfaceVariant,
+        surface: scheme.surface.withAlpha(0xCC),
+      ),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       HdsNavService.instance.setVisible(useHdsNav);
       if (currentTab >= 0) {
@@ -111,9 +122,8 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
       }
     });
     return Scaffold(
-      bottomNavigationBar: useHdsNav
-          ? const SizedBox(height: 84)
-          : (isMobilePhone && !wide ? const NavBar() : null),
+      bottomNavigationBar:
+          useHdsNav ? null : (isMobilePhone && !wide ? const NavBar() : null),
       body: wide
           ? Row(
               children: [

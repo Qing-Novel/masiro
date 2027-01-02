@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:masiro/misc/hds_nav_service.dart';
+import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/platform.dart';
 
 /// 鸿蒙 API 23+ 原生 HDS 悬浮底部页签开关。
@@ -12,18 +13,11 @@ class HdsNavCard extends StatefulWidget {
 
 class _HdsNavCardState extends State<HdsNavCard> {
   Future<void> _toggle(bool value) async {
+    final zh = Localizations.localeOf(context).languageCode.startsWith('zh');
     await HdsNavService.instance.setEnabled(value);
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          Localizations.localeOf(context).languageCode.startsWith('zh')
-              ? '修改后重启应用生效'
-              : 'Restart the app to apply this change',
-        ),
-      ),
-    );
+    (zh ? '修改后重启应用生效' : 'Restart the app to apply this change').toast();
   }
 
   @override
