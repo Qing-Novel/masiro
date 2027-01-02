@@ -1,8 +1,7 @@
 import common from '@ohos.app.ability.common';
 import { FlutterPage } from '@ohos/flutter_ohos'
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
-import { AppStorage } from '@kit.ArkUI';
-import { HdsNavBridge } from '../bridge/HdsNavBridge';
+import { notifyHdsTabReselect, notifyHdsTabSelected } from '../bridge/HdsNavBridge';
 
 let storage = LocalStorage.getShared()
 const EVENT_BACK_PRESS = 'EVENT_BACK_PRESS'
@@ -32,19 +31,19 @@ struct Index {
         HdsTabs({ index: this.hdsIndex, controller: this.hdsController }) {
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('sys.media.ohos_ic_public_home'), '首页'))
+          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_home'), '首页'))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('sys.media.ohos_ic_public_message'), '论坛'))
+          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_forum'), '论坛'))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('sys.media.ohos_ic_public_favorite'), '收藏'))
+          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_favorites'), '收藏'))
 
           TabContent() {
           }
-          .tabBar(new BottomTabBarStyle($r('sys.media.ohos_ic_public_more'), '更多'))
+          .tabBar(new BottomTabBarStyle($r('app.media.hds_nav_more'), '更多'))
         }
         .width('100%')
         .height(84)
@@ -62,12 +61,12 @@ struct Index {
         .onChange((index: number) => {
           if (index !== this.hdsIndex) {
             AppStorage.setOrCreate('hdsIndex', index);
-            HdsNavBridge.notifyTabSelected(index);
+            notifyHdsTabSelected(index);
           }
         })
         .onTabBarClick((index: number) => {
           if (index === this.hdsIndex) {
-            HdsNavBridge.notifyTabReselect(index);
+            notifyHdsTabReselect(index);
           }
         })
       }

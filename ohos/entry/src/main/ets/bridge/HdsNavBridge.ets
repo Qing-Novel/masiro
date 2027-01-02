@@ -1,18 +1,16 @@
 import { MethodChannel } from '@ohos/flutter_ohos';
 
+let hdsChannel: MethodChannel | null = null;
+
 /** 原生 HDS 底部页签与 Flutter 路由的通信桥。 */
-export class HdsNavBridge {
-  private static channel: MethodChannel | null = null;
+export function attachHdsNav(channel: MethodChannel): void {
+  hdsChannel = channel;
+}
 
-  static attach(channel: MethodChannel): void {
-    this.channel = channel;
-  }
+export function notifyHdsTabSelected(index: number): void {
+  hdsChannel?.invokeMethod('onTabSelected', index);
+}
 
-  static notifyTabSelected(index: number): void {
-    this.channel?.invokeMethod('onTabSelected', index);
-  }
-
-  static notifyTabReselect(index: number): void {
-    this.channel?.invokeMethod('onTabReselect', index);
-  }
+export function notifyHdsTabReselect(index: number): void {
+  hdsChannel?.invokeMethod('onTabReselect', index);
 }

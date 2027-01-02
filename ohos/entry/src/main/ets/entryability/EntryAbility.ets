@@ -29,12 +29,12 @@ import { BusinessError } from '@ohos.base';
 import { rpc } from '@kit.IPCKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { fileIo, picker, fileUri } from '@kit.CoreFileKit';
-import { AppStorage, promptAction, window } from '@kit.ArkUI';
+import { promptAction, window } from '@kit.ArkUI';
 import { geoLocationManager } from '@kit.LocationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { PipManager } from './PipManager';
 import { TtsAvSessionManager } from '../bridge/TtsAvSessionManager';
-import { HdsNavBridge } from '../bridge/HdsNavBridge';
+import { attachHdsNav } from '../bridge/HdsNavBridge';
 import { TtsFloatViewManager } from './TtsFloatViewManager';
 import systemShare from '@hms.collaboration.systemShare';
 import { systemShare as systemShareKit } from '@kit.ShareKit';
@@ -1079,7 +1079,7 @@ export default class EntryAbility extends FlutterAbility {
       flutterEngine.dartExecutor,
       'com.qingnovel.masiro/hds_nav',
     );
-    HdsNavBridge.attach(hdsNavChannel);
+    attachHdsNav(hdsNavChannel);
     hdsNavChannel.setMethodCallHandler({
       onMethodCall: (call: MethodCall, result: MethodResult) => {
         if (call.method === 'isSupported') {
