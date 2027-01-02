@@ -21,6 +21,9 @@ abstract class LoginBrowser {
 
   Future<void> reloadLogin();
 
+  /// 网页内部避让左右安全区；WebView 本身保持全宽，让网页背景铺满侧栏。
+  Future<void> setHorizontalSafeArea(double left, double right);
+
   Future<String?> evaluate(String script);
 
   Future<List<Cookie>> readCookies();
@@ -35,6 +38,30 @@ Future<LoginBrowser> createLoginBrowser() async {
     return _DesktopLoginBrowser.create();
   }
   return _MobileLoginBrowser();
+}
+
+String _loginSafeAreaScript(double left, double right) {
+  final l = left.clamp(0, 2000).toStringAsFixed(1);
+  final r = right.clamp(0, 2000).toStringAsFixed(1);
+  return '''
+(() => {
+  const id = '__masiro_login_safe_area__';
+  let style = document.getElementById(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = id;
+    (document.head || document.documentElement).appendChild(style);
+  }
+  style.textContent = `
+    html { overflow-x: hidden; }
+    body {
+      box-sizing: border-box !important;
+      padding-left: ${l}px !important;
+      padding-right: ${r}px !important;
+    }
+  `;
+})();
+''';
 }
 
 String? _decodeJsResult(Object? raw) {
@@ -76,6 +103,15 @@ class _MobileLoginBrowser implements LoginBrowser {
   @override
   Future<void> reloadLogin() async {
     await _controller.loadRequest(Uri.parse(MasiroUrl.loginUrl));
+  }
+
+  @override
+  Future<void> setHorizontalSafeArea(double left, double right) async {
+    try {
+      await _controller.runJavaScript(_loginSafeAreaScript(left, right));
+    } catch (_) {
+      // 页面还没完成加载时忽略，下一次同步会重试。
+    }
   }
 
   @override
@@ -213,6 +249,17 @@ class _DesktopLoginBrowser implements LoginBrowser {
       return;
     }
     await open();
+  }
+
+  @override
+  Future<void> setHorizontalSafeArea(double left, double right) async {
+    try {
+      await _controller.evaluateJavascript(
+        _loginSafeAreaScript(left, right),
+      );
+    } catch (_) {
+      // CEF 页面未就绪时忽略，等待下一次同步。
+    }
   }
 
   @override

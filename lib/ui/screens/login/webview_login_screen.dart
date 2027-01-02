@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:masiro/bloc/global/user/user_bloc.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/failure_message.dart';
+import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/router.dart';
 import 'package:masiro/ui/screens/login/login_browser.dart';
 import 'package:masiro/ui/screens/login/login_import.dart';
@@ -36,6 +37,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  Timer? _safeAreaTimer;
 
   @override
   void initState() {
@@ -45,6 +47,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
 
   @override
   void dispose() {
+    _safeAreaTimer?.cancel();
     final browser = _browser;
     _browser = null;
     if (browser != null) {
@@ -66,6 +69,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
       await WidgetsBinding.instance.endOfFrame;
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await browser.open();
+      _startSafeAreaSync();
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -81,6 +85,22 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
         setState(() => _loading = false);
       }
     }
+  }
+
+  Future<void> _syncSafeArea() async {
+    final browser = _browser;
+    if (browser == null || !mounted) return;
+    final padding = MediaQuery.of(context).viewPadding;
+    await browser.setHorizontalSafeArea(padding.left, padding.right);
+  }
+
+  void _startSafeAreaSync() {
+    if (isDesktop) return;
+    _safeAreaTimer ??= Timer.periodic(
+      const Duration(milliseconds: 700),
+      (_) => unawaited(_syncSafeArea()),
+    );
+    unawaited(_syncSafeArea());
   }
 
   Future<void> _saveCookies() async {
@@ -197,14 +217,7 @@ class _WebViewLoginScreenState extends State<WebViewLoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (browser != null)
-            SafeArea(
-              top: false,
-              bottom: false,
-              left: true,
-              right: true,
-              child: browser.buildView(context),
-            ),
+          if (browser != null) browser.buildView(context),
           if (_loading)
             const ColoredBox(
               color: Colors.white,

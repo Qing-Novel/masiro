@@ -88,6 +88,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
   bool? _lastPageChallenge;
   String? _lastError;
   int _attempt = 0;
+  Timer? _safeAreaTimer;
   LoginBrowser? _browser;
 
   @override
@@ -136,6 +137,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
     }
     _registerCodeTimer?.cancel();
     _forgotCodeTimer?.cancel();
+    _safeAreaTimer?.cancel();
     _usernameController.dispose();
     _passwordController.dispose();
     _activationCodeController.dispose();
@@ -249,10 +251,27 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
       return;
     }
     setState(() => _browser = browser);
+    _startSafeAreaSync();
     // 让 WebView 先挂到树上，再清 Cookie/加载登录页。鸿蒙 ArkWeb 的
     // clearAllCookies 需要组件已绑定 controller 后才能稳定生效。
     await WidgetsBinding.instance.endOfFrame;
     await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+
+  Future<void> _syncSafeArea() async {
+    final browser = _browser;
+    if (browser == null || !mounted) return;
+    final padding = MediaQuery.of(context).viewPadding;
+    await browser.setHorizontalSafeArea(padding.left, padding.right);
+  }
+
+  void _startSafeAreaSync() {
+    if (isDesktop) return;
+    _safeAreaTimer ??= Timer.periodic(
+      const Duration(milliseconds: 700),
+      (_) => unawaited(_syncSafeArea()),
+    );
+    unawaited(_syncSafeArea());
   }
 
   Future<void> _onLoginPressed() async {
@@ -2005,14 +2024,7 @@ class _NativeLoginScreenState extends State<NativeLoginScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (browser != null)
-              SafeArea(
-                top: false,
-                bottom: false,
-                left: true,
-                right: true,
-                child: browser.buildView(context),
-              ),
+            if (browser != null) browser.buildView(context),
             // CF 验证期间必须让 WebView 独占页面，不能保留隐藏的原生表单。
             if (!_challengeVisible) _buildForm(context),
           ],
