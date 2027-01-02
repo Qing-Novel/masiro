@@ -381,7 +381,12 @@ class _MoreScreenState extends State<MoreScreen> {
       );
     }
 
-    Widget buildContent({required bool fillRight, double? leftHeight}) {
+    Widget buildContent({
+      required bool fillRight,
+      double? leftHeight,
+      double? leftWidth,
+      double? rightWidth,
+    }) {
       Widget left = UserCenterScreen(
         embedded: true,
         controller: _userCenterController,
@@ -401,12 +406,19 @@ class _MoreScreenState extends State<MoreScreen> {
           child: left,
         );
       }
+      final leftWidget = leftWidth == null
+          ? Expanded(flex: 6, child: left)
+          : SizedBox(width: leftWidth, child: left);
+      final right = buildRightColumn(fillHeight: fillRight);
+      final rightWidget = rightWidth == null
+          ? Expanded(flex: 4, child: right)
+          : SizedBox(width: rightWidth, child: right);
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(flex: 6, child: left),
+          leftWidget,
           const SizedBox(width: 24),
-          Expanded(flex: 4, child: buildRightColumn(fillHeight: fillRight)),
+          rightWidget,
         ],
       );
     }
@@ -477,6 +489,9 @@ class _MoreScreenState extends State<MoreScreen> {
           final viewportHeight = constraints.hasBoundedHeight
               ? constraints.maxHeight
               : 600.0;
+          final contentWidth = constraints.maxWidth - horizontal * 2;
+          final leftWidth = (contentWidth - 24) * 0.6;
+          final rightWidth = contentWidth - 24 - leftWidth;
           return SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
@@ -489,6 +504,8 @@ class _MoreScreenState extends State<MoreScreen> {
               child: buildContent(
                 fillRight: false,
                 leftHeight: viewportHeight - vertical * 2,
+                leftWidth: leftWidth,
+                rightWidth: rightWidth,
               ),
             ),
           );
