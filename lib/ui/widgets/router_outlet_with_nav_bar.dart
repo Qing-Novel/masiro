@@ -4,6 +4,7 @@ import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
 import 'package:masiro/misc/favorites_revisit_notifier.dart';
 import 'package:masiro/misc/home_revisit_notifier.dart';
+import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/responsive.dart';
 import 'package:masiro/misc/router.dart';
@@ -23,8 +24,46 @@ class RouterOutletWithNavBar extends StatefulWidget {
   State<RouterOutletWithNavBar> createState() => _RouterOutletWithNavBarState();
 }
 
-class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
+class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar>
+    with RouteAware {
   String? _lastPath;
+  ModalRoute<void>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is ModalRoute<void> && !identical(route, _route)) {
+      if (_route != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _route = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    HdsNavService.instance.setVisible(false);
+  }
+
+  @override
+  void didPopNext() {
+    final wide = isDesktop || isWideLayout(context);
+    HdsNavService.instance.setVisible(
+      isMobilePhone && !wide && isOhos &&
+          HdsNavService.instance.supported &&
+          HdsNavService.instance.enabled,
+    );
+  }
+
+  @override
+  void dispose() {
+    if (_route != null) {
+      appRouteObserver.unsubscribe(this);
+    }
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -32,6 +71,14 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
     _initSystemTray();
     registerBackHandler();
     registerDeepLinkHandler();
+  }
+
+  int _selectedTabForLocation(String path) {
+    if (path.startsWith(RoutePath.home)) return 0;
+    if (path.startsWith(RoutePath.forum)) return 1;
+    if (path.startsWith(RoutePath.favorites)) return 2;
+    if (path.startsWith(RoutePath.more)) return 3;
+    return -1;
   }
 
   @override
@@ -53,9 +100,20 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
 
     shellContext = context;
     final wide = isDesktop || isWideLayout(context);
+    final useHdsNav = isMobilePhone && !wide && isOhos &&
+        HdsNavService.instance.supported &&
+        HdsNavService.instance.enabled;
+    final currentTab = _selectedTabForLocation(path);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      HdsNavService.instance.setVisible(useHdsNav);
+      if (currentTab >= 0) {
+        HdsNavService.instance.setSelected(currentTab);
+      }
+    });
     return Scaffold(
-      bottomNavigationBar:
-          isMobilePhone && !wide ? const NavBar() : null,
+      bottomNavigationBar: useHdsNav
+          ? const SizedBox(height: 84)
+          : (isMobilePhone && !wide ? const NavBar() : null),
       body: wide
           ? Row(
               children: [

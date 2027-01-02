@@ -17,6 +17,7 @@ export default class InsightIntentExecutorImpl extends InsightIntentExecutor {
     }
     const data = intentParam as Record<string, string>;
     const entityId = `${data['entityId'] ?? ''}`.trim();
+    hilog.info(0x0000, TAG, `PlayAudio enter entityId=${entityId}`);
     const command = entityId.length > 0 ? `playNovel:${entityId}` : 'resume';
     try {
       const want: Want = {

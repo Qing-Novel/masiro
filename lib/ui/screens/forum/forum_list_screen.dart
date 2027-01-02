@@ -520,7 +520,7 @@ class _ForumListScreenState extends State<ForumListScreen> {
     final data = _data!;
     return DesktopWheelEdgeDetector(
       controller: _scrollController,
-      canRefresh: data.page == 1,
+      canRefresh: true,
       canLoadMore: true,
       onRefresh: _wheelRefresh,
       onLoadMore: _wheelLoad,
@@ -551,21 +551,21 @@ class _ForumListScreenState extends State<ForumListScreen> {
                 ),
               ],
             )
-          : GridView.builder(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
-              itemCount: data.forums.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                // 论坛专用列数：比首页稀疏，大屏仍逐步增加，最多 4 列。
-                crossAxisCount: forumGridColumns(
-                  MediaQuery.sizeOf(context).width,
+          : LayoutBuilder(
+              builder: (context, constraints) => GridView.builder(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
+                itemCount: data.forums.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  // 使用真实内容宽度，避免侧边导航让列数多算一列。
+                  crossAxisCount: forumGridColumns(constraints.maxWidth),
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: 16 / 9,
                 ),
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 16 / 9,
+                itemBuilder: (context, index) => _buildCard(data.forums[index]),
               ),
-              itemBuilder: (context, index) => _buildCard(data.forums[index]),
             ),
       ),
     );

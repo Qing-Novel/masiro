@@ -27,12 +27,14 @@ import { backgroundTaskManager } from '@kit.BackgroundTasksKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@ohos.base';
 import { rpc } from '@kit.IPCKit';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { fileIo, picker, fileUri } from '@kit.CoreFileKit';
-import { promptAction, window } from '@kit.ArkUI';
+import { AppStorage, promptAction, window } from '@kit.ArkUI';
 import { geoLocationManager } from '@kit.LocationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { PipManager } from './PipManager';
 import { TtsAvSessionManager } from '../bridge/TtsAvSessionManager';
+import { HdsNavBridge } from '../bridge/HdsNavBridge';
 import { TtsFloatViewManager } from './TtsFloatViewManager';
 import systemShare from '@hms.collaboration.systemShare';
 import { systemShare as systemShareKit } from '@kit.ShareKit';
@@ -978,8 +980,10 @@ export default class EntryAbility extends FlutterAbility {
     if (actionChannel === null || !this.ttsActionsReady) return;
     const command = this.pendingTtsWidgetCommand;
     this.pendingTtsWidgetCommand = '';
-    if (command === 'toggle' || command === 'play' || command === 'resume') {
+    if (command === 'toggle' || command === 'play' || command === 'resume' ||
+      command.startsWith('playNovel:')) {
       // 先保活再取章节；否则鸿蒙后台进程可能在网络请求返回前被挂起。
+      console.info(`MasiroTtsCommand start command=${command}`);
       this.startTtsBackgroundTask().then(() => {
         actionChannel.invokeMethod('command', command);
       }).catch(() => {
@@ -987,6 +991,7 @@ export default class EntryAbility extends FlutterAbility {
       });
       return;
     }
+    console.info(`MasiroTtsCommand forward command=${command}`);
     actionChannel.invokeMethod('command', command);
   }
 
@@ -1029,7 +1034,9 @@ export default class EntryAbility extends FlutterAbility {
     const wantParams = want.parameters as Record<string, Object> | undefined;
     this.ttsShortcutLaunch = wantParams?.['shortcut'] === true;
     const wantCommand = wantParams?.['command'];
-    if (wantParams?.['shortcut'] === true && typeof wantCommand === 'string' &&
+    const shortcutWarm = wantParams?.['shortcut'] === true;
+    const ttsControlWarm = wantParams?.['method'] === 'ttsControl';
+    if ((shortcutWarm || ttsControlWarm) && typeof wantCommand === 'string' &&
       wantCommand.length > 0 && this.beginTtsCommand(wantCommand)) {
       this.pendingTtsWidgetCommand = wantCommand;
       this.deliverTtsWidgetCommand();
@@ -1066,6 +1073,61 @@ export default class EntryAbility extends FlutterAbility {
     new ReadingWidgetStore(this.context.filesDir).updateAll().catch((error: Error) => {
       console.error('refresh reading widgets after startup failed:',
         this.errorText(error));
+    });
+
+    const hdsNavChannel = new MethodChannel(
+      flutterEngine.dartExecutor,
+      'com.qingnovel.masiro/hds_nav',
+    );
+    HdsNavBridge.attach(hdsNavChannel);
+    hdsNavChannel.setMethodCallHandler({
+      onMethodCall: (call: MethodCall, result: MethodResult) => {
+        if (call.method === 'isSupported') {
+          result.success(deviceInfo.sdkApiVersion >= 23);
+          return;
+        }
+        if (call.method === 'setEnabled') {
+          AppStorage.setOrCreate(
+            'hdsEnabled',
+            (call.argument('enabled') as boolean) === true,
+          );
+          result.success(true);
+          return;
+        }
+        if (call.method === 'setVisible') {
+          AppStorage.setOrCreate(
+            'hdsVisible',
+            (call.argument('visible') as boolean) === true,
+          );
+          result.success(true);
+          return;
+        }
+        if (call.method === 'setSelected') {
+          const index = Number(call.argument('index') ?? 0);
+          AppStorage.setOrCreate('hdsIndex', Number.isFinite(index) ? index : 0);
+          result.success(true);
+          return;
+        }
+        result.notImplemented();
+      },
+    });
+
+    const cloudSyncChannel = new MethodChannel(
+      flutterEngine.dartExecutor,
+      'com.qingnovel.masiro/cloud_sync',
+    );
+    cloudSyncChannel.setMethodCallHandler({
+      onMethodCall: (call: MethodCall, result: MethodResult) => {
+        if (call.method === 'getCloudFileDir') {
+          try {
+            result.success(this.context.cloudFileDir);
+          } catch (_) {
+            result.success('');
+          }
+          return;
+        }
+        result.notImplemented();
+      },
     });
 
     const windowChannel = new MethodChannel(

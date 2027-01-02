@@ -17,8 +17,10 @@ import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/back_exit_handler.dart';
 import 'package:masiro/misc/constant.dart';
+import 'package:masiro/misc/cloud_sync_service.dart';
 import 'package:masiro/misc/cookie.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
+import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/desktop_autostart.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
 import 'package:masiro/misc/offline_download.dart';
@@ -106,6 +108,8 @@ Future<void> main([List<String> args = const <String>[]]) async {
     runApp(BootstrapErrorApp(error: '$error', stackTrace: '$stackTrace'));
     return;
   }
+  await CloudSyncService.instance.restoreIfNeeded();
+  await HdsNavService.instance.init();
   await _startUi();
 }
 

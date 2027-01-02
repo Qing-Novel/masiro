@@ -14,6 +14,7 @@ import 'package:masiro/ui/screens/settings/desktop_autostart_card.dart';
 import 'package:masiro/ui/screens/settings/desktop_close_behavior_card.dart';
 import 'package:masiro/ui/screens/settings/eink_page_flash_card.dart';
 import 'package:masiro/ui/screens/settings/hide_r17_card.dart';
+import 'package:masiro/ui/screens/settings/hds_nav_card.dart';
 import 'package:masiro/ui/screens/settings/home_refresh_card.dart';
 import 'package:masiro/ui/screens/settings/initial_route_card.dart';
 import 'package:masiro/ui/screens/settings/language_card.dart';
@@ -84,12 +85,13 @@ class SettingsScreen extends StatelessWidget {
               id: 'settings-navigation',
               persistCollapsed: true,
               title: localizations.settingsGroupNavigation,
-              children: const [
-                InitialRouteCard(),
-                RememberHomeTabCard(),
-                RestoreHomeTabCard(),
-                HomeRefreshCard(),
-                BackExitCard(),
+              children: [
+                const InitialRouteCard(),
+                const RememberHomeTabCard(),
+                const RestoreHomeTabCard(),
+                const HomeRefreshCard(),
+                const BackExitCard(),
+                if (isOhos) const HdsNavCard(),
               ],
             ),
             SettingsSection(

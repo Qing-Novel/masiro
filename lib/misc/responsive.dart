@@ -25,17 +25,18 @@ int listGridColumns(double width) {
   return (width / 400).floor().clamp(2, 4);
 }
 
-/// 论坛底栏列表的列数：比收藏/搜索更疏，避免大屏只剩 2 列。
+/// 论坛底栏列表的列数：平板开始使用 3 列，大屏持续增加。
 ///
-/// 手机竖屏 1 列；横屏先 2 列；大屏按每张约 400dp 估算，最多 4 列。
+/// 手机竖屏 1 列；较窄横屏 2 列；从 720dp 起至少 3 列，
+/// 按每张约 280dp 估算，最多 6 列。
 int forumGridColumns(double width) {
   if (width < 600) {
     return 1;
   }
-  if (width < wideScreenBreakpoint) {
+  if (width < 720) {
     return 2;
   }
-  return (width / 400).floor().clamp(2, 4);
+  return (width / 280).floor().clamp(3, 6);
 }
 
 /// 是否为「宽屏」布局：桌面、平板，或**手机横屏**。

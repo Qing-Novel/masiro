@@ -58,9 +58,18 @@ export class TtsAvSessionManager {
           'masiro_tts',
           'audio',
         );
-        this.session.on('play', () => this.onCommand('resume'));
-        this.session.on('pause', () => this.onCommand('pause'));
-        this.session.on('stop', () => this.onCommand('stop'));
+        this.session.on('play', () => {
+          hilog.info(0x0000, TAG, 'AVSession play callback');
+          this.onCommand('resume');
+        });
+        this.session.on('pause', () => {
+          hilog.info(0x0000, TAG, 'AVSession pause callback');
+          this.onCommand('pause');
+        });
+        this.session.on('stop', () => {
+          hilog.info(0x0000, TAG, 'AVSession stop callback');
+          this.onCommand('stop');
+        });
       }
       const metadata: avSessionManager.AVMetadata = {
         assetId: chapterId.length > 0 ? chapterId : novelId,

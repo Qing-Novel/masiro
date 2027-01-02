@@ -26,15 +26,18 @@ import 'package:masiro/data/repository/notice_push_store.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/l10n/app_localizations.dart';
 import 'package:masiro/misc/back_exit_handler.dart';
+import 'package:masiro/misc/cloud_sync_service.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/deep_link_handler.dart';
+import 'package:masiro/misc/hds_nav_service.dart';
 import 'package:masiro/misc/desktop_close_behavior.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/reader_paper.dart';
 import 'package:masiro/misc/router.dart';
+import 'package:masiro/misc/scroll_reset_notifier.dart';
 import 'package:masiro/misc/tray_icon.dart';
 import 'package:masiro/tts/reader_tts_service.dart';
 import 'package:masiro/tts/tts_widget_service.dart';
@@ -126,6 +129,8 @@ class _AppState extends State<App>
   bool _showTtsBackground = false;
   bool _closePromptOpen = false;
   bool _exiting = false;
+  DateTime? _lastHdsReselectAt;
+  int? _lastHdsReselectIndex;
 
   void _syncTtsBackgroundOverlay() {
     final show = ReaderTtsService.instance.isActive &&
@@ -163,8 +168,37 @@ class _AppState extends State<App>
     trayManager.addListener(this);
     if (isDesktop) unawaited(windowManager.setPreventClose(true));
     _setForeground(true);
+    unawaited(CloudSyncService.instance.sync());
     _notificationClickSub =
         AudioService.notificationClicked.listen(_onNotificationClicked);
+    HdsNavService.instance.onTabSelected = (index) {
+      switch (index) {
+        case 0:
+          widget.router.go(RoutePath.home);
+        case 1:
+          widget.router.go(RoutePath.forum);
+        case 2:
+          widget.router.go(RoutePath.favorites);
+        case 3:
+          widget.router.go(RoutePath.more);
+      }
+    };
+    HdsNavService.instance.onTabReselect = (index) {
+      final now = DateTime.now();
+      final doubleTap = _lastHdsReselectIndex == index &&
+          _lastHdsReselectAt != null &&
+          now.difference(_lastHdsReselectAt!).inMilliseconds < 300;
+      _lastHdsReselectAt = now;
+      _lastHdsReselectIndex = index;
+      if (!doubleTap) return;
+      final key = switch (index) {
+        0 => 'home',
+        1 => 'forum',
+        2 => 'favorites',
+        _ => 'more',
+      };
+      ScrollResetNotifier.instance.trigger(key);
+    };
     ReaderTtsService.instance.addListener(_syncTtsBackgroundOverlay);
     TtsOverlayController.mode.addListener(_syncTtsBackgroundOverlay);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -180,6 +214,7 @@ class _AppState extends State<App>
       // 桌面小组件只在 App 不可见时被看到；在离开前立刻刷新一次，并把
       // 封面逐张发布，避免鸿蒙在后台冻结后卡片停在无封面快照。
       HomeWidgetService.instance.scheduleUpdate(delay: Duration.zero);
+      unawaited(CloudSyncService.instance.sync());
     }
   }
 
@@ -201,6 +236,8 @@ class _AppState extends State<App>
   @override
   void dispose() {
     _notificationClickSub?.cancel();
+    HdsNavService.instance.onTabSelected = null;
+    HdsNavService.instance.onTabReselect = null;
     ReaderTtsService.instance.removeListener(_syncTtsBackgroundOverlay);
     TtsOverlayController.mode.removeListener(_syncTtsBackgroundOverlay);
     WidgetsBinding.instance.removeObserver(this);
