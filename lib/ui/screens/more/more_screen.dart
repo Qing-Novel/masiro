@@ -123,7 +123,7 @@ class _MoreScreenState extends State<MoreScreen> {
               state,
               bloc,
               tablet: !isDesktop,
-              compactLandscape: snapshot.data == true,
+              compactLandscape: snapshot.data ?? false,
             );
           },
         );
