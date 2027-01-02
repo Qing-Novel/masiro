@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:logger/logger.dart';
@@ -525,6 +526,16 @@ class NoticeNotificationService {
     );
   }
 
+  @visibleForTesting
+  ({String title, String body}) notificationText(
+    NoticePushBatch batch,
+    NoticePushSettings settings,
+    AppLocalizations l10n,
+  ) {
+    final text = _buildNotificationText(batch, settings, l10n);
+    return (title: text.title, body: text.body);
+  }
+
   _NoticeText _buildNotificationText(
     NoticePushBatch batch,
     NoticePushSettings settings,
@@ -534,7 +545,7 @@ class NoticeNotificationService {
     final count = events.length;
     final typeLabel = _typeLabel(batch.tab, l10n);
     var title = count > 1
-        ? l10n.noticePushBatchTitle(typeLabel, count)
+        ? l10n.noticePushBatchTitle(count, typeLabel)
         : typeLabel;
     if (settings.allAccounts) {
       final name = batch.accountName.trim();
@@ -567,8 +578,8 @@ class NoticeNotificationService {
     if (content.isNotEmpty) {
       if (tab == NoticeTab.reply && event.userName.trim().isNotEmpty) {
         return l10n.noticePushReplyBody(
-          event.userName.trim(),
           _truncate(content, 280),
+          event.userName.trim(),
         );
       }
       return _truncate(content, 300);
