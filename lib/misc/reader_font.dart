@@ -10,6 +10,7 @@ import 'package:masiro/data/repository/app_configuration_repository.dart';
 import 'package:masiro/data/repository/model/reader_direction.dart';
 import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -272,8 +273,8 @@ Future<({Uint8List bytes, String name})?> pickFontFile() async {
     }
   }
   final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(label: '字体', extensions: ['ttf', 'otf']),
+    acceptedTypeGroups: [
+      XTypeGroup(label: currentLocalizations().readerFont, extensions: const ['ttf', 'otf']),
     ],
   );
   if (file == null) {

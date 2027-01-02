@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:crop_your_image/crop_your_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/ui/widgets/loading_indicator.dart';
 
 class CroppedAvatarImage {
@@ -16,16 +17,6 @@ class CroppedAvatarImage {
     required this.height,
   });
 }
-
-bool _isChinese(BuildContext context) =>
-    Localizations.localeOf(context).languageCode.startsWith('zh');
-
-String _localized(
-  BuildContext context, {
-  required String zh,
-  required String en,
-}) =>
-    _isChinese(context) ? zh : en;
 
 /// 原生头像裁剪：支持拖动/缩放和按站点相同的角度旋转。
 class AvatarCropScreen extends StatefulWidget {
@@ -77,11 +68,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
       _sourceImage = image;
       _displayBytes = img.encodePng(image);
     } catch (_) {
-      _error = _localized(
-        context,
-        zh: '无法读取这张图片',
-        en: 'Could not read this image.',
-      );
+      _error = context.localizations().imageUnreadable;
     }
   }
 
@@ -134,11 +121,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
       }
       setState(() {
         _cropping = false;
-        _error = _localized(
-          context,
-          zh: '裁剪失败，请重试',
-          en: 'Cropping failed. Please try again.',
-        );
+        _error = context.localizations().cropFailed;
       });
     }
   }
@@ -159,14 +142,14 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _localized(context, zh: '裁剪头像', en: 'Crop avatar');
+    final title = context.localizations().cropAvatar;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         actions: [
           TextButton(
             onPressed: _cropping || _displayBytes == null ? null : _crop,
-            child: Text(_localized(context, zh: '确定', en: 'Done')),
+            child: Text(context.localizations().cropDone),
           ),
         ],
       ),
@@ -188,7 +171,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
                               TextButton(
                                 onPressed: () => Navigator.of(context).pop(),
                                 child: Text(
-                                  _localized(context, zh: '返回', en: 'Back'),
+                                  context.localizations().back,
                                 ),
                               ),
                             ],
@@ -252,12 +235,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
               child: Text(
-                _localized(
-                  context,
-                  zh: '拖动图片调整位置，双指或滚轮缩放，圆内为头像范围',
-                  en:
-                      'Drag to position, pinch or scroll to zoom. The circle is the avatar area.',
-                ),
+                context.localizations().cropHint,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

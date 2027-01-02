@@ -24,7 +24,6 @@ class _BriefLinkCardState extends State<BriefLinkCard> {
   Widget build(BuildContext context) {
     final localizations = context.localizations();
     final supported = supportsInAppWebView;
-    final zh = Localizations.localeOf(context).languageCode.startsWith('zh');
     return Card(
       child: SwitchListTile(
         value: supported && _inApp,
@@ -33,9 +32,7 @@ class _BriefLinkCardState extends State<BriefLinkCard> {
         subtitle: Text(
           supported
               ? localizations.novelBriefLinkInAppHint
-              : (zh
-                  ? '当前版本未内置 WebView，无法使用应用内打开链接，请下载内置 WebView 的版本。'
-                  : 'This build has no WebView. In-app link opening is unavailable; please install the WebView build.'),
+              : context.localizations().briefLinkNoWebView,
         ),
         onChanged: supported
             ? (value) async {

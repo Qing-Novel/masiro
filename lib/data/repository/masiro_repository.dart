@@ -50,6 +50,7 @@ import 'package:masiro/data/repository/site_form_cache.dart';
 import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/constant.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/filter_form_dump.dart';
 import 'package:masiro/misc/forum_comment_read.dart';
 import 'package:masiro/misc/html_entities.dart';
@@ -943,7 +944,7 @@ class MasiroRepository {
         ok: false,
         alreadyDone: false,
         num: null,
-        msg: '无法获取点赞 token，请重新打开页面',
+        msg: currentLocalizations().tokenLikeFailed,
       );
     }
     return MasiroApi.setPostThumbUp(
@@ -1006,7 +1007,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     final result = await MasiroApi.postPostComment(
       postId: postId,
@@ -1262,7 +1263,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     return MasiroApi.deletePostComment(
       postId: postId,
@@ -1678,7 +1679,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, url: null, msg: '无法获取上传 token');
+      return (ok: false, url: null, msg: currentLocalizations().tokenUploadFailed);
     }
     return MasiroApi.uploadCommentImage(
       filePath: filePath,
@@ -1724,7 +1725,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     return MasiroApi.deleteComment(
       chapterId: chapterId,
@@ -1858,7 +1859,7 @@ class MasiroRepository {
       }
     }
     if (token.isEmpty) {
-      return (ok: false, msg: '无法获取评论 token，请重新打开页面');
+      return (ok: false, msg: currentLocalizations().tokenCommentFailed);
     }
     var result = await MasiroApi.postComment(
       chapterId: chapterId,
@@ -2538,10 +2539,10 @@ class MasiroRepository {
     try {
       final settings = await MasiroApi.getUserSettings();
       if (settings.avatar != avatar) {
-        return (ok: false, msg: '头像未保存，请重试');
+        return (ok: false, msg: currentLocalizations().avatarNotSaved);
       }
     } catch (_) {
-      return (ok: false, msg: '头像保存结果确认失败，请重试');
+      return (ok: false, msg: currentLocalizations().avatarSaveUnconfirmed);
     }
     return result;
   }

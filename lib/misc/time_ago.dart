@@ -1,3 +1,5 @@
+import 'package:masiro/misc/current_localizations.dart';
+
 /// 把 `2026-12-02 08:23:19` 这样的时间转成「8分钟前」这样的相对时间。
 String timeAgo(String raw, {DateTime? now}) {
   final parsed = DateTime.tryParse(raw.replaceFirst(' ', 'T'));
@@ -7,25 +9,25 @@ String timeAgo(String raw, {DateTime? now}) {
   final current = now ?? DateTime.now();
   final diff = current.difference(parsed);
   if (diff.isNegative) {
-    return '刚刚';
+    return currentLocalizations().timeJustNow;
   }
   if (diff.inMinutes < 1) {
-    return '刚刚';
+    return currentLocalizations().timeJustNow;
   }
   if (diff.inMinutes < 60) {
-    return '${diff.inMinutes}分钟前';
+    return currentLocalizations().timeMinutesAgo(diff.inMinutes);
   }
   if (diff.inHours < 24) {
-    return '${diff.inHours}小时前';
+    return currentLocalizations().timeHoursAgo(diff.inHours);
   }
   if (diff.inDays == 1) {
-    return '昨天';
+    return currentLocalizations().timeYesterday;
   }
   if (diff.inDays < 30) {
-    return '${diff.inDays}天前';
+    return currentLocalizations().timeDaysAgo(diff.inDays);
   }
   if (diff.inDays < 365) {
-    return '${diff.inDays ~/ 30}个月前';
+    return currentLocalizations().timeMonthsAgo(diff.inDays ~/ 30);
   }
-  return '${diff.inDays ~/ 365}年前';
+  return currentLocalizations().timeYearsAgo(diff.inDays ~/ 365);
 }

@@ -284,7 +284,7 @@ class _HomeDiscoverViewState extends State<HomeDiscoverView> {
       children: [
         for (final action in selected)
           _QuickMenuChip(
-            label: action.label,
+            label: siteFeatureLabel(context.localizations(), action.id),
             onTap: () => _runQuickAction(context, action),
           ),
       ],
@@ -899,7 +899,7 @@ class _QuickMenuPickerState extends State<_QuickMenuPicker> {
                   final action = homeQuickMenuActions[index];
                   return CheckboxListTile(
                     value: _selected.contains(action.id),
-                    title: Text(action.label),
+                    title: Text(siteFeatureLabel(context.localizations(), action.id)),
                     onChanged: (value) {
                       setState(() {
                         if (value ?? false) {

@@ -11,6 +11,7 @@ import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/auth_expired.dart';
 import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/debug_tools.dart';
 import 'package:masiro/misc/hds_shell_bars_observer.dart';
 import 'package:masiro/misc/platform.dart';
@@ -270,7 +271,7 @@ GoRouter buildRouter({required String initialLocation}) => GoRouter(
       builder: (context, state) {
         final query = state.uri.queryParameters;
         return NovelIndexScreen(
-          title: query['title'] ?? '作品索引',
+          title: query['title'] ?? currentLocalizations().novelIndex,
           author: query['author'],
           translator: query['translator'],
         );

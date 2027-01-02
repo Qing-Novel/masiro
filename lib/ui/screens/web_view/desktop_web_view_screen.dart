@@ -233,12 +233,12 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
         title: Text(_title.isEmpty ? (widget.title ?? '') : _title),
         actions: [
           IconButton(
-            tooltip: '后退',
+            tooltip: context.localizations().webBack,
             onPressed: () => unawaited(controller?.goBack()),
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
           ),
           IconButton(
-            tooltip: '前进',
+            tooltip: context.localizations().webForward,
             onPressed: () => unawaited(controller?.goForward()),
             icon: const Icon(Icons.arrow_forward_ios_rounded),
           ),
@@ -253,7 +253,7 @@ class _DesktopWebViewScreenState extends State<DesktopWebViewScreen> {
             icon: const Icon(Icons.share_rounded),
           ),
           IconButton(
-            tooltip: '浏览器打开',
+            tooltip: context.localizations().webOpenInBrowser,
             onPressed: () => launchUrl(
               Uri.parse(_currentUrl),
               mode: LaunchMode.externalApplication,

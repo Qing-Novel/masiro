@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/offline_download.dart';
 import 'package:masiro/misc/router.dart';
@@ -58,7 +59,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
   Widget build(BuildContext context) {
     if (!_manager.loaded) {
       return Scaffold(
-        appBar: AppBar(title: const Text('下载')),
+        appBar: AppBar(title: Text(context.localizations().download)),
         body: const Center(child: AppLoadingIndicator()),
       );
     }
@@ -73,15 +74,15 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
             onPressed: () => context.pop(),
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          title: const Text('下载'),
+          title: Text(context.localizations().download),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(kTextTabBarHeight),
             child: AnimatedBuilder(
               animation: _manager,
               builder: (context, _) => TabBar(
                 tabs: [
-                  _tab('正在下载', _visible(_manager.activeTasks).length),
-                  _tab('已下载', _visible(_manager.completedTasks).length),
+                  _tab(context.localizations().downloadsActive, _visible(_manager.activeTasks).length),
+                  _tab(context.localizations().chapterDownloaded, _visible(_manager.completedTasks).length),
                 ],
               ),
             ),
@@ -111,7 +112,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
     if (tasks.isEmpty) {
       return _empty(
         icon: Icons.cloud_download_outlined,
-        text: '暂无正在下载的小说',
+        text: context.localizations().downloadsNoActive,
       );
     }
     return ListView.separated(
@@ -130,7 +131,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
     if (tasks.isEmpty) {
       return _empty(
         icon: Icons.download_done_rounded,
-        text: '还没有已下载的小说',
+        text: context.localizations().downloadsNoFinished,
       );
     }
     return ListView.separated(
@@ -191,9 +192,9 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
     final theme = Theme.of(context);
     final downloading = task.status == OfflineDownloadStatus.downloading;
     final statusText = switch (task.status) {
-      OfflineDownloadStatus.downloading => '下载中',
-      OfflineDownloadStatus.paused => '已暂停',
-      OfflineDownloadStatus.failed => '下载失败',
+      OfflineDownloadStatus.downloading => context.localizations().downloadStatusRunning,
+      OfflineDownloadStatus.paused => context.localizations().ttsPaused,
+      OfflineDownloadStatus.failed => context.localizations().downloadStatusFailed,
       OfflineDownloadStatus.completed => '',
     };
     return Card(
@@ -220,7 +221,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '已下载 ${task.completedChapters}/${task.totalChapters} 章'
+                        '${context.localizations().downloadProgress(task.completedChapters, task.totalChapters)}'
                         ' · $statusText',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -229,7 +230,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                       if (task.currentChapterTitle != null) ...[
                         const SizedBox(height: 2),
                         Text(
-                          '当前：${task.currentChapterTitle}',
+                          context.localizations().downloadCurrent(task.currentChapterTitle ?? ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -240,7 +241,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                       if (task.status == OfflineDownloadStatus.failed) ...[
                         const SizedBox(height: 2),
                         Text(
-                          '下载失败，可点「继续」重试',
+                          context.localizations().downloadFailedHint,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.error,
                           ),
@@ -270,11 +271,11 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                       unawaited(_manager.resume(task.novelId));
                     }
                   },
-                  child: Text(downloading ? '暂停' : '继续'),
+                  child: Text(downloading ? context.localizations().ttsPause : context.localizations().resume),
                 ),
                 TextButton(
                   onPressed: () => _confirmDelete(task),
-                  child: const Text('删除'),
+                  child: Text(context.localizations().deleteLogs),
                 ),
               ],
             ),
@@ -310,7 +311,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '已下载 ${task.completedChapters}/${task.totalChapters} 章',
+                      context.localizations().downloadProgress(task.completedChapters, task.totalChapters),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -320,11 +321,11 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
                         TextButton(
                           onPressed: () =>
                               _openDownloaded(context, task.novelId),
-                          child: const Text('查看'),
+                          child: Text(context.localizations().view),
                         ),
                         TextButton(
                           onPressed: () => _confirmDelete(task),
-                          child: const Text('删除'),
+                          child: Text(context.localizations().deleteLogs),
                         ),
                       ],
                     ),
@@ -349,16 +350,16 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除下载'),
-        content: Text('确定删除《${task.title}》及其已下载的章节和图片吗？'),
+        title: Text(context.localizations().downloadDelete),
+        content: Text(context.localizations().downloadDeleteConfirm(task.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(context.localizations().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            child: Text(context.localizations().deleteLogs),
           ),
         ],
       ),

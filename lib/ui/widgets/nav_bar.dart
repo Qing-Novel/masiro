@@ -278,11 +278,9 @@ class _NavProfileAvatarState extends State<_NavProfileAvatar> {
     final landscapeWide = isBigScreen(context) &&
         MediaQuery.orientationOf(context) == Orientation.landscape;
     return Tooltip(
-      message: Localizations.localeOf(context)
-              .languageCode
-              .startsWith('zh')
-          ? (landscapeWide ? '更多' : '个人主页')
-          : (landscapeWide ? 'More' : 'Profile'),
+      message: landscapeWide
+          ? context.localizations().more
+          : context.localizations().profile,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: hasUser

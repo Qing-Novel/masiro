@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masiro/misc/context.dart';
+import 'package:masiro/misc/home_quick_menu.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/responsive.dart';
 import 'package:masiro/misc/router.dart';
@@ -20,26 +21,26 @@ bool railShowsSiteFeatures(BuildContext context) {
 
 Future<void> showRankingMenu(BuildContext context) async {
   const items = <_SiteFeatureItem>[
-    _SiteFeatureItem('小说排行', '${RoutePath.ranking}?type=novel'),
-    _SiteFeatureItem('论坛排行', '${RoutePath.ranking}?type=forum'),
-    _SiteFeatureItem('翻译排行', '${RoutePath.ranking}?type=translator'),
-    _SiteFeatureItem('作者排行', '${RoutePath.ranking}?type=author'),
-    _SiteFeatureItem('爱抖露榜', '${RoutePath.ranking}?type=idol'),
-    _SiteFeatureItem('土豪榜', '${RoutePath.ranking}?type=tycoon'),
-    _SiteFeatureItem('负豪榜', '${RoutePath.ranking}?type=negative'),
-    _SiteFeatureItem('战斗榜', '${RoutePath.ranking}?type=battle'),
+    _SiteFeatureItem('novelRanking', '${RoutePath.ranking}?type=novel'),
+    _SiteFeatureItem('forumRanking', '${RoutePath.ranking}?type=forum'),
+    _SiteFeatureItem('translatorRanking', '${RoutePath.ranking}?type=translator'),
+    _SiteFeatureItem('authorRanking', '${RoutePath.ranking}?type=author'),
+    _SiteFeatureItem('idolRanking', '${RoutePath.ranking}?type=idol'),
+    _SiteFeatureItem('tycoonRanking', '${RoutePath.ranking}?type=tycoon'),
+    _SiteFeatureItem('negativeRanking', '${RoutePath.ranking}?type=negative'),
+    _SiteFeatureItem('battleRanking', '${RoutePath.ranking}?type=battle'),
   ];
   await _showSiteFeatureMenu(context, title: context.localizations().siteRanking, items: items);
 }
 
 Future<void> showGachaMenu(BuildContext context) async {
   const items = <_SiteFeatureItem>[
-    _SiteFeatureItem('蛋池', RoutePath.gacha),
-    _SiteFeatureItem('扭蛋记录', RoutePath.gachaRecords),
-    _SiteFeatureItem('祈愿池', RoutePath.wishing),
-    _SiteFeatureItem('祈愿记录', RoutePath.wishingRecords),
-    _SiteFeatureItem('道具商城', '${RoutePath.shop}?type=item'),
-    _SiteFeatureItem('样式商城', '${RoutePath.shop}?type=style'),
+    _SiteFeatureItem('gacha', RoutePath.gacha),
+    _SiteFeatureItem('gachaRecords', RoutePath.gachaRecords),
+    _SiteFeatureItem('wishing', RoutePath.wishing),
+    _SiteFeatureItem('wishingRecords', RoutePath.wishingRecords),
+    _SiteFeatureItem('itemShop', '${RoutePath.shop}?type=item'),
+    _SiteFeatureItem('styleShop', '${RoutePath.shop}?type=style'),
   ];
   await _showSiteFeatureMenu(context, title: context.localizations().siteGacha, items: items);
 }
@@ -71,7 +72,9 @@ Future<void> _showSiteFeatureMenu(
             for (final item in items)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                title: Text(item.label),
+                title: Text(
+                  siteFeatureLabel(sheetContext.localizations(), item.id),
+                ),
                 onTap: () => Navigator.of(sheetContext).pop(item),
               ),
           ],
@@ -85,8 +88,8 @@ Future<void> _showSiteFeatureMenu(
 }
 
 class _SiteFeatureItem {
-  const _SiteFeatureItem(this.label, this.target);
+  const _SiteFeatureItem(this.id, this.target);
 
-  final String label;
+  final String id;
   final String target;
 }

@@ -970,5 +970,438 @@
   "readerUpdatedAt": "更新 {time}",
   "readerLikeFailed": "点赞失败，请检查登录状态或网络",
   "readerLinkCopied": "已复制链接：{link}",
-  "rewardAmountInvalid": "请输入大于 0 的整数金额"
+  "rewardAmountInvalid": "请输入大于 0 的整数金额",
+  "usageGuide": "使用说明",
+  "changelog": "更新日志",
+  "downloadsActive": "正在下载",
+  "downloadsNoActive": "暂无正在下载的小说",
+  "downloadsNoFinished": "还没有已下载的小说",
+  "downloadStatusRunning": "下载中",
+  "downloadStatusFailed": "下载失败",
+  "downloadFailedHint": "下载失败，可点「继续」重试",
+  "resume": "继续",
+  "view": "查看",
+  "downloadDelete": "删除下载",
+  "downloadNotFound": "没有找到下载记录",
+  "downloadNoChapters": "还没有下载章节",
+  "downloadTextAndImages": "文字+图",
+  "downloadTextOnly": "仅文字",
+  "downloadNotDownloaded": "未下载",
+  "placeholderText": "文字",
+  "emojiTabTieba": "贴吧",
+  "emojiTabSina": "新浪",
+  "ok": "确定",
+  "gachaFailed": "扭蛋失败",
+  "gachaFailedRetry": "扭蛋失败，请稍后重试",
+  "gachaResult": "扭蛋结果",
+  "gachaDone": "抽取完成",
+  "back": "返回",
+  "notice": "提示",
+  "gotIt": "知道了",
+  "gachaPool": "蛋池",
+  "gachaNoPool": "暂无蛋池",
+  "gachaDrawTen": "十连",
+  "gachaDrawHundred": "百连",
+  "gachaDrawOne": "单抽",
+  "gachaRecentRecords": "近期扭蛋记录",
+  "wishingRecentRecords": "近期祈愿记录",
+  "wishingRecords": "祈愿记录",
+  "gachaRecords": "扭蛋记录",
+  "wishingOffer": "投钱参拜",
+  "wishingCoinCount": "投币数量（0-10）",
+  "wishingCoinHint": "默认不投，最多 10 枚",
+  "wishingCoinInvalid": "投币金额必须在 0-10 之间",
+  "wishingFailed": "祈愿失败",
+  "wishingFailedRetry": "祈愿失败，请稍后重试",
+  "wishingResult": "祈愿结果",
+  "wishingPool": "祈愿池",
+  "wishing": "祈愿",
+  "fortuneGreatBlessing": "大吉",
+  "fortuneBlessing": "吉",
+  "fortuneFutureBlessing": "末吉",
+  "fortuneSmallBlessing": "小吉",
+  "fortuneFutureSmallBlessing": "末小吉",
+  "fortuneCurse": "凶",
+  "buy": "购买",
+  "buyFailed": "购买失败",
+  "buySuccess": "购买成功",
+  "buyFailedRetry": "购买失败，请稍后重试",
+  "shopEmpty": "没有找到商品",
+  "shopItemName": "道具名",
+  "historyPlayRecords": "播放记录",
+  "historyNoPlayRecords": "暂无播放记录",
+  "profileSettings": "个人设置",
+  "siteFeatures": "站点功能",
+  "downloadChapters": "下载章节",
+  "downloadContent": "下载内容：",
+  "downloadNoneAvailable": "没有可下载的章节",
+  "downloadStart": "开始下载",
+  "blocked": "已屏蔽",
+  "blockedThisNovel": "这本小说已被屏蔽",
+  "blockedHint": "取消屏蔽后可重新查看。",
+  "unblock": "取消屏蔽",
+  "downloadAdded": "已加入下载",
+  "downloadAlreadyDone": "这些章节已经下载",
+  "downloadAddFailed": "加入下载失败",
+  "rankingEmpty": "暂无排行数据",
+  "rewardTaxFormula": "1 + 1% × 本金",
+  "blockList": "屏蔽列表",
+  "done": "完成",
+  "blockListEmpty": "还没有屏蔽任何小说",
+  "unknownAuthor": "未知作者",
+  "cacheCardHint": "查看各类缓存占用，按需清理",
+  "cacheDatabase": "数据库（书架/进度）",
+  "cacheNotClearable": "不可清理",
+  "uiFont": "界面字体",
+  "uiFontUseReader": "使用阅读自定义字体",
+  "uiFontImported": "导入的界面字体",
+  "uiFontNoReaderFont": "（还没有导入阅读字体）",
+  "uiFontImport": "导入界面字体文件（.ttf / .otf）",
+  "uiFontRemove": "删除已导入的界面字体",
+  "itemMegaphone": "小喇叭",
+  "userId": "用户 ID",
+  "messageContent": "消息内容",
+  "itemRename": "改名",
+  "itemNewName": "新名称",
+  "itemCurseTarget": "诅咒对象用户ID",
+  "itemBuyNovelId": "购买小说ID",
+  "novelIdLabel": "小说 ID",
+  "itemMysteryBox": "神秘的礼物箱",
+  "webBack": "后退",
+  "webForward": "前进",
+  "webOpenInBrowser": "浏览器打开",
+  "forumStatusLoading": "读取论坛状态…",
+  "forumInfoFailed": "加载论坛信息失败",
+  "actionFailed": "操作失败",
+  "collected": "已收藏",
+  "uncollected": "已取消收藏",
+  "collectStatusLoading": "读取收藏状态…",
+  "collectStatusFailed": "读取收藏状态失败",
+  "blockThisNovel": "屏蔽这本小说",
+  "blockFailed": "屏蔽失败",
+  "noUpdates": "暂无更新",
+  "allNovels": "全部小说",
+  "lightNovels": "日轻",
+  "rankingNovel": "小说排行",
+  "rankingForum": "论坛排行",
+  "rankingTranslator": "翻译排行",
+  "rankingAuthor": "作者排行",
+  "rankingIdol": "爱抖露榜",
+  "rankingTycoon": "土豪榜",
+  "rankingNegative": "负豪榜",
+  "rankingBattle": "战斗榜",
+  "shopItems": "道具商城",
+  "shopStyles": "样式商城",
+  "timeJustNow": "刚刚",
+  "timeYesterday": "昨天",
+  "uploadFailed": "上传失败",
+  "notLoggedIn": "未登录或登录已失效",
+  "ratingTooLong": "字数太多",
+  "ratingNoPermission": "权限不足",
+  "ratingNoBalance": "余额不足",
+  "ratingTooLarge": "数额太大",
+  "ratingDailyLimit": "超过每日上限",
+  "ratingUnknown": "未知错误",
+  "filterOrderCollections": "按收藏数排序",
+  "filterOrderWords": "按字数排序",
+  "filterOrderUpdated": "按更新时间排序",
+  "tokenLikeFailed": "无法获取点赞 token，请重新打开页面",
+  "tokenCommentFailed": "无法获取评论 token，请重新打开页面",
+  "tokenUploadFailed": "无法获取上传 token",
+  "avatarNotSaved": "头像未保存，请重试",
+  "avatarSaveUnconfirmed": "头像保存结果确认失败，请重试",
+  "backupInvalidFormat": "备份格式不正确",
+  "backupWrongPassword": "口令错误或数据损坏",
+  "novelIndex": "作品索引",
+  "updateInstallRejected": "系统没有接受安装请求",
+  "updateNoApp": "系统没有可打开该文件的应用",
+  "updateOpenUnsupported": "当前平台不支持打开文件",
+  "loginDiagnostics": "登录诊断日志",
+  "copyAndClose": "复制并关闭",
+  "cacheBackgroundImages": "背景图片",
+  "cacheFonts": "字体缓存",
+  "downloadProgress": "已下载 {done}/{total} 章",
+  "@downloadProgress": {
+    "placeholders": {
+      "done": {"type": "Object"},
+      "total": {"type": "Object"}
+    }
+  },
+  "downloadCurrent": "当前：{title}",
+  "@downloadCurrent": {
+    "placeholders": {
+      "title": {"type": "Object"}
+    }
+  },
+  "downloadDeleteConfirm": "确定删除《{title}》及其已下载的章节和图片吗？",
+  "@downloadDeleteConfirm": {
+    "placeholders": {
+      "title": {"type": "Object"}
+    }
+  },
+  "chapterFallback": "章节 {id}",
+  "@chapterFallback": {
+    "placeholders": {
+      "id": {"type": "Object"}
+    }
+  },
+  "gachaConfirm": "确定要花费{coins}金币{draw}抽吗？",
+  "@gachaConfirm": {
+    "placeholders": {
+      "coins": {"type": "Object"},
+      "draw": {"type": "Object"}
+    }
+  },
+  "buyConfirm": "确定购买“{name}”吗？\n数量:{quantity}  价格:{price}",
+  "@buyConfirm": {
+    "placeholders": {
+      "name": {"type": "Object"},
+      "price": {"type": "Object"},
+      "quantity": {"type": "Object"}
+    }
+  },
+  "shopBalance": "余额:{balance}",
+  "@shopBalance": {
+    "placeholders": {
+      "balance": {"type": "Object"}
+    }
+  },
+  "shopMemo": "卖方留言:{memo}",
+  "@shopMemo": {
+    "placeholders": {
+      "memo": {"type": "Object"}
+    }
+  },
+  "shopItemInfo": "数量:{quantity}  价格:{price}",
+  "@shopItemInfo": {
+    "placeholders": {
+      "price": {"type": "Object"},
+      "quantity": {"type": "Object"}
+    }
+  },
+  "downloadSelected": "已选 {selected}/{total} 章",
+  "@downloadSelected": {
+    "placeholders": {
+      "selected": {"type": "Object"},
+      "total": {"type": "Object"}
+    }
+  },
+  "blockedNovelTitle": "《{title}》已被屏蔽",
+  "@blockedNovelTitle": {
+    "placeholders": {
+      "title": {"type": "Object"}
+    }
+  },
+  "blockListCount": "已屏蔽 {count} 本小说",
+  "@blockListCount": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "unblockedCount": "已取消屏蔽 {count} 本小说",
+  "@unblockedCount": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "unblockCount": "取消屏蔽（{count}）",
+  "@unblockCount": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "blockedNovelDone": "已屏蔽《{title}》",
+  "@blockedNovelDone": {
+    "placeholders": {
+      "title": {"type": "Object"}
+    }
+  },
+  "timeMinutesAgo": "{count}分钟前",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "timeHoursAgo": "{count}小时前",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "timeDaysAgo": "{count}天前",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "timeMonthsAgo": "{count}个月前",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "timeYearsAgo": "{count}年前",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "downloadNotificationOne": "正在下载《{title}》",
+  "@downloadNotificationOne": {
+    "placeholders": {
+      "title": {"type": "Object"}
+    }
+  },
+  "downloadNotificationMany": "正在下载 {count} 本小说",
+  "@downloadNotificationMany": {
+    "placeholders": {
+      "count": {"type": "Object"}
+    }
+  },
+  "historyUntitledAnnouncement": "公告 {id}",
+  "@historyUntitledAnnouncement": {
+    "placeholders": {
+      "id": {"type": "Object"}
+    }
+  },
+  "historyUntitledForum": "论坛 {id}",
+  "@historyUntitledForum": {
+    "placeholders": {
+      "id": {"type": "Object"}
+    }
+  },
+  "historyUntitledPost": "帖子 {id}",
+  "@historyUntitledPost": {
+    "placeholders": {
+      "id": {"type": "Object"}
+    }
+  },
+  "autostartWriteFailed": "无法写入 Windows 启动项：{detail}",
+  "@autostartWriteFailed": {
+    "placeholders": {
+      "detail": {"type": "Object"}
+    }
+  },
+  "waitSeconds": "{seconds} 秒",
+  "@waitSeconds": {
+    "placeholders": {
+      "seconds": {"type": "Object"}
+    }
+  },
+  "paidCost": "付费 {cost}",
+  "@paidCost": {
+    "placeholders": {
+      "cost": {"type": "Object"}
+    }
+  },
+  "daysCount": "{days}天",
+  "@daysCount": {
+    "placeholders": {
+      "days": {"type": "Object"}
+    }
+  },
+  "profile": "个人主页",
+  "postsLoadFailed": "加载失败",
+  "followed": "关注成功！",
+  "unfollowed": "取消关注成功!",
+  "userActionFailed": "操作失败，请重试",
+  "tipSent": "打赏成功！",
+  "tipFailed": "打赏失败，请重试",
+  "badges": "徽章",
+  "posts": "帖子",
+  "profileFollowing": "关注",
+  "profileBooks": "资历",
+  "noBadges": "无",
+  "exp": "经验值",
+  "profileDays": "资历",
+  "tip": "打钱",
+  "unfollow": "取消关注",
+  "followUser": "+关注",
+  "noPosts": "无",
+  "noMorePosts": "已经没有更多了",
+  "tapToLoadMore": "点击加载更多",
+  "noUsers": "无",
+  "noBooks": "无",
+  "translatedNovels": "翻译小说",
+  "originalNovels": "原创小说",
+  "imageUnreadable": "无法读取这张图片",
+  "cropFailed": "裁剪失败，请重试",
+  "cropAvatar": "裁剪头像",
+  "cropDone": "确定",
+  "cropHint": "拖动图片调整位置，双指或滚轮缩放，圆内为头像范围",
+  "avatarUploadFailed": "头像上传失败，请重试",
+  "avatarSaveFailed": "头像保存失败，请重试",
+  "profileNameHint": "用户名和名称由站点控制，App 目前只能修改头像。",
+  "changeAvatar": "更换头像",
+  "name": "名称",
+  "saving": "保存中…",
+  "avatarPickFirst": "先选择并裁剪新头像，再点击提交。",
+  "messageField": "消息",
+  "systemNotices": "系统消息",
+  "noUnreadMessages": "没有未读消息",
+  "noMessages": "暂无消息",
+  "noMoreMessages": "没有更多了",
+  "markedAllAsRead": "已全部标为已读",
+  "messages": "消息",
+  "markAllRead": "全部已读",
+  "showAll": "显示全部",
+  "unreadOnly": "只看未读",
+  "briefLinkNoWebView": "当前版本未内置 WebView，无法使用应用内打开链接，请下载内置 WebView 的版本。",
+  "includeFontsInBackup": "备份包含字体（阅读字体 / 界面字体）",
+  "backupFontsOmitted": "关闭后备份里不含字体文件",
+  "accent": "强调色",
+  "customColor": "自定义颜色",
+  "restartToApply": "修改后重启应用生效",
+  "hdsNavTitle": "鸿蒙沉浸光感导航栏",
+  "hdsNavHint": "使用鸿蒙原生悬浮页签栏与沉浸光感\n需鸿蒙 6.1.0 以上（API 23+），修改后重启应用生效",
+  "loginPageFailed": "登录页加载失败，请重试",
+  "loginNoCookies": "没有读取到登录 Cookie，请先完成登录",
+  "loginSaveFailed": "保存登录状态失败，请重试",
+  "backToLogin": "返回登录",
+  "saveLogin": "保存登录状态",
+  "loginFieldsEmpty": "请输入账号和密码",
+  "loginFormMissing": "未找到登录表单，请重试",
+  "loginInitFailed": "登录环境初始化失败，请重试",
+  "register": "注册",
+  "resetPassword": "重置密码",
+  "networkErrorPleaseTryAgain": "网络错误，稍后重试!",
+  "enterYourEmail": "请填写邮箱！",
+  "invalidEmailAddress": "邮箱格式不正确！",
+  "verificationTimeout": "网络验证超时，请重试",
+  "codeSent": "邮件发送成功!",
+  "couldNotSendTheCode": "邮件发送失败!",
+  "enterYourAccount": "账号不能为空!",
+  "fillInAllFields": "请填写完整注册信息",
+  "passwordMismatch": "两次输入的密码不一致",
+  "registered": "注册成功!",
+  "registrationFailed": "系统错误,注册失败!",
+  "fillInAllResetFields": "请填写完整重置信息",
+  "passwordReset": "密码重置成功!",
+  "passwordResetFailed": "系统错误,密码重置失败!",
+  "loginTimeout": "登录超时，请重试",
+  "loginCookiesMissing": "登录成功但未读取到登录 Cookie，请重试",
+  "activationCodeOptional": "激活码（可选）",
+  "rememberMe": "记住登录",
+  "showPassword": "显示密码",
+  "hidePassword": "隐藏密码",
+  "nickname": "昵称",
+  "email": "邮箱",
+  "activationCode": "激活码",
+  "getActivationCode": "获取激活码",
+  "repeatPassword": "请重复输入密码",
+  "account": "账号",
+  "verificationCode": "验证码",
+  "getVerificationCode": "获取验证码",
+  "newPassword": "新密码",
+  "signUp": "注册",
+  "forgotPassword": "忘记密码 ?",
+  "goToSignUp": "去注册",
+  "goToLogin": "去登录",
+  "verificationReloadFailed": "刷新验证页失败，请重试",
+  "cloudflareVerification": "Cloudflare 安全验证",
+  "reloadVerification": "刷新验证",
+  "webviewLogin": "纯 WebView 登录",
+  "noNotes": "（无说明）",
+  "failedToLoadChangelog": "获取更新日志失败，请检查网络",
+  "noChangelogYet": "暂无更新日志"
 }

@@ -3020,4 +3020,923 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardAmountInvalid => 'Enter a whole number above 0';
+
+  @override
+  String get usageGuide => 'User Guide';
+
+  @override
+  String get changelog => 'Changelog';
+
+  @override
+  String get downloadsActive => 'Downloading';
+
+  @override
+  String get downloadsNoActive => 'No novels are downloading';
+
+  @override
+  String get downloadsNoFinished => 'No downloaded novels yet';
+
+  @override
+  String get downloadStatusRunning => 'Downloading';
+
+  @override
+  String get downloadStatusFailed => 'Download failed';
+
+  @override
+  String get downloadFailedHint => 'Download failed. Tap Resume to retry';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get downloadDelete => 'Delete download';
+
+  @override
+  String get downloadNotFound => 'Download record not found';
+
+  @override
+  String get downloadNoChapters => 'No chapters downloaded yet';
+
+  @override
+  String get downloadTextAndImages => 'Text + images';
+
+  @override
+  String get downloadTextOnly => 'Text only';
+
+  @override
+  String get downloadNotDownloaded => 'Not downloaded';
+
+  @override
+  String get placeholderText => 'text';
+
+  @override
+  String get emojiTabTieba => 'Tieba';
+
+  @override
+  String get emojiTabSina => 'Sina';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get gachaFailed => 'Gacha failed';
+
+  @override
+  String get gachaFailedRetry => 'Gacha failed. Try again later';
+
+  @override
+  String get gachaResult => 'Gacha result';
+
+  @override
+  String get gachaDone => 'Draw complete';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get notice => 'Notice';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get gachaPool => 'Gacha pool';
+
+  @override
+  String get gachaNoPool => 'No gacha pools';
+
+  @override
+  String get gachaDrawTen => '10x draw';
+
+  @override
+  String get gachaDrawHundred => '100x draw';
+
+  @override
+  String get gachaDrawOne => 'single draw';
+
+  @override
+  String get gachaRecentRecords => 'Recent gacha records';
+
+  @override
+  String get wishingRecentRecords => 'Recent wish records';
+
+  @override
+  String get wishingRecords => 'Wish records';
+
+  @override
+  String get gachaRecords => 'Gacha records';
+
+  @override
+  String get wishingOffer => 'Offer coins';
+
+  @override
+  String get wishingCoinCount => 'Coins to offer (0-10)';
+
+  @override
+  String get wishingCoinHint => 'None by default, up to 10 coins';
+
+  @override
+  String get wishingCoinInvalid => 'The offering must be between 0 and 10';
+
+  @override
+  String get wishingFailed => 'Wish failed';
+
+  @override
+  String get wishingFailedRetry => 'Wish failed. Try again later';
+
+  @override
+  String get wishingResult => 'Wish result';
+
+  @override
+  String get wishingPool => 'Wishing pond';
+
+  @override
+  String get wishing => 'Wish';
+
+  @override
+  String get fortuneGreatBlessing => 'Great blessing';
+
+  @override
+  String get fortuneBlessing => 'Blessing';
+
+  @override
+  String get fortuneFutureBlessing => 'Future blessing';
+
+  @override
+  String get fortuneSmallBlessing => 'Small blessing';
+
+  @override
+  String get fortuneFutureSmallBlessing => 'Future small blessing';
+
+  @override
+  String get fortuneCurse => 'Curse';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get buyFailed => 'Purchase failed';
+
+  @override
+  String get buySuccess => 'Purchased';
+
+  @override
+  String get buyFailedRetry => 'Purchase failed. Try again later';
+
+  @override
+  String get shopEmpty => 'No items found';
+
+  @override
+  String get shopItemName => 'Item name';
+
+  @override
+  String get historyPlayRecords => 'Play history';
+
+  @override
+  String get historyNoPlayRecords => 'No play history';
+
+  @override
+  String get profileSettings => 'Profile settings';
+
+  @override
+  String get siteFeatures => 'Site features';
+
+  @override
+  String get downloadChapters => 'Download chapters';
+
+  @override
+  String get downloadContent => 'Content:';
+
+  @override
+  String get downloadNoneAvailable => 'No chapters available to download';
+
+  @override
+  String get downloadStart => 'Start download';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get blockedThisNovel => 'This novel is blocked';
+
+  @override
+  String get blockedHint => 'Unblock it to view it again.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get downloadAdded => 'Added to downloads';
+
+  @override
+  String get downloadAlreadyDone => 'These chapters are already downloaded';
+
+  @override
+  String get downloadAddFailed => 'Could not add to downloads';
+
+  @override
+  String get rankingEmpty => 'No ranking data';
+
+  @override
+  String get rewardTaxFormula => '1 + 1% × principal';
+
+  @override
+  String get blockList => 'Block list';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get blockListEmpty => 'No blocked novels yet';
+
+  @override
+  String get unknownAuthor => 'Unknown author';
+
+  @override
+  String get cacheCardHint => 'See what each cache uses and clear it as needed';
+
+  @override
+  String get cacheDatabase => 'Database (shelf/progress)';
+
+  @override
+  String get cacheNotClearable => 'Can\'t be cleared';
+
+  @override
+  String get uiFont => 'Interface font';
+
+  @override
+  String get uiFontUseReader => 'Use the custom reading font';
+
+  @override
+  String get uiFontImported => 'Imported interface font';
+
+  @override
+  String get uiFontNoReaderFont => '(No reading font imported yet)';
+
+  @override
+  String get uiFontImport => 'Import an interface font file (.ttf / .otf)';
+
+  @override
+  String get uiFontRemove => 'Delete the imported interface font';
+
+  @override
+  String get itemMegaphone => 'Megaphone';
+
+  @override
+  String get userId => 'User ID';
+
+  @override
+  String get messageContent => 'Message';
+
+  @override
+  String get itemRename => 'Rename';
+
+  @override
+  String get itemNewName => 'New name';
+
+  @override
+  String get itemCurseTarget => 'User ID to curse';
+
+  @override
+  String get itemBuyNovelId => 'Novel ID to buy';
+
+  @override
+  String get novelIdLabel => 'Novel ID';
+
+  @override
+  String get itemMysteryBox => 'Mysterious gift box';
+
+  @override
+  String get webBack => 'Go back';
+
+  @override
+  String get webForward => 'Go forward';
+
+  @override
+  String get webOpenInBrowser => 'Open in browser';
+
+  @override
+  String get forumStatusLoading => 'Loading forum status…';
+
+  @override
+  String get forumInfoFailed => 'Could not load the forum';
+
+  @override
+  String get actionFailed => 'Action failed';
+
+  @override
+  String get collected => 'Collected';
+
+  @override
+  String get uncollected => 'Removed from collection';
+
+  @override
+  String get collectStatusLoading => 'Loading collection status…';
+
+  @override
+  String get collectStatusFailed => 'Could not load collection status';
+
+  @override
+  String get blockThisNovel => 'Block this novel';
+
+  @override
+  String get blockFailed => 'Could not block';
+
+  @override
+  String get noUpdates => 'No updates';
+
+  @override
+  String get allNovels => 'All novels';
+
+  @override
+  String get lightNovels => 'Light novels';
+
+  @override
+  String get rankingNovel => 'Novel ranking';
+
+  @override
+  String get rankingForum => 'Forum ranking';
+
+  @override
+  String get rankingTranslator => 'Translator ranking';
+
+  @override
+  String get rankingAuthor => 'Author ranking';
+
+  @override
+  String get rankingIdol => 'Idol ranking';
+
+  @override
+  String get rankingTycoon => 'Tycoon ranking';
+
+  @override
+  String get rankingNegative => 'Debtor ranking';
+
+  @override
+  String get rankingBattle => 'Battle ranking';
+
+  @override
+  String get shopItems => 'Item shop';
+
+  @override
+  String get shopStyles => 'Style shop';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String get timeYesterday => 'yesterday';
+
+  @override
+  String get uploadFailed => 'Upload failed';
+
+  @override
+  String get notLoggedIn => 'Not logged in, or the session has expired';
+
+  @override
+  String get ratingTooLong => 'Too many characters';
+
+  @override
+  String get ratingNoPermission => 'Insufficient permission';
+
+  @override
+  String get ratingNoBalance => 'Insufficient balance';
+
+  @override
+  String get ratingTooLarge => 'The amount is too large';
+
+  @override
+  String get ratingDailyLimit => 'Daily limit exceeded';
+
+  @override
+  String get ratingUnknown => 'Unknown error';
+
+  @override
+  String get filterOrderCollections => 'Sort by collections';
+
+  @override
+  String get filterOrderWords => 'Sort by length';
+
+  @override
+  String get filterOrderUpdated => 'Sort by update time';
+
+  @override
+  String get tokenLikeFailed =>
+      'Could not get a like token. Please reopen the page';
+
+  @override
+  String get tokenCommentFailed =>
+      'Could not get a comment token. Please reopen the page';
+
+  @override
+  String get tokenUploadFailed => 'Could not get an upload token';
+
+  @override
+  String get avatarNotSaved => 'The avatar was not saved. Please try again';
+
+  @override
+  String get avatarSaveUnconfirmed =>
+      'Could not confirm the avatar was saved. Please try again';
+
+  @override
+  String get backupInvalidFormat => 'Invalid backup format';
+
+  @override
+  String get backupWrongPassword => 'Wrong password or corrupted data';
+
+  @override
+  String get novelIndex => 'Works index';
+
+  @override
+  String get updateInstallRejected =>
+      'The system did not accept the install request';
+
+  @override
+  String get updateNoApp => 'No app can open this file';
+
+  @override
+  String get updateOpenUnsupported =>
+      'Opening files is not supported on this platform';
+
+  @override
+  String get loginDiagnostics => 'Login diagnostics';
+
+  @override
+  String get copyAndClose => 'Copy and close';
+
+  @override
+  String get cacheBackgroundImages => 'Background images';
+
+  @override
+  String get cacheFonts => 'Font cache';
+
+  @override
+  String downloadProgress(Object done, Object total) {
+    return '$done/$total chapters downloaded';
+  }
+
+  @override
+  String downloadCurrent(Object title) {
+    return 'Current: $title';
+  }
+
+  @override
+  String downloadDeleteConfirm(Object title) {
+    return 'Delete \"$title\" with its downloaded chapters and images?';
+  }
+
+  @override
+  String chapterFallback(Object id) {
+    return 'Chapter $id';
+  }
+
+  @override
+  String gachaConfirm(Object coins, Object draw) {
+    return 'Spend $coins coins on this draw ($draw)?';
+  }
+
+  @override
+  String buyConfirm(Object name, Object price, Object quantity) {
+    return 'Buy \"$name\"?\nQuantity: $quantity  Price: $price';
+  }
+
+  @override
+  String shopBalance(Object balance) {
+    return 'Balance: $balance';
+  }
+
+  @override
+  String shopMemo(Object memo) {
+    return 'Seller note: $memo';
+  }
+
+  @override
+  String shopItemInfo(Object price, Object quantity) {
+    return 'Quantity: $quantity  Price: $price';
+  }
+
+  @override
+  String downloadSelected(Object selected, Object total) {
+    return '$selected/$total chapters selected';
+  }
+
+  @override
+  String blockedNovelTitle(Object title) {
+    return '\"$title\" is blocked';
+  }
+
+  @override
+  String blockListCount(Object count) {
+    return 'Blocked novels: $count';
+  }
+
+  @override
+  String unblockedCount(Object count) {
+    return 'Unblocked novels: $count';
+  }
+
+  @override
+  String unblockCount(Object count) {
+    return 'Unblock ($count)';
+  }
+
+  @override
+  String blockedNovelDone(Object title) {
+    return 'Blocked \"$title\"';
+  }
+
+  @override
+  String timeMinutesAgo(Object count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(Object count) {
+    return '$count h ago';
+  }
+
+  @override
+  String timeDaysAgo(Object count) {
+    return '$count d ago';
+  }
+
+  @override
+  String timeMonthsAgo(Object count) {
+    return '$count mo ago';
+  }
+
+  @override
+  String timeYearsAgo(Object count) {
+    return '$count y ago';
+  }
+
+  @override
+  String downloadNotificationOne(Object title) {
+    return 'Downloading \"$title\"';
+  }
+
+  @override
+  String downloadNotificationMany(Object count) {
+    return 'Downloading $count novels';
+  }
+
+  @override
+  String historyUntitledAnnouncement(Object id) {
+    return 'Announcement $id';
+  }
+
+  @override
+  String historyUntitledForum(Object id) {
+    return 'Forum $id';
+  }
+
+  @override
+  String historyUntitledPost(Object id) {
+    return 'Post $id';
+  }
+
+  @override
+  String autostartWriteFailed(Object detail) {
+    return 'Could not write the Windows startup entry: $detail';
+  }
+
+  @override
+  String waitSeconds(Object seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String paidCost(Object cost) {
+    return 'Paid $cost';
+  }
+
+  @override
+  String daysCount(Object days) {
+    return '$days d';
+  }
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get postsLoadFailed => 'Could not load posts.';
+
+  @override
+  String get followed => 'Followed.';
+
+  @override
+  String get unfollowed => 'Unfollowed.';
+
+  @override
+  String get userActionFailed => 'Action failed.';
+
+  @override
+  String get tipSent => 'Tip sent.';
+
+  @override
+  String get tipFailed => 'Tip failed.';
+
+  @override
+  String get badges => 'Badges';
+
+  @override
+  String get posts => 'Posts';
+
+  @override
+  String get profileFollowing => 'Following';
+
+  @override
+  String get profileBooks => 'Books';
+
+  @override
+  String get noBadges => 'No badges';
+
+  @override
+  String get exp => 'EXP';
+
+  @override
+  String get profileDays => 'Days';
+
+  @override
+  String get tip => 'Tip';
+
+  @override
+  String get unfollow => 'Unfollow';
+
+  @override
+  String get followUser => 'Follow';
+
+  @override
+  String get noPosts => 'No posts';
+
+  @override
+  String get noMorePosts => 'No more posts';
+
+  @override
+  String get tapToLoadMore => 'Load more';
+
+  @override
+  String get noUsers => 'No users';
+
+  @override
+  String get noBooks => 'No books';
+
+  @override
+  String get translatedNovels => 'Translated novels';
+
+  @override
+  String get originalNovels => 'Original novels';
+
+  @override
+  String get imageUnreadable => 'Could not read this image.';
+
+  @override
+  String get cropFailed => 'Cropping failed. Please try again.';
+
+  @override
+  String get cropAvatar => 'Crop avatar';
+
+  @override
+  String get cropDone => 'Done';
+
+  @override
+  String get cropHint =>
+      'Drag to position, pinch or scroll to zoom. The circle is the avatar area.';
+
+  @override
+  String get avatarUploadFailed =>
+      'Could not upload the avatar. Please try again.';
+
+  @override
+  String get avatarSaveFailed => 'Could not save the avatar. Please try again.';
+
+  @override
+  String get profileNameHint =>
+      'Username and name are managed by the site. The app can currently only change your avatar.';
+
+  @override
+  String get changeAvatar => 'Change avatar';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get avatarPickFirst => 'Pick and crop a new avatar before submitting.';
+
+  @override
+  String get messageField => 'Message';
+
+  @override
+  String get systemNotices => 'System notices';
+
+  @override
+  String get noUnreadMessages => 'No unread messages';
+
+  @override
+  String get noMessages => 'No messages';
+
+  @override
+  String get noMoreMessages => 'No more messages';
+
+  @override
+  String get markedAllAsRead => 'Marked all as read';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get unreadOnly => 'Unread only';
+
+  @override
+  String get briefLinkNoWebView =>
+      'This build has no WebView. In-app link opening is unavailable; please install the WebView build.';
+
+  @override
+  String get includeFontsInBackup => 'Include fonts in backup';
+
+  @override
+  String get backupFontsOmitted => 'Fonts are omitted when unchecked';
+
+  @override
+  String get accent => 'Accent';
+
+  @override
+  String get customColor => 'Custom color';
+
+  @override
+  String get restartToApply => 'Restart the app to apply this change';
+
+  @override
+  String get hdsNavTitle => 'HarmonyOS immersive navigation bar';
+
+  @override
+  String get hdsNavHint =>
+      'Use the native floating HarmonyOS tab bar with immersive light\nRequires HarmonyOS 6.1.0+ (API 23+); restart to apply';
+
+  @override
+  String get loginPageFailed =>
+      'Could not load the login page. Please try again.';
+
+  @override
+  String get loginNoCookies =>
+      'No login cookies were found. Please finish signing in first.';
+
+  @override
+  String get loginSaveFailed => 'Could not save your login. Please try again.';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get saveLogin => 'Save login';
+
+  @override
+  String get loginFieldsEmpty => 'Enter your username and password';
+
+  @override
+  String get loginFormMissing => 'Login form was not found. Please try again.';
+
+  @override
+  String get loginInitFailed =>
+      'Could not initialize the login browser. Please try again.';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get networkErrorPleaseTryAgain => 'Network error. Please try again.';
+
+  @override
+  String get enterYourEmail => 'Enter your email.';
+
+  @override
+  String get invalidEmailAddress => 'Invalid email address.';
+
+  @override
+  String get verificationTimeout => 'Verification timed out. Please try again.';
+
+  @override
+  String get codeSent => 'Code sent.';
+
+  @override
+  String get couldNotSendTheCode => 'Could not send the code.';
+
+  @override
+  String get enterYourAccount => 'Enter your account.';
+
+  @override
+  String get fillInAllFields => 'Fill in all fields.';
+
+  @override
+  String get passwordMismatch => 'The passwords do not match.';
+
+  @override
+  String get registered => 'Registered.';
+
+  @override
+  String get registrationFailed => 'Registration failed.';
+
+  @override
+  String get fillInAllResetFields => 'Fill in all reset fields.';
+
+  @override
+  String get passwordReset => 'Password reset.';
+
+  @override
+  String get passwordResetFailed => 'Password reset failed.';
+
+  @override
+  String get loginTimeout => 'Login timed out. Please try again.';
+
+  @override
+  String get loginCookiesMissing =>
+      'Login succeeded but login cookies were not found. Please try again.';
+
+  @override
+  String get activationCodeOptional => 'Activation code (optional)';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get nickname => 'Nickname';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get activationCode => 'Activation code';
+
+  @override
+  String get getActivationCode => 'Get code';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get verificationCode => 'Code';
+
+  @override
+  String get getVerificationCode => 'Get code';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get goToSignUp => 'Sign up';
+
+  @override
+  String get goToLogin => 'Go to login';
+
+  @override
+  String get verificationReloadFailed =>
+      'Could not reload verification. Please try again.';
+
+  @override
+  String get cloudflareVerification => 'Cloudflare verification';
+
+  @override
+  String get reloadVerification => 'Reload verification';
+
+  @override
+  String get webviewLogin => 'WebView login';
+
+  @override
+  String get noNotes => '(no notes)';
+
+  @override
+  String get failedToLoadChangelog => 'Failed to load changelog';
+
+  @override
+  String get noChangelogYet => 'No changelog yet';
 }

@@ -10,7 +10,9 @@ import 'package:masiro/data/repository/model/failure.dart';
 import 'package:masiro/data/repository/model/ranking_category.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
 import 'package:masiro/di/get_it.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/easy_refresh.dart';
+import 'package:masiro/misc/home_quick_menu.dart';
 import 'package:masiro/misc/masiro_content_link.dart';
 import 'package:masiro/misc/motion.dart';
 import 'package:masiro/misc/router.dart';
@@ -125,7 +127,12 @@ class _RankingScreenState extends State<RankingScreen>
     final page = _page;
     final controller = _tabController;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.label)),
+      appBar: AppBar(title: Text(
+          siteFeatureLabel(
+            context.localizations(),
+            '${widget.category.name}Ranking',
+          ),
+        ),),
       body: SafeArea(
         top: false,
         child: _loading
@@ -207,10 +214,10 @@ class _RankingTabView extends StatelessWidget {
         onRefresh: onRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
+          children: [
             SizedBox(
               height: 280,
-              child: Center(child: Text('暂无排行数据')),
+              child: Center(child: Text(context.localizations().rankingEmpty)),
             ),
           ],
         ),
@@ -362,7 +369,7 @@ class _ErrorView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ErrorMessage(failure: failure),
-          OutlinedButton(onPressed: onRetry, child: const Text('重试')),
+          OutlinedButton(onPressed: onRetry, child: Text(context.localizations().retry)),
         ],
       ),
     );

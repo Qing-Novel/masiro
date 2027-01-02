@@ -20,6 +20,7 @@ import 'package:masiro/data/repository/user_repository.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/constant.dart';
 import 'package:masiro/misc/cookie.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/desktop_notification_service.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/url.dart';
@@ -793,8 +794,8 @@ class OfflineDownloadManager extends ChangeNotifier
       return '';
     }
     return active.length == 1
-        ? '正在下载《${active.first.title}》'
-        : '正在下载 ${active.length} 本小说';
+        ? currentLocalizations().downloadNotificationOne(active.first.title)
+        : currentLocalizations().downloadNotificationMany(active.length);
   }
 
   ({int completed, int total}) _downloadCardCounts(

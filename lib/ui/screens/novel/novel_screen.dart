@@ -171,7 +171,7 @@ class _NovelScreenState extends State<NovelScreen> {
     final entry = NovelBlacklistStore.instance.entryFor(widget.novelId);
     final title = entry?.title ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('已屏蔽')),
+      appBar: AppBar(title: Text(context.localizations().blocked)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -181,12 +181,12 @@ class _NovelScreenState extends State<NovelScreen> {
               const Icon(Icons.block_rounded, size: 56),
               const SizedBox(height: 16),
               Text(
-                title.isEmpty ? '这本小说已被屏蔽' : '《$title》已被屏蔽',
+                title.isEmpty ? context.localizations().blockedThisNovel : context.localizations().blockedNovelTitle(title),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              const Text('取消屏蔽后可重新查看。'),
+              Text(context.localizations().blockedHint),
               const SizedBox(height: 20),
               FilledButton.tonal(
                 onPressed: () {
@@ -198,7 +198,7 @@ class _NovelScreenState extends State<NovelScreen> {
                     }),
                   );
                 },
-                child: const Text('取消屏蔽'),
+                child: Text(context.localizations().unblock),
               ),
             ],
           ),
@@ -324,7 +324,7 @@ class _NovelScreenState extends State<NovelScreen> {
       title: Text(localizations.detail),
       actions: [
         IconButton(
-          tooltip: '下载',
+          tooltip: context.localizations().download,
           onPressed: () => _openDownloadDialog(context, novelDetail),
           icon: const Icon(Icons.download_rounded),
         ),
@@ -392,10 +392,10 @@ class _NovelScreenState extends State<NovelScreen> {
       if (!context.mounted) {
         return;
       }
-      (started ? '已加入下载' : '这些章节已经下载').toast();
+      (started ? context.localizations().downloadAdded : context.localizations().downloadAlreadyDone).toast();
     } catch (_) {
       if (context.mounted) {
-        '加入下载失败'.toast();
+        context.localizations().downloadAddFailed.toast();
       }
     }
   }
@@ -417,7 +417,7 @@ class _NovelScreenState extends State<NovelScreen> {
     if (!context.mounted) {
       return;
     }
-    '已复制链接：$link'.toast();
+    context.localizations().readerLinkCopied(link).toast();
   }
 
   /// 记录到本地打开记录（只在本页首次加载完成时写一次）。

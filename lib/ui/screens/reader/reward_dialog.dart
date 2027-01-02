@@ -113,7 +113,7 @@ class _RewardDialogState extends State<RewardDialog> {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(6),
-                    child: Text('1 + 1% × 本金', style: textTheme.bodyMedium),
+                    child: Text(context.localizations().rewardTaxFormula, style: textTheme.bodyMedium),
                   ),
                 ],
               ),

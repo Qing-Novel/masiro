@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:masiro/data/repository/home_widget_service.dart';
 import 'package:masiro/data/repository/novel_blacklist_store.dart';
+import 'package:masiro/misc/context.dart';
 import 'package:masiro/misc/toast.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:masiro/ui/widgets/cached_image.dart';
@@ -91,7 +92,7 @@ class _BlockedNovelsScreenState extends State<BlockedNovelsScreen> {
   void _showUndo(List<NovelBlacklistEntry> removed) {
     unawaited(
       showUndoToast(
-        message: '已取消屏蔽 ${removed.length} 本小说',
+        message: context.localizations().unblockedCount(removed.length),
         onUndo: () async {
           await _store.restore(removed);
           HomeWidgetService.instance.scheduleUpdate();
@@ -107,17 +108,17 @@ class _BlockedNovelsScreenState extends State<BlockedNovelsScreen> {
         entries.isNotEmpty && entries.every((entry) => _selected.contains(entry.novelId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('屏蔽列表'),
+        title: Text(context.localizations().blockList),
         actions: [
           if (entries.isNotEmpty)
             TextButton(
               onPressed: _toggleManaging,
-              child: Text(_managing ? '完成' : '管理'),
+              child: Text(_managing ? context.localizations().done : context.localizations().manage),
             ),
         ],
       ),
       body: entries.isEmpty
-          ? const Center(child: Text('还没有屏蔽任何小说'))
+          ? Center(child: Text(context.localizations().blockListEmpty))
           : ListView.separated(
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
@@ -137,12 +138,12 @@ class _BlockedNovelsScreenState extends State<BlockedNovelsScreen> {
                         : _cover(entry),
                     title: Text(entry.title),
                     subtitle: Text(
-                      entry.author.isEmpty ? '未知作者' : entry.author,
+                      entry.author.isEmpty ? context.localizations().unknownAuthor : entry.author,
                     ),
                     trailing: _managing
                         ? null
                         : IconButton(
-                            tooltip: '取消屏蔽',
+                            tooltip: context.localizations().unblock,
                             onPressed: () => _unblockSingle(entry),
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -177,13 +178,13 @@ class _BlockedNovelsScreenState extends State<BlockedNovelsScreen> {
                         }
                       });
                     },
-                    child: Text(allSelected ? '取消全选' : '全选'),
+                    child: Text(allSelected ? context.localizations().clearSelection : context.localizations().selectAll),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton(
                       onPressed: _selected.isEmpty ? null : _unblockSelected,
-                      child: Text('取消屏蔽（${_selected.length}）'),
+                      child: Text(context.localizations().unblockCount(_selected.length)),
                     ),
                   ),
                 ],

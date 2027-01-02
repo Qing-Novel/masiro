@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 桌面端开机自启。只写本机启动项，不参与本地备份或 WebDAV。
@@ -84,7 +85,7 @@ class DesktopAutostart {
         ],
       );
       if (result.exitCode != 0) {
-        throw StateError('无法写入 Windows 启动项：${result.stderr}');
+        throw StateError(currentLocalizations().autostartWriteFailed(result.stderr as Object));
       }
       return;
     }
@@ -95,7 +96,7 @@ class DesktopAutostart {
       file.writeAsStringSync('''[Desktop Entry]
 Type=Application
 Name=真白萌
-Comment=开机自动启动
+Comment=${currentLocalizations().desktopAutostart}
 Exec=$executable
 Terminal=false
 X-GNOME-Autostart-enabled=true

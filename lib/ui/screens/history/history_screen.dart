@@ -382,7 +382,7 @@ class _HistoryScreenState extends State<HistoryScreen>
               tabs: [
                 Tab(text: localizations.historyOpenRecords),
                 Tab(text: localizations.historyReadingRecords),
-                const Tab(text: '播放记录'),
+                Tab(text: context.localizations().historyPlayRecords),
               ],
             ),
           Expanded(
@@ -634,7 +634,7 @@ class _HistoryScreenState extends State<HistoryScreen>
       header: classicHeader(context),
       onRefresh: _refresh,
       child: entries.isEmpty
-          ? _emptyList('暂无播放记录', 2)
+          ? _emptyList(context.localizations().historyNoPlayRecords, 2)
           : ListView.separated(
               controller: _scrollFor(2),
               physics: const AlwaysScrollableScrollPhysics(),

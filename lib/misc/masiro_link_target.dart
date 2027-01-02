@@ -1,4 +1,5 @@
 import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/router.dart';
 
 /// 站内链接对应的原生路由。
@@ -61,8 +62,8 @@ MasiroLinkTarget? masiroLinkTargetFromUrl(String raw) {
     query.putIfAbsent(
       'title',
       () => author != null
-          ? '作者: $author'
-          : '翻译: ${translator ?? ''}',
+          ? '${currentLocalizations().author}: $author'
+          : '${currentLocalizations().translator}: ${translator ?? ''}',
     );
     return MasiroLinkTarget(
       Uri(path: RoutePath.novelIndex, queryParameters: query).toString(),

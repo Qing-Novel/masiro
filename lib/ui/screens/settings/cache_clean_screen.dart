@@ -228,6 +228,13 @@ class _CacheCleanScreenState extends State<CacheCleanScreen> {
     });
   }
 
+  String _labelOf(String key) => switch (key) {
+        '背景图片' => context.localizations().cacheBackgroundImages,
+        '字体缓存' => context.localizations().cacheFonts,
+        '日志' => context.localizations().logs,
+        _ => key,
+      };
+
   String _mb(int bytes) => bytes < 1024 * 1024
       ? '${(bytes / 1024).toStringAsFixed(0)} KB'
       : '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
@@ -369,7 +376,7 @@ class _CacheCleanScreenState extends State<CacheCleanScreen> {
                             title: Text(
                               entry.key == '小说缓存'
                                   ? localizations.novelReadCache
-                                  : entry.key,
+                                  : _labelOf(entry.key),
                             ),
                             subtitle: Text(_mb(entry.value)),
                             trailing: TextButton(
@@ -401,9 +408,9 @@ class _CacheCleanScreenState extends State<CacheCleanScreen> {
                 if (_sizes.containsKey('数据库'))
                   Card(
                     child: ListTile(
-                      title: const Text('数据库（书架/进度）'),
+                      title: Text(localizations.cacheDatabase),
                       subtitle: Text(_mb(_sizes['数据库'] ?? 0)),
-                      trailing: const Text('不可清理'),
+                      trailing: Text(localizations.cacheNotClearable),
                     ),
                   ),
               ],

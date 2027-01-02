@@ -217,13 +217,13 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      '下载章节',
+                      context.localizations().downloadChapters,
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
                   TextButton(
                     onPressed: _toggleAll,
-                    child: Text(_allSelected ? '取消全选' : '全选'),
+                    child: Text(_allSelected ? context.localizations().clearSelection : context.localizations().selectAll),
                   ),
                 ],
               ),
@@ -233,16 +233,16 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
               child: Row(
                 children: [
                   Text(
-                    '已选 ${_selected.length}/$_chapterCount 章',
+                    context.localizations().downloadSelected(_selected.length, _chapterCount),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const Spacer(),
-                  const Text('下载内容：'),
+                  Text(context.localizations().downloadContent),
                   const SizedBox(width: 6),
                   ChoiceChip(
-                    label: const Text('文字+图'),
+                    label: Text(context.localizations().downloadTextAndImages),
                     selected: _includeImages,
                     onSelected: (_) {
                       setState(() => _includeImages = true);
@@ -250,7 +250,7 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                   ),
                   const SizedBox(width: 6),
                   ChoiceChip(
-                    label: const Text('仅文字'),
+                    label: Text(context.localizations().downloadTextOnly),
                     selected: !_includeImages,
                     onSelected: (_) {
                       setState(() => _includeImages = false);
@@ -263,7 +263,7 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
             const Divider(height: 1),
             Expanded(
               child: _volumes.isEmpty
-                  ? const Center(child: Text('没有可下载的章节'))
+                  ? Center(child: Text(context.localizations().downloadNoneAvailable))
                   : VolumeTreeList(
                       volumes: _volumes,
                       rowHeight: rowHeight,
@@ -283,14 +283,14 @@ class _DownloadChapterSheetState extends State<DownloadChapterSheet> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('取消'),
+                      child: Text(context.localizations().cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: _selected.isEmpty ? null : _confirm,
-                      child: const Text('开始下载'),
+                      child: Text(context.localizations().downloadStart),
                     ),
                   ),
                 ],

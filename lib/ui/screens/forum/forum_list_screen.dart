@@ -438,11 +438,7 @@ class _ForumListScreenState extends State<ForumListScreen> {
         title: Text(localizations.forum),
         actions: [
           IconButton(
-            tooltip: Localizations.localeOf(context)
-                    .languageCode
-                    .startsWith('zh')
-                ? '消息'
-                : 'Messages',
+            tooltip: context.localizations().messages,
             onPressed: _openNotices,
             icon: _hasUnreadNotices
                 ? Badge(

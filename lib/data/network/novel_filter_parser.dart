@@ -1,4 +1,5 @@
 import 'package:masiro/data/repository/model/novel_filter.dart';
+import 'package:masiro/misc/current_localizations.dart';
 
 /// 从「所有小说」页 HTML 里解析筛选表单。
 ///
@@ -81,11 +82,11 @@ NovelFilterOptions parseNovelFilterOptions(String html) {
 
   // 静态 HTML 里没有排序区时（JS 渲染），用站点固定的三项兜底。
   if (orders.isEmpty && html.contains('nv-order')) {
-    orders.addAll(const [
+    orders.addAll([
       // 取值与页面上的先后不一致，按接口实际返回的顺序核对过。
-      FilterOption(value: NovelFilter.orderCollections, label: '按收藏数排序'),
-      FilterOption(value: NovelFilter.orderWords, label: '按字数排序'),
-      FilterOption(value: NovelFilter.orderUpdated, label: '按更新时间排序'),
+      FilterOption(value: NovelFilter.orderCollections, label: currentLocalizations().filterOrderCollections),
+      FilterOption(value: NovelFilter.orderWords, label: currentLocalizations().filterOrderWords),
+      FilterOption(value: NovelFilter.orderUpdated, label: currentLocalizations().filterOrderUpdated),
     ]);
   }
 

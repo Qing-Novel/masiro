@@ -31,14 +31,10 @@ class _BackupScreenState extends State<BackupScreen> {
             child: CheckboxListTile(
               value: _includeFonts,
               title: Text(
-                Localizations.localeOf(context).languageCode == 'zh'
-                    ? '备份包含字体（阅读字体 / 界面字体）'
-                    : 'Include fonts in backup',
+                context.localizations().includeFontsInBackup,
               ),
               subtitle: Text(
-                Localizations.localeOf(context).languageCode == 'zh'
-                    ? '关闭后备份里不含字体文件'
-                    : 'Fonts are omitted when unchecked',
+                context.localizations().backupFontsOmitted,
               ),
               onChanged: (v) => setState(() => _includeFonts = v ?? true),
             ),

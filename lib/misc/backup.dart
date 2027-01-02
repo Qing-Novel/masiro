@@ -15,6 +15,7 @@ import 'package:masiro/data/repository/preferences_repository.dart';
 import 'package:masiro/data/sync/sync_types.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/backup_file.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/reader_font.dart';
 import 'package:masiro/misc/reader_paper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,11 +143,11 @@ class BackupService {
     try {
       final parts = content.trim().split('.');
       if (parts.length != 4 || parts.first != _magic) {
-        return (ok: false, users: 0, error: '备份格式不正确');
+        return (ok: false, users: 0, error: currentLocalizations().backupInvalidFormat);
       }
       final plain = _decrypt(parts.sublist(1).join('.'), password);
       if (plain == null) {
-        return (ok: false, users: 0, error: '口令错误或数据损坏');
+        return (ok: false, users: 0, error: currentLocalizations().backupWrongPassword);
       }
       final map = jsonDecode(plain) as Map<String, dynamic>;
       final userDao = getIt<UserDao>();

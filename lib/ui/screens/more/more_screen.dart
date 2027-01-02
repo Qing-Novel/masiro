@@ -379,7 +379,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 icon: const Icon(Icons.assignment_outlined),
               ),
               IconButton(
-                tooltip: '个人设置',
+                tooltip: context.localizations().profileSettings,
                 onPressed: _userCenterController.openSettings,
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -599,7 +599,7 @@ class SiteFeaturesCard extends StatelessWidget {
         key: ValueKey(initiallyExpanded),
         initiallyExpanded: initiallyExpanded,
         leading: const Icon(Icons.widgets_outlined),
-        title: const Text('站点功能'),
+        title: Text(context.localizations().siteFeatures),
         shape: const Border(),
         expansionAnimationStyle: expansionAnimationStyle(context),
         children: [

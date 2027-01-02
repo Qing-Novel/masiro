@@ -134,9 +134,7 @@ class _ThemeColorDialogState extends State<_ThemeColorDialog> {
                 pickerTypeLabels: {
                   ColorPickerType.primary: localizations.primaryColor,
                   ColorPickerType.accent:
-                      Localizations.localeOf(context).languageCode == 'zh'
-                          ? '强调色'
-                          : 'Accent',
+                      context.localizations().accent,
                   ColorPickerType.wheel: localizations.wheelColor,
                 },
                 onColorChanged: (color) {

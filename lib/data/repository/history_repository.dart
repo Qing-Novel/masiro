@@ -6,6 +6,7 @@ import 'package:masiro/data/repository/masiro_repository.dart';
 import 'package:masiro/data/sync/sync_events.dart';
 import 'package:masiro/di/get_it.dart';
 import 'package:masiro/misc/announcement_link.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/url.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -315,7 +316,7 @@ class HistoryRepository {
         kind: OpenHistoryKind.announcement,
         id: id,
         announcementId: announcementId,
-        title: safeTitle.isEmpty ? '公告 $announcementId' : safeTitle,
+        title: safeTitle.isEmpty ? currentLocalizations().historyUntitledAnnouncement(announcementId) : safeTitle,
         coverUrl: '',
         openedAt: _nextTimestamp(list.firstOrNull?.openedAt),
         url: 'https://masiro.me/admin/announcementPage?ann_id=$announcementId',
@@ -345,7 +346,7 @@ class HistoryRepository {
         kind: OpenHistoryKind.forum,
         id: id,
         forumId: forumId,
-        title: safeTitle.isEmpty ? '论坛 $forumId' : safeTitle,
+        title: safeTitle.isEmpty ? currentLocalizations().historyUntitledForum(forumId) : safeTitle,
         coverUrl: coverUrl.trim(),
         openedAt: _nextTimestamp(list.firstOrNull?.openedAt),
         url: 'https://masiro.me/admin/forum?forum_id=$forumId',
@@ -376,7 +377,7 @@ class HistoryRepository {
         id: id,
         postId: postId,
         forumId: forumId > 0 ? forumId : null,
-        title: safeTitle.isEmpty ? '帖子 $postId' : safeTitle,
+        title: safeTitle.isEmpty ? currentLocalizations().historyUntitledPost(postId) : safeTitle,
         coverUrl: '',
         openedAt: _nextTimestamp(list.firstOrNull?.openedAt),
         url: 'https://masiro.me/admin/post?post_id=$postId',
@@ -923,7 +924,7 @@ class HistoryRepository {
             kind: OpenHistoryKind.novel,
             id: '$novelId',
             novelId: novelId,
-            title: '${item['title'] ?? '小说 $novelId'}',
+            title: '${item['title'] ?? currentLocalizations().historyUntitledNovel(novelId)}',
             coverUrl: '${item['coverUrl'] ?? ''}',
             openedAt: rawReadAt is num
                 ? DateTime.fromMillisecondsSinceEpoch(rawReadAt.toInt())

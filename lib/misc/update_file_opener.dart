@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:masiro/misc/current_localizations.dart';
 import 'package:masiro/misc/platform.dart';
 import 'package:masiro/misc/update_package_cleanup.dart';
 
@@ -15,7 +16,7 @@ Future<void> installOrOpenUpdateFile(String path) async {
       {'path': path},
     );
     if (installed != true) {
-      throw const FileSystemException('系统没有接受安装请求');
+      throw FileSystemException(currentLocalizations().updateInstallRejected);
     }
     return;
   }
@@ -30,7 +31,7 @@ Future<void> openUpdateFile(String path) async {
       {'path': path},
     );
     if (opened != true) {
-      throw const FileSystemException('系统没有可打开该文件的应用');
+      throw FileSystemException(currentLocalizations().updateNoApp);
     }
     return;
   }
@@ -51,5 +52,5 @@ Future<void> openUpdateFile(String path) async {
     await Process.start('xdg-open', [path]);
     return;
   }
-  throw const FileSystemException('当前平台不支持打开文件');
+  throw FileSystemException(currentLocalizations().updateOpenUnsupported);
 }

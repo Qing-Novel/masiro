@@ -1,4 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:masiro/misc/context.dart';
+import 'package:masiro/ui/screens/about/usage_guide_translations.dart';
+
+/// 各语言的使用说明（标题、条目），顺序与简体原文一致。
+List<(String, List<String>)> usageGuideSections(Locale locale) {
+  if (locale.languageCode != 'zh') {
+    return usageGuideEnglish;
+  }
+  if (locale.scriptCode == 'Hant') {
+    return usageGuideTraditional;
+  }
+  return [
+    for (final section in UsageGuideScreen._sections)
+      (section.title, section.bullets),
+  ];
+}
 
 /// 关于页里的软件使用说明。按功能分区，全部内容随应用离线提供。
 class UsageGuideScreen extends StatelessWidget {
@@ -283,40 +299,37 @@ class UsageGuideScreen extends StatelessWidget {
     ),
   ];
 
-  String _title(BuildContext context) {
-    final language = Localizations.localeOf(context).languageCode;
-    return language == 'zh' ? '使用说明' : 'User Guide';
-  }
 
   @override
   Widget build(BuildContext context) {
+    final sections = usageGuideSections(Localizations.localeOf(context));
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(_title(context)),
+        title: Text(context.localizations().usageGuide),
       ),
       body: SafeArea(
         child: ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          itemCount: _sections.length,
+          itemCount: sections.length,
           itemBuilder: (context, index) {
-            final section = _sections[index];
+            final (title, bullets) = sections[index];
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               clipBehavior: Clip.antiAlias,
               child: ExpansionTile(
-                leading: Icon(section.icon),
-                title: Text(section.title),
+                leading: Icon(_sections[index].icon),
+                title: Text(title),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final bullet in section.bullets)
+                        for (final bullet in bullets)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Row(
