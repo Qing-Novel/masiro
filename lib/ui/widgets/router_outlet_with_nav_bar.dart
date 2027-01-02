@@ -115,7 +115,7 @@ class _RouterOutletWithNavBarState extends State<RouterOutletWithNavBar> {
       if (_systemTrayInitialized) {
         return;
       }
-      initSystemTray(context);
+      initSystemTray();
       _systemTrayInitialized = true;
     });
   }

@@ -1,10 +1,29 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masiro/l10n/app_localizations.dart';
+import 'package:masiro/l10n/app_localizations_zh.dart';
 import 'package:masiro/misc/tray_icon.dart';
 
 void main() {
+  test('托盘的朗读项跟着状态变：开始、暂停、继续', () {
+    String? labelOf(TrayTtsState state) {
+      final menu = buildTrayMenu(
+        AppLocalizationsZh(),
+        windowVisible: true,
+        ttsState: state,
+      );
+      final items = [
+        MenuItemKey.startTts,
+        MenuItemKey.pauseTts,
+        MenuItemKey.resumeTts,
+      ].map(menu.getMenuItem).nonNulls;
+      return items.single.label;
+    }
+
+    expect(labelOf(TrayTtsState.stopped), '开始朗读');
+    expect(labelOf(TrayTtsState.playing), '暂停播放');
+    expect(labelOf(TrayTtsState.paused), '继续播放');
+  });
+
   testWidgets('恢复窗口后托盘菜单改为「隐藏窗口」', (tester) async {
     final windowCalls = <String>[];
     final menus = <String>[];
@@ -30,22 +49,8 @@ void main() {
       },
     );
 
-    late BuildContext context;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('zh'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (value) {
-            context = value;
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
     await tester.runAsync(() async {
-      await initSystemTray(context);
+      await initSystemTray();
       await updateTrayMenu(windowVisible: false);
       expect(menus.last, contains(MenuItemKey.show));
       await showDesktopWindow();
